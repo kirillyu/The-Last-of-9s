@@ -24,7 +24,7 @@
         
       
       
-      <link rel="icon" href="../assets/images/favicon.png">
+      <link rel="icon" href="../assets/brand/favicon.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
     
     
@@ -49,6 +49,8 @@
       
     
     
+      <link rel="stylesheet" href="../assets/styles/sketch.css">
+    
       <link rel="stylesheet" href="../assets/styles/fonts.css">
     
       <link rel="stylesheet" href="../assets/styles/brand.css">
@@ -56,6 +58,10 @@
       <link rel="stylesheet" href="../assets/styles/layout.css">
     
       <link rel="stylesheet" href="../assets/styles/components.css">
+    
+      <link rel="stylesheet" href="../assets/styles/excalidraw-scene.css">
+    
+      <link rel="stylesheet" href="../assets/styles/runtime-sheet.css">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -239,7 +245,7 @@
   <nav class="md-header__inner md-grid" aria-label="Верхний колонтитул">
     <a href="index.html" title="The Last of 9s" class="md-header__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
       
-  <img src="../assets/logo-optimized.png" alt="logo">
+  <img src="../assets/brand/logo-header.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -505,7 +511,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="index.html" title="The Last of 9s" class="md-nav__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
       
-  <img src="../assets/logo-optimized.png" alt="logo">
+  <img src="../assets/brand/logo-header.svg" alt="logo">
 
     </a>
     The Last of 9s
@@ -670,10 +676,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#golang-110" class="md-nav__link">
+  <a href="#go" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Golang 1.10+
+        Go
       
     </span>
   </a>
@@ -755,7 +761,7 @@
 <h1 id="ideal-application-deployment">Ideal application deployment<a class="headerlink" href="#ideal-application-deployment" title="Anchor link to this section">&para;</a></h1>
 <p><strong>The First Nine Guide. Блок 4</strong></p>
 <hr />
-<p><img alt="Illustration" src="../assets/first-nine/ru/ideal-deployment_01.png" /></p>
+<p><img alt="Illustration" src="../assets/first-nine/heroes/v3/04-deployment.webp" /></p>
 <p>Итак, наконец-то - мы написали идеальное веб-приложение:</p>
 <ol>
 <li>В нем проработана и снижена комплексность каждого метода и функции, как это мы разбирали в блоке 1.</li>
@@ -766,7 +772,7 @@
 <p><strong>Как будем разбираться?</strong> Всем сделаем схему в ключевых вариантах упаковки в контейнер.</p>
 <p>В каждой схеме три контейнера сверху вниз:</p>
 <p>1) Наивный - запускаем "как есть", без тюнинга: проявляются типовые проблемы.</p>
-<p>2) Подкрученный - снимаем CPU limits (quota=0) и фиксируем базовые ресурсы: убираем CFS throttling и непредсказуемость.</p>
+<p>2) Подкрученный - снимаем CPU limits (квоты нет: cpu.max = max) и фиксируем базовые ресурсы: убираем CFS throttling и непредсказуемость.</p>
 <p>3) Идеальный - согласованные ресурсы (requests/параллелизм) и лимиты памяти.</p>
 <p>Справа от контейнеров подсвечиваю работу с тредами, параллелизм и их маппинг на тяжелые потоки ОС.</p>
 <p><strong>Почему рекомендую снимать CPU limits?</strong></p>
@@ -779,10 +785,11 @@
 <p>Когда у вас неконтролируемое потребление CPU, например если контейнер хочет съесть все ядра ноды. Лимиты оправданы при недоверенном коде или шаренном кластере. Подход без cpu.limits требует завышать cpu.requests относительно реального потребления, за этим надо следить. Тестируйте перед тем как снимать лимиты.</p>
 <hr />
 <h2 id="java-virtual-machine-11">Java Virtual Machine 11+<a class="headerlink" href="#java-virtual-machine-11" title="Anchor link to this section">&para;</a></h2>
-<p>Ранее я писал пост про то как настраивать JVM и не взорваться в проде. Коротко продублирую, чтобы статья была полной.</p>
-<p><img alt="Illustration" src="../assets/first-nine/ru/ideal-deployment_02.png" /></p>
+<p>Ранее я писал <a href="https://t.me/r9yo11yp9e/14">пост</a> про то как настраивать JVM и не взорваться в проде. Коротко продублирую, чтобы статья была полной.</p>
+<div class="rt-sheet" data-sheet="jvm11"><noscript>Схема: что видит рантайм в вариантах деплоя. Для просмотра нужен JavaScript.</noscript></div>
+
 <p><strong>Наивный деплой</strong></p>
-<p>JVM видит лимит в 2 CPU и настраивает параллелизм под него: GC, ForkJoinPool и пулы веб-серверов (Tomcat). Проблема: троттлинг на старте, скачки латенси, off-heap утечки.</p>
+<p>JVM видит лимит в 2 CPU и настраивает параллелизм под него: GC и ForkJoinPool. Проблема: троттлинг на старте, скачки латенси, off-heap утечки.</p>
 <p><strong>Снимаем троттлинг</strong></p>
 <p>В контейнере B убираем лимиты. Ловушка: JVM, не видя лимита, смотрит на всю ноду и решает, что ей доступны все 128 ядер. availableProcessors() возвращает 128, рантайм создает огромное число потоков. Итог: контекстные переключения, борьба за ресурсы, деградация. Приложение пытается использовать 128 ядер, имея гарантию только на одно.</p>
 <p><strong>Идеальный деплой</strong></p>
@@ -790,30 +797,32 @@
 <hr />
 <h2 id="java-virtual-machine-21-virtual-threads">Java Virtual Machine 21+ (Virtual Threads)<a class="headerlink" href="#java-virtual-machine-21-virtual-threads" title="Anchor link to this section">&para;</a></h2>
 <p>Добавим про JVM с virtual threads.</p>
-<p><img alt="Illustration" src="../assets/first-nine/ru/ideal-deployment_03.png" /></p>
+<div class="rt-sheet" data-sheet="jvm21"><noscript>Схема: что видит рантайм в вариантах деплоя. Для просмотра нужен JavaScript.</noscript></div>
+
 <p><strong>Наивный деплой</strong></p>
 <p>Все как в JVM 11+: реквесты/лимиты, троттлинг. Плюс планировщик virtual threads тоже ориентируется на лимиты.</p>
 <p><strong>Снимаем троттлинг</strong></p>
-<p>Убираем лимиты - тяжелых тредов планировщика становится слишком много, от этого копятся виртуальные потоки.</p>
+<p>Убираем лимиты - планировщик берет столько тяжелых тредов, сколько ядер на ноде, например 128, при гарантии в 1 CPU. Они дерутся за CPU, как пулы в JVM 11+.</p>
 <p><strong>Идеальный деплой</strong></p>
-<p>Убираем лимиты и делаем как в JVM 11+, но добавляем второй флаг:</p>
+<p>Убираем лимиты и делаем как в JVM 11+:</p>
 <ol>
-<li>-XX:ActiveProcessorCount=1 - управление параллелизмом GC и ForkJoinPool.</li>
-<li>-Djdk.virtualThreadScheduler.parallelism=1 - настройка пула тяжелых потоков для виртуальных тредов.</li>
+<li>-XX:ActiveProcessorCount=1 - управление параллелизмом GC, ForkJoinPool и пула тяжелых потоков для виртуальных тредов.</li>
 </ol>
 <p>Так мы согласовываем параллелизм рантайма с выделенными ресурсами и получаем предсказуемое поведение.</p>
 <hr />
-<h2 id="golang-110">Golang 1.10+<a class="headerlink" href="#golang-110" title="Anchor link to this section">&para;</a></h2>
-<p><img alt="Illustration" src="../assets/first-nine/ru/ideal-deployment_04.png" /></p>
+<h2 id="go">Go<a class="headerlink" href="#go" title="Anchor link to this section">&para;</a></h2>
+<div class="rt-sheet" data-sheet="go"><noscript>Схема: что видит рантайм в вариантах деплоя. Для просмотра нужен JavaScript.</noscript></div>
+
 <p><strong>Наивный деплой</strong></p>
-<p>Запускаем с реквестами и лимитами. Рантайм Go видит лимиты, runtime.NumCPU() вернет 2. Проблемы: CPU throttling и GC не знает границы контейнера - возможен OOMKill.</p>
+<p>Запускаем с реквестами и лимитами. До Go 1.25 рантайм лимитов не видит: GOMAXPROCS равен числу ядер ноды, например 128, и Go упирается в квоту. С Go 1.25 GOMAXPROCS по умолчанию берется из CPU limit, здесь будет 2. Проблемы: CPU throttling и GC не знает границы контейнера - возможен OOMKill.</p>
 <p><strong>Снимаем троттлинг</strong></p>
-<p>Убираем лимиты. Ловушка: рантайм Go видит всю машину и runtime.NumCPU() возвращает 128. Планировщик создает 128 системных потоков. Итог - деградация.</p>
+<p>Убираем лимиты. Ловушка: без лимита GOMAXPROCS равен числу ядер ноды, 128, на любой версии Go. Go может одновременно занять до 128 системных потоков при гарантии в 1 CPU. Итог - деградация.</p>
 <p><strong>Идеальный деплой</strong></p>
-<p>Явно указываем, сколько ядер использовать: GOMAXPROCS=1 (из requests). GOMEMLIMIT лучше ставить в 70-90% от memory limit, так как Go игнорирует memory.limit. Для автоматизации - automemlimit. Рантайм понимает границы контейнера и предсказуемо масштабируется.</p>
+<p>Явно указываем, сколько ядер использовать: GOMAXPROCS=1 (из requests). GOMEMLIMIT лучше ставить в 70-90% от memory limit, так как Go игнорирует memory.limit. Это мягкий лимит, он не защищает от OOM. Для автоматизации - automemlimit. Рантайм понимает границы контейнера и предсказуемо масштабируется.</p>
 <hr />
 <h2 id="nodejs-1820">Node.js 18+/20+<a class="headerlink" href="#nodejs-1820" title="Anchor link to this section">&para;</a></h2>
-<p><img alt="Illustration" src="../assets/first-nine/ru/ideal-deployment_05.png" /></p>
+<div class="rt-sheet" data-sheet="node"><noscript>Схема: что видит рантайм в вариантах деплоя. Для просмотра нужен JavaScript.</noscript></div>
+
 <p><strong>Наивный деплой</strong></p>
 <p>Реквесты 1, лимиты 2. Основной поток Node.js однопоточный, libuv pool по умолчанию 4. Проблем минимум, кроме CPU throttling при CPU-bound задачах.</p>
 <p><strong>Снимаем троттлинг</strong></p>
@@ -822,9 +831,10 @@
 <p>Правильный деплой для Node.js - масштабирование. Рекомендую держать количество процессов равным requests. Это дает прозрачность и утилизацию.</p>
 <hr />
 <h2 id="python-38-gunicorn-uvicorn">Python 3.8+ (Gunicorn / Uvicorn)<a class="headerlink" href="#python-38-gunicorn-uvicorn" title="Anchor link to this section">&para;</a></h2>
-<p><img alt="Illustration" src="../assets/first-nine/ru/ideal-deployment_06.png" /></p>
+<div class="rt-sheet" data-sheet="python"><noscript>Схема: что видит рантайм в вариантах деплоя. Для просмотра нужен JavaScript.</noscript></div>
+
 <p><strong>Наивный деплой</strong></p>
-<p>В сердце Python живет GIL, код выполняется в одном потоке. Можно уходить в псевдопараллелизм на уровне процессов. Наивный деплой обычно ок, но троттлинг возможен.</p>
+<p>В Python есть GIL: байткод в один момент выполняет один поток. Можно уходить в псевдопараллелизм на уровне процессов. Наивный деплой обычно ок, но троттлинг возможен.</p>
 <p><strong>Снимаем троттлинг</strong></p>
 <p>Убираем лимиты. Ловушка: C-библиотеки (NumPy, Pandas, OpenCV) могут увидеть 128 ядер и распараллелить вычисления. Результат - борьба за ресурсы.</p>
 <p><strong>Идеальный деплой</strong></p>
@@ -835,21 +845,23 @@
 </ul>
 <hr />
 <h2 id="ruby-3">Ruby 3+<a class="headerlink" href="#ruby-3" title="Anchor link to this section">&para;</a></h2>
-<p><img alt="Illustration" src="../assets/first-nine/ru/ideal-deployment_07.png" /></p>
+<div class="rt-sheet" data-sheet="ruby"><noscript>Схема: что видит рантайм в вариантах деплоя. Для просмотра нужен JavaScript.</noscript></div>
+
 <p><strong>Наивный деплой</strong></p>
-<p>Однопоточный рантайм MRI. Проблемы троттлинга те же, но в целом наивный деплой чаще всего терпим.</p>
+<p>Однопоточный рантайм MRI: даже если потоков несколько, Ruby-код в каждый момент выполняет только один из них, а рантайм переключается между ними. Проблемы троттлинга те же, но в целом наивный деплой чаще всего терпим.</p>
 <p><strong>Снимаем троттлинг</strong></p>
-<p>Убираем лимиты. Ловушка: Puma использует Etc.nprocessors. Без лимитов он увидит все ядра и попытается создать слишком много процессов или потоков.</p>
+<p>Убираем лимиты. Ловушка в автонастройке: WEB_CONCURRENCY=auto без лимита берет число воркеров по всем ядрам ноды, и Puma создаст слишком много процессов.</p>
 <p><strong>Идеальный деплой</strong></p>
 <p>Настраиваем явно:</p>
 <ul>
 <li>WEB_CONCURRENCY=1 (по requests) - количество процессов-воркеров.</li>
-<li>RAILS_MAX_THREADS=5 - размер пула потоков внутри воркера (зависит от нагрузки).</li>
+<li>RAILS_MAX_THREADS=5 - размер пула потоков внутри воркера: больше для I/O-bound, меньше для CPU-bound.</li>
 <li>Для Unicorn и Sidekiq аналогично задаем воркеры/конкурентность явно.</li>
 </ul>
 <hr />
 <h2 id="php-fpm-74">PHP-FPM 7.4+<a class="headerlink" href="#php-fpm-74" title="Anchor link to this section">&para;</a></h2>
-<p><img alt="Illustration" src="../assets/first-nine/ru/ideal-deployment_08.png" /></p>
+<div class="rt-sheet" data-sheet="php"><noscript>Схема: что видит рантайм в вариантах деплоя. Для просмотра нужен JavaScript.</noscript></div>
+
 <p><strong>Наивный деплой</strong></p>
 <p>PHP-FPM работает в режиме dynamic (по умолчанию), создавая и удаляя процессы по мере необходимости (process-per-request). Прожорливое приложение почти всегда упирается в лимиты и страдает. Динамический режим (pm=dynamic) может давать скачки памяти и непредсказуемость.</p>
 <p><strong>Снимаем троттлинг</strong></p>
@@ -862,7 +874,8 @@
 <p>Такое распределение дает стабильное и предсказуемое поведение. Из-за отсутствия постоянного рантайма PHP-FPM сложнее профилировать, но это решают Roadrunner и FrankenPHP.</p>
 <hr />
 <h2 id="net-6">.NET 6+<a class="headerlink" href="#net-6" title="Anchor link to this section">&para;</a></h2>
-<p><img alt="Illustration" src="../assets/first-nine/ru/ideal-deployment_09.png" /></p>
+<div class="rt-sheet" data-sheet="dotnet"><noscript>Схема: что видит рантайм в вариантах деплоя. Для просмотра нужен JavaScript.</noscript></div>
+
 <p><strong>Наивный деплой</strong></p>
 <p>Рантайм .NET хорошо container-aware: видит лимит в 2 CPU, настраивает ThreadPool и GC. Но троттлинг все равно возможен.</p>
 <p><strong>Снимаем троттлинг</strong></p>
@@ -871,7 +884,7 @@
 <p>Настраиваем рантайм под requests:</p>
 <ul>
 <li>DOTNET_PROCESSOR_COUNT=1 - наследуется во все пулы.</li>
-<li>DOTNET_GCServer=true - серверный GC для предсказуемости (иногда не нужен, но уменьшает неопределенность).</li>
+<li>DOTNET_gcServer=1 - серверный GC для предсказуемости (иногда не нужен, но уменьшает неопределенность).</li>
 </ul>
 <hr />
 <p>Ранее я пытался приводить сводную таблицу с субъективной оценкой рантаймов. Сейчас считаю, что объективно ее провести нельзя. Поэтому оставил эту затею и сфокусировался на ловушках и рекомендациях.</p>
@@ -956,6 +969,16 @@
         <script src="../assets/scripts/post-slider.js"></script>
       
         <script src="../assets/scripts/image-zoom.js"></script>
+      
+        <script src="../assets/scripts/excalidraw-scenes.js"></script>
+      
+        <script src="../assets/scripts/excalidraw-scenes-redrawn.js"></script>
+      
+        <script src="../assets/scripts/excalidraw-scene.js"></script>
+      
+        <script src="../assets/scripts/runtime-sheet.js"></script>
+      
+        <script src="../assets/scripts/sketch.js"></script>
       
     
   </body>

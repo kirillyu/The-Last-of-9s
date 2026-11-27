@@ -24,7 +24,7 @@
         
       
       
-      <link rel="icon" href="assets/images/favicon.png">
+      <link rel="icon" href="assets/brand/favicon.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
     
     
@@ -49,6 +49,8 @@
       
     
     
+      <link rel="stylesheet" href="assets/styles/sketch.css">
+    
       <link rel="stylesheet" href="assets/styles/fonts.css">
     
       <link rel="stylesheet" href="assets/styles/brand.css">
@@ -56,6 +58,10 @@
       <link rel="stylesheet" href="assets/styles/layout.css">
     
       <link rel="stylesheet" href="assets/styles/components.css">
+    
+      <link rel="stylesheet" href="assets/styles/excalidraw-scene.css">
+    
+      <link rel="stylesheet" href="assets/styles/runtime-sheet.css">
     
     <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -239,7 +245,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="index.html" title="The Last of 9s" class="md-header__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
       
-  <img src="assets/logo-optimized.png" alt="logo">
+  <img src="assets/brand/logo-header.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -505,7 +511,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="index.html" title="The Last of 9s" class="md-nav__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
       
-  <img src="assets/logo-optimized.png" alt="logo">
+  <img src="assets/brand/logo-header.svg" alt="logo">
 
     </a>
     The Last of 9s
@@ -670,10 +676,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#golang-110" class="md-nav__link">
+  <a href="#go" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Golang 1.10+
+        Go
       
     </span>
   </a>
@@ -755,7 +761,7 @@
 <h1 id="ideal-application-deployment">Ideal application deployment<a class="headerlink" href="#ideal-application-deployment" title="Anchor link to this section">&para;</a></h1>
 <p><strong>The First Nine Guide. Block 4</strong></p>
 <hr />
-<p><img alt="Illustration" src="assets/first-nine/en/ideal-deployment_01.png" /></p>
+<p><img alt="Illustration" src="assets/first-nine/heroes/v3/04-deployment.webp" /></p>
 <p>So, we finally built the ideal web application:</p>
 <ol>
 <li>We reduced method complexity and function cost (block 1).</li>
@@ -765,7 +771,7 @@
 <p>Now it's time to ship to production. And of course, into a container. Let's see what can go wrong. We'll also rate runtimes by how well they avoid traps on this path.</p>
 <p><strong>How we will do it:</strong> each runtime gets the same three container variants:</p>
 <p>1) Naive - run as-is, no tuning. Typical problems show up.</p>
-<p>2) Tuned - remove CPU limits (quota=0) and keep base resources: no CFS throttling, less jitter.</p>
+<p>2) Tuned - remove CPU limits (no quota: cpu.max = max) and keep base resources: no CFS throttling, less jitter.</p>
 <p>3) Ideal - aligned requests/parallelism with memory limits.</p>
 <p>On the right of each diagram I show thread behavior, parallelism, and mapping to heavy OS threads.</p>
 <p><strong>Why remove CPU limits?</strong></p>
@@ -778,10 +784,10 @@
 <p>When CPU usage is uncontrolled and can eat the whole node. Limits are justified for untrusted code or shared clusters. A no-limits approach requires over-provisioned cpu.requests and careful monitoring. Test before removing limits.</p>
 <hr />
 <h2 id="java-virtual-machine-11">Java Virtual Machine 11+<a class="headerlink" href="#java-virtual-machine-11" title="Anchor link to this section">&para;</a></h2>
-<p>I wrote about JVM tuning before; here is the short version.</p>
+<p>I wrote a <a href="https://t.me/r9yo11yp9e/14">post</a> (in Russian) about JVM tuning before; here is the short version.</p>
 <p><img alt="Illustration" src="assets/first-nine/en/ideal-deployment_02.png" /></p>
 <p><strong>Naive deployment</strong></p>
-<p>JVM sees a 2 CPU limit and sizes its parallelism accordingly: GC, ForkJoinPool, and web server pools (Tomcat). The problem may look like this: throttling during warm-up, latency spikes, off-heap leaks.</p>
+<p>JVM sees a 2 CPU limit and sizes its parallelism accordingly: GC and ForkJoinPool. The problem may look like this: throttling during warm-up, latency spikes, off-heap leaks.</p>
 <p><strong>Remove throttling</strong></p>
 <p>In container B we remove limits. Trap: without limits JVM assumes the whole node. availableProcessors() becomes 128 and the runtime spawns a massive number of threads. Context switching explodes and performance degrades. The app tries to use 128 cores with a 1 CPU guarantee.</p>
 <p><strong>Ideal deployment</strong></p>
@@ -793,23 +799,22 @@
 <p><strong>Naive deployment</strong></p>
 <p>Same as JVM 11+: requests/limits and throttling. The virtual thread scheduler also sizes itself based on limits.</p>
 <p><strong>Remove throttling</strong></p>
-<p>Without limits the scheduler spawns too many heavy threads; virtual threads pile up.</p>
+<p>Without limits the scheduler takes as many heavy threads as the node has cores, for example 128, with a 1 CPU guarantee. They fight for CPU, like the pools in JVM 11+.</p>
 <p><strong>Ideal deployment</strong></p>
-<p>Remove limits and do what we do in JVM 11+, plus one more flag:</p>
+<p>Remove limits and do what we do in JVM 11+:</p>
 <ol>
-<li>-XX:ActiveProcessorCount=1 - controls GC and ForkJoinPool parallelism.</li>
-<li>-Djdk.virtualThreadScheduler.parallelism=1 - sizes the heavy thread pool for virtual threads.</li>
+<li>-XX:ActiveProcessorCount=1 - controls parallelism of GC, ForkJoinPool and the heavy thread pool for virtual threads.</li>
 </ol>
 <p>This aligns runtime parallelism with guaranteed resources.</p>
 <hr />
-<h2 id="golang-110">Golang 1.10+<a class="headerlink" href="#golang-110" title="Anchor link to this section">&para;</a></h2>
+<h2 id="go">Go<a class="headerlink" href="#go" title="Anchor link to this section">&para;</a></h2>
 <p><img alt="Illustration" src="assets/first-nine/en/ideal-deployment_04.png" /></p>
 <p><strong>Naive deployment</strong></p>
-<p>Run with requests and limits. Go sees limits and runtime.NumCPU() returns 2. Issues: CPU throttling and GC not respecting container boundaries (OOMKill risk).</p>
+<p>Run with requests and limits. Before Go 1.25 the runtime does not see limits: GOMAXPROCS equals the number of node cores, for example 128, and Go hits the quota. Since Go 1.25 GOMAXPROCS defaults to the CPU limit, here it is 2. Issues: CPU throttling and GC not respecting container boundaries (OOMKill risk).</p>
 <p><strong>Remove throttling</strong></p>
-<p>Remove limits. Trap: Go now sees the whole machine, runtime.NumCPU() returns 128. The scheduler spawns 128 system threads. Performance degrades.</p>
+<p>Remove limits. Trap: without limits GOMAXPROCS equals the number of node cores, 128, on any Go version. Go can use up to 128 system threads at the same time with a 1 CPU guarantee. Performance degrades.</p>
 <p><strong>Ideal deployment</strong></p>
-<p>Set GOMAXPROCS=1 (from requests). Set GOMEMLIMIT to 70-90% of memory limit because Go ignores memory.limit. For automation, use automemlimit. The runtime respects container boundaries and behaves predictably.</p>
+<p>Set GOMAXPROCS=1 (from requests). Set GOMEMLIMIT to 70-90% of memory limit because Go ignores memory.limit. It is a soft limit, it does not protect from OOM. For automation, use automemlimit. The runtime respects container boundaries and behaves predictably.</p>
 <hr />
 <h2 id="nodejs-1820">Node.js 18+/20+<a class="headerlink" href="#nodejs-1820" title="Anchor link to this section">&para;</a></h2>
 <p><img alt="Illustration" src="assets/first-nine/en/ideal-deployment_05.png" /></p>
@@ -823,7 +828,7 @@
 <h2 id="python-38-gunicorn-uvicorn">Python 3.8+ (Gunicorn / Uvicorn)<a class="headerlink" href="#python-38-gunicorn-uvicorn" title="Anchor link to this section">&para;</a></h2>
 <p><img alt="Illustration" src="assets/first-nine/en/ideal-deployment_06.png" /></p>
 <p><strong>Naive deployment</strong></p>
-<p>Python has the GIL, so execution is single-threaded. You can use multi-process pseudo-parallelism. Naive deployment is usually fine, but throttling can happen.</p>
+<p>Python has the GIL: only one thread runs bytecode at a time. You can use multi-process pseudo-parallelism. Naive deployment is usually fine, but throttling can happen.</p>
 <p><strong>Remove throttling</strong></p>
 <p>Remove limits. Trap: C libraries (NumPy, Pandas, OpenCV) may see 128 cores and parallelize aggressively, creating resource contention.</p>
 <p><strong>Ideal deployment</strong></p>
@@ -836,14 +841,14 @@
 <h2 id="ruby-3">Ruby 3+<a class="headerlink" href="#ruby-3" title="Anchor link to this section">&para;</a></h2>
 <p><img alt="Illustration" src="assets/first-nine/en/ideal-deployment_07.png" /></p>
 <p><strong>Naive deployment</strong></p>
-<p>Single-threaded MRI. Same throttling risks, but usually acceptable.</p>
+<p>Single-threaded MRI runtime: even if there are several threads, only one of them runs Ruby code at any moment, and the runtime switches between them. Same throttling risks, but usually acceptable.</p>
 <p><strong>Remove throttling</strong></p>
-<p>Remove limits. Trap: Puma uses Etc.nprocessors. Without limits it sees all cores and may spawn too many processes or threads.</p>
+<p>Remove limits. The trap is in auto-tuning: WEB_CONCURRENCY=auto without a limit takes the worker count from all node cores, and Puma will spawn too many processes.</p>
 <p><strong>Ideal deployment</strong></p>
 <p>Set it explicitly:</p>
 <ul>
 <li>WEB_CONCURRENCY=1 (from requests) - worker processes.</li>
-<li>RAILS_MAX_THREADS=5 - thread pool size per worker (depends on workload).</li>
+<li>RAILS_MAX_THREADS=5 - thread pool size per worker: more for I/O-bound, fewer for CPU-bound.</li>
 <li>For Unicorn and Sidekiq, set worker/worker concurrency explicitly as well.</li>
 </ul>
 <hr />
@@ -870,7 +875,7 @@
 <p>Tune runtime to requests:</p>
 <ul>
 <li>DOTNET_PROCESSOR_COUNT=1 - inherited by all pools.</li>
-<li>DOTNET_GCServer=true - server GC for predictable throughput (not always required, but reduces uncertainty).</li>
+<li>DOTNET_gcServer=1 - server GC for predictable throughput (not always required, but reduces uncertainty).</li>
 </ul>
 <hr />
 <p>I once tried to build a subjective runtime score table. Now I believe it is impossible to do objectively. So I dropped it and focus on traps and recommendations instead.</p>
@@ -955,6 +960,16 @@
         <script src="assets/scripts/post-slider.js"></script>
       
         <script src="assets/scripts/image-zoom.js"></script>
+      
+        <script src="assets/scripts/excalidraw-scenes.js"></script>
+      
+        <script src="assets/scripts/excalidraw-scenes-redrawn.js"></script>
+      
+        <script src="assets/scripts/excalidraw-scene.js"></script>
+      
+        <script src="assets/scripts/runtime-sheet.js"></script>
+      
+        <script src="assets/scripts/sketch.js"></script>
       
     
   </body>

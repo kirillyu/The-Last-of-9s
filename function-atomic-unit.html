@@ -24,7 +24,7 @@
         
       
       
-      <link rel="icon" href="assets/images/favicon.png">
+      <link rel="icon" href="assets/brand/favicon.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
     
     
@@ -49,6 +49,8 @@
       
     
     
+      <link rel="stylesheet" href="assets/styles/sketch.css">
+    
       <link rel="stylesheet" href="assets/styles/fonts.css">
     
       <link rel="stylesheet" href="assets/styles/brand.css">
@@ -56,6 +58,10 @@
       <link rel="stylesheet" href="assets/styles/layout.css">
     
       <link rel="stylesheet" href="assets/styles/components.css">
+    
+      <link rel="stylesheet" href="assets/styles/excalidraw-scene.css">
+    
+      <link rel="stylesheet" href="assets/styles/runtime-sheet.css">
     
     <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -239,7 +245,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="index.html" title="The Last of 9s" class="md-header__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
       
-  <img src="assets/logo-optimized.png" alt="logo">
+  <img src="assets/brand/logo-header.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -505,7 +511,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="index.html" title="The Last of 9s" class="md-nav__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
       
-  <img src="assets/logo-optimized.png" alt="logo">
+  <img src="assets/brand/logo-header.svg" alt="logo">
 
     </a>
     The Last of 9s
@@ -722,7 +728,7 @@
 <h1 id="function-the-atomic-unit-of-code">Function: the atomic unit of code<a class="headerlink" href="#function-the-atomic-unit-of-code" title="Anchor link to this section">&para;</a></h1>
 <p><strong>The First Nine Guide. Block 1</strong></p>
 <hr />
-<p><img alt="Illustration" src="assets/first-nine/en/function-atomic-unit_01.png" /></p>
+<p><img alt="Illustration" src="assets/first-nine/heroes/v3/01-function.webp" /></p>
 <p>Functions are the basic unit of every application. Requests call functions; some are fast, some are slow. To reason about performance, I classify functions by a few traits:</p>
 <ol>
 <li>Algorithmic complexity.</li>
@@ -751,7 +757,7 @@
 <ul>
 <li>IO-bound - waits on network, disk, or DB</li>
 <li>CPU-bound - parses and computes</li>
-<li>Memory-bound - pulls data from RAM without heavy CPU</li>
+<li>Memory-bound - limited by RAM speed. CPU metrics show 100% busy, but most of that time the CPU waits for data from memory</li>
 <li>GPU-bound - obviously, uses GPU</li>
 </ul>
 <p>This tells you where the bottleneck hides: CPU, memory, socket, or the algorithm itself.</p>
@@ -774,12 +780,12 @@
 <li>Works with immutable data.</li>
 <li>Has no shared mutable state.</li>
 <li>Synchronizes access to shared data (locks).</li>
-<li>Uses atomic operations.</li>
+<li>Changes shared state with one atomic operation.</li>
 </ol>
 <p><strong>Thread-unsafe:</strong></p>
 <ol>
-<li>Mutates global state.</li>
-<li>Uses static mutable variables.</li>
+<li>Mutates global state without synchronization.</li>
+<li>Uses static mutable variables without synchronization.</li>
 <li>Does non-atomic read-modify-write.</li>
 <li>Examples: strtok() in C, SimpleDateFormat in Java.</li>
 </ol>
@@ -790,16 +796,16 @@
 </ol>
 <hr />
 <h2 id="call-overhead">Call overhead<a class="headerlink" href="#call-overhead" title="Anchor link to this section">&para;</a></h2>
-<p>Every function call allocates its own memory region called a stack frame.</p>
-<p>Each call creates a new frame at the top of the stack; when the function completes, the frame is removed. Even int sum(int a, int b) costs 16-64 bytes of overhead.</p>
+<p>Every function call, if the compiler did not inline the function, allocates its own memory region called a stack frame.</p>
+<p>Each call creates a new frame at the top of the stack; when the function completes, the frame is removed. Frame size depends on local variables: from zero bytes to kilobytes.</p>
 <p><img alt="Illustration" src="assets/first-nine/en/function-atomic-unit_05.png" /></p>
 <p><strong>Why should you care?</strong></p>
 <p>Simple:</p>
 <ul>
-<li>Creating a stack frame takes 10-50 CPU cycles (fast, but it hurts in tight loops).</li>
+<li>Creating a stack frame takes a few CPU cycles, sometimes tens (fast, but it hurts in tight loops).</li>
 </ul>
-<p>The deeper a function sits in a call chain, the more expensive it becomes (hello, stack overflow). Lambdas and anonymous functions are even pricier.</p>
-<p>Dirty hack: inline functions. They remove the frame cost, but try/catch/finally breaks inlining.</p>
+<p>The longer the call chain, the more overhead adds up and the more stack it takes (hello, stack overflow). Lambdas that capture variables cost even more: they add a closure object and an indirect call.</p>
+<p>Dirty hack: inline functions. They remove the frame cost.</p>
 <hr />
 <h2 id="common-traps-take-them-with-you">Common traps (take them with you)<a class="headerlink" href="#common-traps-take-them-with-you" title="Anchor link to this section">&para;</a></h2>
 <p><strong>Loops:</strong></p>
@@ -809,8 +815,8 @@
 </ul>
 <p><strong>Stack overflow risk:</strong></p>
 <ul>
-<li>Each call creates a stack frame (~100-1000 bytes).</li>
-<li>Deep recursion will exhaust the stack (~1 MB by default).</li>
+<li>Each call creates a stack frame: from zero bytes to kilobytes, depending on local variables.</li>
+<li>Deep recursion will exhaust the stack: a JVM thread gets 1-2 MB by default, the main thread on Linux usually gets 8 MB.</li>
 </ul>
 <p><strong>Hybrid-bound functions:</strong></p>
 <ul>
@@ -894,6 +900,16 @@
         <script src="assets/scripts/post-slider.js"></script>
       
         <script src="assets/scripts/image-zoom.js"></script>
+      
+        <script src="assets/scripts/excalidraw-scenes.js"></script>
+      
+        <script src="assets/scripts/excalidraw-scenes-redrawn.js"></script>
+      
+        <script src="assets/scripts/excalidraw-scene.js"></script>
+      
+        <script src="assets/scripts/runtime-sheet.js"></script>
+      
+        <script src="assets/scripts/sketch.js"></script>
       
     
   </body>

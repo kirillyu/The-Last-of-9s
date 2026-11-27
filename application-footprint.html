@@ -24,7 +24,7 @@
         
       
       
-      <link rel="icon" href="assets/images/favicon.png">
+      <link rel="icon" href="assets/brand/favicon.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
     
     
@@ -49,6 +49,8 @@
       
     
     
+      <link rel="stylesheet" href="assets/styles/sketch.css">
+    
       <link rel="stylesheet" href="assets/styles/fonts.css">
     
       <link rel="stylesheet" href="assets/styles/brand.css">
@@ -56,6 +58,10 @@
       <link rel="stylesheet" href="assets/styles/layout.css">
     
       <link rel="stylesheet" href="assets/styles/components.css">
+    
+      <link rel="stylesheet" href="assets/styles/excalidraw-scene.css">
+    
+      <link rel="stylesheet" href="assets/styles/runtime-sheet.css">
     
     <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -239,7 +245,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="index.html" title="The Last of 9s" class="md-header__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
       
-  <img src="assets/logo-optimized.png" alt="logo">
+  <img src="assets/brand/logo-header.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -505,7 +511,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="index.html" title="The Last of 9s" class="md-nav__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
       
-  <img src="assets/logo-optimized.png" alt="logo">
+  <img src="assets/brand/logo-header.svg" alt="logo">
 
     </a>
     The Last of 9s
@@ -817,6 +823,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="What to do next">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#upd-2026-11-15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UPD 2026-11-15
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -846,10 +869,10 @@
 <p>This is the bridge between the app/runtime world and the OS world.</p>
 <p>Most people know that any code works in some thread/worker (often the same word). In the last article about ideal deployment I marked how runtime thread models map to OS threads. This mapping became my research area. When we ask "app vs OS", it is really a choice between user space and kernel space.</p>
 <p><img alt="Illustration" src="assets/first-nine/en/application-footprint_02.png" /></p>
-<p>Any code slowdown is first of all a slowdown of "work". Work is very different. But almost always, when our app needs something from the OS, it makes a syscall (system call). There are many of them: reading disk is <code>read()</code>, opening a file is <code>open()</code>. A syscall is done only by an OS thread. As an analogy, the OS is like a web server with a thread pool, and syscalls are API calls. But to be honest, the OS has another "interface" too: virtual memory. It is harder. We write to memory directly, without syscalls. But if we touch a virtual address that has no physical RAM page yet (or it was swapped out), a CPU block called <a href="https://docs.kernel.org/admin-guide/mm/concepts.html">MMU</a> triggers a hardware interrupt (<a href="https://docs.oracle.com/cd/E19504-01/802-5880/tif-21/index.html">Page Fault</a>). Control goes to the kernel, it brings the page, and returns control to the program. For code it is transparent, but for latency it is a real stop of the thread.</p>
+<p>Any code slowdown is first of all a slowdown of "work". Work is very different. But almost always, when our app needs something from the OS, it makes a syscall (system call). There are many of them: reading disk is <code>read()</code>, opening a file is <code>open()</code>. A syscall is done only by an OS thread. As an analogy, the OS is like a web server with a thread pool, and syscalls are API calls. But to be honest, the OS has another "interface" too: virtual memory. It is harder. We write to memory directly, without syscalls. But if we touch a virtual address that has no physical RAM page yet (or it was swapped out), a CPU block called <a href="https://docs.kernel.org/admin-guide/mm/concepts.html">MMU</a> raises a CPU exception (<a href="https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html">Page Fault</a>). Control goes to the kernel, it brings the page, and returns control to the program. For code it is transparent, but for latency it is a real stop of the thread.</p>
 <p>So, to understand what can slow our "work", we need to understand what this work can be. The OS is well covered by metrics, so by them we can guess what work was done quite well.</p>
 <h2 id="anatomy-of-work-on-cpu-and-off-cpu">Anatomy of work: On-CPU and Off-CPU<a class="headerlink" href="#anatomy-of-work-on-cpu-and-off-cpu" title="Anchor link to this section">&para;</a></h2>
-<p>Work can run on CPU, or without CPU (waiting is also work, because a thread waits too, so it is busy). Work can wait inside the app or inside the system. For system waits there is <strong>Wait Channel (WCHAN)</strong>, which sleeps a thread with a specific reason.</p>
+<p>Work can run on CPU, or without CPU (waiting is also work, because a thread waits too, so it is busy). Work can wait inside the app or inside the system. For system waits the kernel shows <strong>Wait Channel (WCHAN)</strong>: the name of the kernel function where the thread went to sleep. It shows the reason for the wait.</p>
 <p>WCHAN appears only if the kernel puts the thread to sleep. Work can be slow because a resource is missing, and then we often see <strong>PSI</strong> metrics (described <a href="https://docs.kernel.org/accounting/psi.html">here</a>). PSI shows the share of time tasks were forced to wait for a resource. WCHAN is weakly covered by profilers. It is useful to know, but in practice it is rarely in metrics. Another plane of thread state is their <a href="https://www.baeldung.com/linux/process-states">state</a>: R, D, S, etc. We will use it.</p>
 <p>Back to work. In performance analysis (per <a href="https://www.brendangregg.com/offcpuanalysis.html">Brendan Gregg</a>) work is split into two big groups: <strong>On-CPU</strong> (on CPU) and <strong>Off-CPU</strong> (off CPU).</p>
 <h3 id="1-on-cpu-thread-runs">1. On-CPU (Thread runs)<a class="headerlink" href="#1-on-cpu-thread-runs" title="Anchor link to this section">&para;</a></h3>
@@ -860,7 +883,7 @@
 <ul>
 <li><strong>Examples:</strong> <code>getpid()</code>, <code>fstat()</code>, <code>open()</code>, <code>read()</code>.</li>
 <li><strong>Meaning:</strong> It goes to kernel space. Some syscalls like <code>getpid()</code> are instant, but many (<code>open()</code>, <code>read()</code>, <code>connect()</code>) can block on a resource and move the thread to wait.</li>
-<li><strong>Metrics:</strong> <code>system time</code> grows. When blocked, WCHAN and PSI IO appear.</li>
+<li><strong>Metrics:</strong> <code>system time</code> grows. When blocked, WCHAN appears, and if the thread waits for disk, PSI IO appears too.</li>
 </ul>
 <h4 id="12-pure-user-space-useful-work">1.2. Pure User-space (Useful work)<a class="headerlink" href="#12-pure-user-space-useful-work" title="Anchor link to this section">&para;</a></h4>
 <p>Classic app code execution. It runs without kernel, doing CPU work.</p>
@@ -877,7 +900,7 @@
 <li><strong>Metrics:</strong> Looks like <code>user time</code> and often misleads.</li>
 </ul>
 <p>We separate: what a thread does (R/S/D state), what type of CPU consumption, and is there any resource wait (PSI). These are three different layers. We must not mix them. We glue them into a set of signals to understand the delay nature.</p>
-<p>On-CPU time has 8 common modes. Here is a table with mapping to thread state and PSI:</p>
+<p>CPU time is split into common modes. Only user, nice, system, irq and softirq of them are On-CPU. idle and iowait mean the CPU was idle, and steal means the hypervisor took the CPU. Here is a table with mapping to thread state and PSI:</p>
 <table>
 <thead>
 <tr>
@@ -909,7 +932,7 @@
 <tr>
 <td>irq / softirq</td>
 <td>-</td>
-<td>-</td>
+<td><code>psi.irq.full</code> (kernel 6.1+)</td>
 <td>Interrupts (network, timer)</td>
 </tr>
 <tr>
@@ -921,19 +944,19 @@
 <tr>
 <td>steal</td>
 <td>R / -</td>
-<td><code>psi.cpu.some</code> / <code>full</code></td>
+<td><code>psi.cpu.some</code></td>
 <td>Hypervisor took CPU from VM</td>
 </tr>
 <tr>
 <td>nice</td>
 <td>S / R</td>
-<td><code>psi.cpu.full</code></td>
+<td><code>psi.cpu.some</code>*</td>
 <td>Low priority processes</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><em>A running thread does not create PSI for itself, but it creates a queue for others.</em></p>
+<p>A running thread does not create PSI for itself, but it creates a queue for others.</p>
 </blockquote>
 <p>A small Linux dictionary (more in links above):</p>
 <ul>
@@ -977,7 +1000,7 @@
 <tr>
 <td>irq</td>
 <td><code>node_cpu_seconds_total{mode="irq"}</code></td>
-<td>-</td>
+<td><code>node_pressure_irq_stalled_seconds_total</code> (kernel 6.1+, node_exporter 1.9+)</td>
 <td><code>node_intr_total</code></td>
 </tr>
 <tr>
@@ -1008,7 +1031,7 @@
 </table>
 <p><code>cpu_seconds</code> shows <strong>consumption</strong> (who owns the resource now), and PSI shows <strong>shortage</strong> (who waits in the queue).</p>
 <ul>
-<li><strong>User/Nice:</strong> They do not create PSI for the same thread, but their active work creates <code>cpu_waiting</code> for <em>other</em> processes.</li>
+<li><strong>User/Nice:</strong> They do not create PSI for the same thread, but their active work creates <code>cpu_waiting</code> for other processes.</li>
 <li><strong>IO:</strong> <code>waiting</code> (Some) - disk slows a process, but others can run. <code>stalled</code> (Full) - disk fully blocks the system (critical!).</li>
 </ul>
 <p>Here are container metrics from <code>cAdvisor</code>:</p>
@@ -1037,7 +1060,7 @@
 <tr>
 <td>iowait</td>
 <td>-</td>
-<td><code>iowait</code></td>
+<td><code>iowaiting</code></td>
 <td><code>container_pressure_io_waiting_seconds_total</code></td>
 </tr>
 <tr>
@@ -1068,25 +1091,26 @@
 </table>
 <blockquote>
 <p>Throttled processes are formally <code>running</code> (ready to run), but the kernel does not give them CPU because the quota is spent (CFS bandwidth control). This is unique because they wait for cgroup permission while in R state. It is correct to count them as Off-CPU.</p>
+<p>container_tasks_state is 0 by default: values appear only with the cAdvisor flag --enable_load_reader and only on cgroup v1.<sup id="fnref:1"><a class="footnote-ref" href="#fn:1">1</a></sup></p>
 </blockquote>
 <p>Metrics are few (for me, always). PSI metrics are great. CPU work types are often underrated, but useful. Very few people look at process states (<code>running</code>/<code>blocked</code>); they are not super useful, but can help to separate problems when there are many processes.</p>
 <hr />
 <h3 id="2-off-cpu">2. Off-CPU<a class="headerlink" href="#2-off-cpu" title="Anchor link to this section">&para;</a></h3>
-<p>Here the thread is not running, CPU is idle.</p>
+<p>Here the thread is not running, CPU is free for other tasks.</p>
 <p>I made a classification for Off-CPU waits based on their properties and how they look in the system.</p>
 <h4 id="21-syscall-based-explicit-wait">2.1. Syscall-based (Explicit wait)<a class="headerlink" href="#21-syscall-based-explicit-wait" title="Anchor link to this section">&para;</a></h4>
 <p>We ask the kernel to wait (network, timer, lock).</p>
 <ul>
 <li><strong>Examples:</strong> <code>futex()</code>, <code>epoll_wait()</code>.</li>
 <li><strong>Meaning:</strong> The kernel puts the thread to sleep (S or D), into a wait queue.</li>
-<li><strong>Metrics:</strong> PSI appears if we wait for an overloaded resource. WCHAN is always there (kernel sleeps the thread at a specific point), but in common metrics (node_exporter/cAdvisor) it is missing — you can see the reason only on the node itself.</li>
+<li><strong>Metrics:</strong> PSI appears if we wait for an overloaded resource. WCHAN is always there (kernel sleeps the thread at a specific point), but in common metrics (node_exporter/cAdvisor) it is missing. You can see the reason only on the node itself.</li>
 </ul>
 <h4 id="22-page-faults-implicit-wait">2.2. Page Faults (Implicit wait)<a class="headerlink" href="#22-page-faults-implicit-wait" title="Anchor link to this section">&para;</a></h4>
 <p>We just touched memory.</p>
 <ul>
 <li><strong>Examples:</strong> page faults are inevitable when we work with memory; it happens when we access addresses with no RAM pages.</li>
-<li><strong>Meaning:</strong> MMU triggers an interrupt, kernel stops us and goes to disk/swap.</li>
-<li><strong>Metrics:</strong> WCHAN (<code>do_page_fault</code>) and maybe PSI Memory.</li>
+<li><strong>Meaning:</strong> MMU raises a page fault exception. On a minor fault the kernel just allocates a page, on a major fault it reads the page from disk or swap.</li>
+<li><strong>Metrics:</strong> the kernel handles a minor fault right on the CPU, the thread does not sleep. A major fault waits for disk, and then you see WCHAN (<code>folio_wait_bit_common</code>), PSI IO and maybe PSI Memory.</li>
 </ul>
 <p>The table below shows how many waits, even system ones, we do not see in metrics, not to mention waits inside the app.</p>
 <table>
@@ -1101,48 +1125,48 @@
 <tbody>
 <tr>
 <td>Timer / sleep</td>
-<td><code>nanosleep</code>, <code>hrtimer_sleep</code>, <code>pause</code></td>
+<td><code>hrtimer_nanosleep</code></td>
 <td>-</td>
 <td>-</td>
 </tr>
 <tr>
 <td>Locks (app)</td>
-<td><code>futex_wait_queue_me</code>, <code>pthread_cond_wait</code></td>
+<td><code>futex_wait</code>, <code>futex_do_wait</code></td>
 <td>-</td>
 <td>-</td>
 </tr>
 <tr>
 <td>Events / network</td>
-<td><code>ep_poll</code>, <code>poll_schedule_timeout</code></td>
+<td><code>ep_poll</code>, <code>wait_woken</code></td>
 <td>-</td>
 <td>-</td>
 </tr>
 <tr>
 <td>I/O wait</td>
-<td><code>io_schedule</code></td>
+<td><code>folio_wait_bit_common</code> and others</td>
 <td><code>io_waiting</code> / <code>io_stalled</code></td>
 <td><code>io_waiting</code> / <code>io_stalled</code></td>
 </tr>
 <tr>
-<td>Page Fault</td>
-<td><code>do_page_fault</code>, <code>swap_readpage</code></td>
-<td><code>memory_stalled</code></td>
-<td><code>memory_stalled</code></td>
+<td>Major page fault</td>
+<td><code>folio_wait_bit_common</code></td>
+<td><code>io_waiting</code>, during thrashing <code>memory_stalled</code></td>
+<td><code>io_waiting</code>, during thrashing <code>memory_stalled</code></td>
 </tr>
 </tbody>
 </table>
+<p>You can check your own WCHAN on the node: <code>ps -eLo pid,tid,stat,wchan:32,comm</code>.</p>
 <p>So, there is no universal metric or simple way to quickly show what causes delays in the app. Below I try to squeeze maximum from the metrics we usually have.</p>
 <p>First, the approach. I call it <strong>System Footprint</strong>. It is based on the assumption that in 90% cases we have either <code>node_exporter</code> metrics, or container <code>cAdvisor</code> metrics (or both). Metrics give us transparency of OS work. The app itself is usually covered in a very specific and non-universal way, so it often stays a black box (or gray).</p>
 <p>A metaphor: we know the state of the Black Box because it is inside a Glass Box and we see how the app interacts with the system. We can draw many conclusions (even useful) about the app.</p>
 <h3 id="operation-cost-scale-transition-to-the-method">Operation cost scale (transition to the method)<a class="headerlink" href="#operation-cost-scale-transition-to-the-method" title="Anchor link to this section">&para;</a></h3>
 <p>Let us take a more practical scale:</p>
 <ul>
-<li><strong>Cheap</strong> - nanoseconds: registers/L1/L2 cache.</li>
-<li><strong>Moderate</strong> - microseconds: syscalls, context switch, RAM access, NVMe I/O (~30-40 µs). With millions per second it becomes visible.</li>
+<li><strong>Cheap</strong> - nanoseconds: registers/L1/L2 cache, RAM access (~100 ns).</li>
+<li><strong>Moderate</strong> - microseconds: syscalls, context switch, NVMe I/O (~30-40 µs). With millions per second it becomes visible.</li>
 <li><strong>Expensive</strong> - milliseconds: network inside DC, short disk queues, HDD sequential.</li>
 <li><strong>Very expensive</strong> - tens of milliseconds and more: HDD random, swap/major faults, RTO/many retransmits, long disk queues.</li>
 </ul>
-<p>Ranges depend on hardware and workload. It is a guide, not hard thresholds.</p>
 <h2 id="system-footprint-method">System Footprint Method<a class="headerlink" href="#system-footprint-method" title="Anchor link to this section">&para;</a></h2>
 <p><strong>System Footprint Method</strong> is a performance analysis method based on <a href="https://www.brendangregg.com/usemethod.html">USE method</a> by Brendan Gregg and extended with a view through "footprints" of load in key system metrics. It is a forensic idea: find where CPU and app time goes by looking at signs (footprints) of load or waiting at each system level. We check process states, CPU time split, PSI, and main subsystems (CPU, disk, network, memory) to find the bottleneck. If a subsystem has abnormal metrics, there are "footprints", so we dig there. If graphs show <strong>no</strong> signs (no footprints), we assume the system is idle or waits for external resources (locks, network calls), i.e. the reason is outside CPU/disk/memory.</p>
 <p>For this method I prepared a <a href="dashboards/system-footprint.json">Grafana dashboard</a> that shows all metrics below. But the method is universal and works with any monitoring tool.</p>
@@ -1150,19 +1174,18 @@
 <h3 id="0-process-states-running-vs-blocked">0. Process States: Running vs Blocked<a class="headerlink" href="#0-process-states-running-vs-blocked" title="Anchor link to this section">&para;</a></h3>
 <p>First, inspired by the picture above (app on top, threads go down to kernel), it is useful to check threads: metrics exist for two states - Running (R) and Blocked (D). Understand the scale: these are workers that do your app work. Metrics can show two states:</p>
 <ul>
-<li><strong>Running (R)</strong> - if the number of OS threads in state <em>R</em> is much higher than CPU cores, a CPU queue forms (threads wait for a core). This is a CPU overload sign: more compute tasks than capacity. Even if the runtime hides waits inside (e.g., JVM web pool), R-state shows heavy threads do not get their time slice. In node metrics it is usually <code>node_procs_running</code> (count of OS threads, including kernel threads).</li>
-<li><strong>Blocked (D)</strong> - if there are OS threads in <em>D</em> state (especially spikes), threads are stuck waiting for I/O. Each blocked D-thread means the system waits for disk, and useful work is idle. D spikes come with higher request latency and performance drop. In general many D means waiting for hardware, mostly disk. D threads do not use CPU and are not visible in CPU load. In node metrics this is usually <code>node_procs_blocked</code> (also includes kernel threads).</li>
+<li><strong>Running (R)</strong> - if the number of OS threads in state R is much higher than CPU cores, a CPU queue forms (threads wait for a core). This is a CPU overload sign: more compute tasks than capacity. Even if the runtime hides waits inside (e.g., JVM web pool), R-state shows heavy threads do not get their time slice. In node metrics it is usually <code>node_procs_running</code> (count of OS threads, including kernel threads).</li>
+<li><strong>Blocked (D)</strong> - if there are OS threads in D state (especially spikes), threads are stuck waiting for I/O. Each blocked D-thread means the system waits for disk, and useful work is idle. D spikes come with higher request latency and performance drop. In general many D means waiting for hardware, mostly disk. D threads do not use CPU and are not visible in CPU load. In node metrics this is <code>node_procs_blocked</code>.</li>
 </ul>
-<p>Important: metrics usually give only R and D (node_exporter, cAdvisor). S/Z and their variants are not visible or only partially in aggregated counters. The picture is incomplete, and that is ok.</p>
 <p>I recommend to compare these thread counts with what your app should do and how many threads it should create (of course if your node does not run 100 apps). If threads are much more than you expected, your runtime probably hides something or you have a config issue.</p>
 <p>Then step by step: first PSI (is there pressure?), then blocks by resource - CPU, Disk, Network, Memory.</p>
 <h3 id="1-psi-overview">1. PSI Overview<a class="headerlink" href="#1-psi-overview" title="Anchor link to this section">&para;</a></h3>
-<p>The simplest and most useful thing to look at (if this metric exists) is PSI. It is available on <a href="https://github.com/prometheus/node_exporter/pull/1325">host</a>, in containers <a href="https://kubernetes.io/docs/reference/instrumentation/understand-psi-metrics">inside k8s</a>, and <a href="https://github.com/google/cadvisor/pull/3649">outside k8s</a>.</p>
-<p><strong>Pressure Stall Information</strong> shows the share of time when tasks were forced to wait because of lack of CPU, IO, or memory. It is not load, but the percent of "lost" time. <code>some</code> means at least one thread was delayed; <code>full</code> means all runnable tasks were delayed (on host cpu.full is almost always 0, in cgroup it appears when CFS quotas are hit). We care about size and duration, not only "&gt; 0". Load Average is useful as a trend, but it mixes runnable and D-state and is not normalized by cores; PSI is more precise for wait time.</p>
+<p>The simplest and most useful thing to always look at is PSI. It is available on <a href="https://github.com/prometheus/node_exporter/pull/1325">host</a>, in containers <a href="https://kubernetes.io/docs/reference/instrumentation/understand-psi-metrics">inside k8s</a>, and <a href="https://github.com/google/cadvisor/pull/3649">outside k8s</a>.</p>
+<p><strong>Pressure Stall Information</strong> shows the share of time when tasks were forced to wait because of lack of CPU, IO, or memory. It is not load, but the percent of "lost" time. <code>some</code> means at least one thread was delayed; <code>full</code> means all active tasks were waiting at that moment and nobody did useful work (on host cpu.full is always 0, in cgroup it appears when CFS quotas are hit or when neighbors took the CPU). We care about size and duration, not only "&gt; 0". Load Average is useful as a trend, but it mixes runnable and D-state and is not normalized by cores; PSI is more precise for wait time.</p>
 <p>How to read:</p>
 <ul>
 <li><strong>PSI CPU.some</strong> - signal of CPU contention. Then check: is <code>user/system</code> high, is there single-thread or busy-wait (PSI low, <code>user</code> high).</li>
-<li><strong>PSI IO.some</strong> - disk delays. Check util/latency/queue and D-state count. Reaction depends on disk type and I/O pattern.</li>
+<li><strong>PSI IO.some</strong> - disk delays. Check util/latency/queue and D-state count.</li>
 <li><strong>PSI Memory.some</strong> - share of time tasks could not get memory and waited while kernel freed RAM, evicted pages (from cache or to swap) and/or read them back from disk.</li>
 <li><strong>All PSI near zero, but service is slow</strong> - delay can be in network or inside the app (external API, locks). Then use app metrics or profilers.</li>
 </ul>
@@ -1173,7 +1196,7 @@
 <p>This is about On-CPU part (user/system/softirq/steal), together with PSI CPU and R-state from the start.</p>
 <ul>
 <li><strong>Where does CPU go?</strong> - look at user/system/softirq/steal split. High <code>system</code> means time in kernel (syscalls, drivers). High <code>softirq</code> means kernel is busy with network/disk in software interrupts. <code>steal</code> means hypervisor takes time from VM. Reaction: spread IRQ, limit heavy threads, profile code/GC.</li>
-<li><strong>Is there CPU contention?</strong> - read PSI CPU with context switches. Node Exporter gives total context switches (<code>node_context_switches_total</code>), without voluntary/involuntary split; cAdvisor usually has none. A high counter alone (or growth) without normalization by cores is not a signal, but with performance drop it can hint too many threads or lock contention. High PSI with low switches can mean cgroup quotas or single-thread.</li>
+<li><strong>Is there CPU contention?</strong> - read PSI CPU with context switches. Node Exporter gives total context switches (<code>node_context_switches_total</code>). Their growth together with a performance drop hints at too many threads or lock contention. High PSI with low switches can mean cgroup quotas.</li>
 <li><strong>Is there imbalance per core?</strong> - per-core load shows hot cores. One CPU is busy, others idle: hot thread or IRQ pinned to one core. On VMs and without RSS/irqbalance this is common: all network/disk traffic can stick to one CPU. Fix with IRQ/RPS and correct worker count (separate topic).</li>
 </ul>
 <p>About load average: it is an average of runnable + D-state over 1/5/15 min, not normalized by cores, and includes blocking (D) tasks. On multi-core systems LA can be high with even load, or low with one hot core. Research (e.g., man proc(5), LWN articles) says LA is a symptom, not truth. Use it as a trend and always confirm with PSI, R-state, and per-CPU load.</p>
@@ -1186,13 +1209,13 @@
 <li><strong>Queue depth</strong> - <code>rate(node_disk_io_time_weighted_seconds_total)</code>. If queue grows, requests pile up faster than disk serves them (Little's law: Queue ≈ IOPS × Latency).</li>
 <li><strong>Utilization</strong> - <code>rate(node_disk_io_time_seconds_total)</code>. High util means "disk always busy", but alone it does not prove a bottleneck (especially on SSD/NVMe). Confirm with latency/queue.</li>
 <li><strong>Where is iowait?</strong> - iowait in CPU row means CPU is idle while waiting disk. It can match util/latency/PSI IO. User/system and iowait are mutually exclusive on a core, but app impact adds up - we wait disk and do no useful work.</li>
-<li><strong>iowait trap</strong> (<a href="https://lwn.net/Articles/551284/">details</a>) - iowait is CPU state (idle), not thread state. A thread calls <code>read()</code> → goes to D-state off-CPU → CPU becomes free. When CPU is idle and there is pending I/O, it is counted as iowait. If new work arrives, CPU switches to it, iowait drops, but the thread still waits disk in D. Nuance: iowait shows "CPU idle with I/O", not "how long we wait disk". Waiting is tracked in <code>procs_blocked</code> and PSI IO. So with 100% disk util and busy CPU, iowait can be 0%, but threads still wait in D. Trap: you see low iowait and think disk is not a problem, but threads are waiting and work stops. Look at disk util, D-state and PSI IO together, not only iowait.</li>
+<li><strong>iowait trap</strong> (<a href="https://docs.kernel.org/filesystems/proc.html#miscellaneous-kernel-statistics-in-proc-stat">details</a>) - iowait is CPU state (idle), not thread state. A thread calls <code>read()</code>, goes to D-state off-CPU, CPU becomes free. When CPU is idle and there is pending I/O, it is counted as iowait. If new work arrives, CPU switches to it, iowait drops, but the thread still waits disk in D. Nuance: iowait shows "CPU idle with I/O", not "how long we wait disk". Waiting is tracked in <code>procs_blocked</code> and PSI IO. So with 100% disk util and busy CPU, iowait can be 0%, but threads still wait in D. Trap: you see low iowait and think disk is not a problem, but threads are waiting and work stops. Look at disk util, D-state and PSI IO together, not only iowait.</li>
 <li><strong>Swap stall</strong> - any swap I/O (page-in/page-out) almost always means memory pressure: system does disk I/O to free RAM, and this hurts disk latency even if the disk as a device is ok.</li>
 <li><strong>Errors/retries</strong> - if you have error/retry metrics on disk/RAID/NVMe (or at least dmesg/SMART), check them. Retries and device degradation almost always show higher latency. Node_exporter has no clear disk error counters; then rely on SMART/dmesg/vendor metrics.</li>
 </ul>
 <p>Reaction depends: faster disk (NVMe, more IOPS), change I/O pattern (batching, less fsync), remove swap by adding memory. If PSI IO is flat and util is low, disk is likely not the main cause.</p>
 <h3 id="4-network-losses-and-queues-my-favorite-block">4. Network: losses and queues (my favorite block)<a class="headerlink" href="#4-network-losses-and-queues-my-favorite-block" title="Anchor link to this section">&para;</a></h3>
-<p>Network waits are Off-CPU: when a thread waits on socket/epoll, it is in S-state (WCHAN: <code>ep_poll</code> / <code>tcp_recvmsg</code>) and does not show in PSI.</p>
+<p>Network waits are Off-CPU: when a thread waits on socket/epoll, it is in S-state (WCHAN: <code>ep_poll</code> / <code>wait_woken</code>) and does not show in PSI.</p>
 <ul>
 <li><strong>Do we receive traffic fast enough?</strong> - drops and queues on our node answer this:</li>
 <li><strong>Drops / backlog</strong> - first locate the <strong>layer</strong> where packets are lost:<ul>
@@ -1204,22 +1227,22 @@ Drops on receive cause losses; then sender retransmits and client latency grows.
 </ul>
 </li>
 <li><strong>Is the remote side (or the network between) too slow to receive?</strong> - retransmissions answer this:</li>
-<li><strong>Retransmissions</strong> - re-sending lost packets. Metrics: on <strong>node</strong> <code>node_netstat_Tcp_RetransSegs</code> (node_exporter), in <strong>container</strong> similar TCP metrics exist in cAdvisor with advanced TCP stats, in <strong>k8s</strong> (limited cAdvisor) there are no TCP metrics. Also check SYN retries: <code>node_netstat_TcpExt_TCPSynRetrans</code> (SYN retrans on handshake; affects connect latency and errors, especially for short connections).
-    Retransmits are <strong>fast</strong> (fast retransmit: 3 dupACK → resend without timeout) and <strong>timeout</strong> (RTO/backoff: 200 → 400 → 800 → 1600 → 3200 ms … up to tens of seconds).
+<li><strong>Retransmissions</strong> - re-sending lost packets. Metrics: on <strong>node</strong> <code>node_netstat_Tcp_RetransSegs</code> (node_exporter), in <strong>container</strong> similar TCP metrics exist in cAdvisor with advanced TCP stats, in <strong>k8s</strong> (limited cAdvisor) there are no TCP metrics. Also check SYN retries: <code>node_netstat_TcpExt_TCPSynRetrans</code> (SYN and SYN/ACK retransmits on handshake; affects connect latency and errors, especially for short connections).
+    Retransmits are <strong>fast</strong> (fast retransmit: after 3 dupACK, resend without timeout) and <strong>timeout</strong> (RTO/backoff: 200 → 400 → 800 → 1600 → 3200 ms … up to tens of seconds).
     In node_exporter we have a size issue: <code>node_netstat_Tcp_RetransSegs</code> counts segments, and <code>node_netstat_TcpExt_TCPTimeouts</code> counts timeout events (RTO). So we cannot precisely split fast vs RTO without extra TcpExt fields, but we can make an optimistic lower bound for heavy losses.
     Retransmits are normal: they can happen even in good times (also because of out-of-order packets, see <a href="https://datatracker.ietf.org/doc/html/rfc4653">RFC 4653</a>). For diagnosis, look at <strong>share of traffic</strong> and <strong>trend</strong>.
     Causes are two groups: (1) loss/errors in network (link/port/overload), (2) remote side is too slow to receive/process (queues, slow server/DB and drops).
-    For scale: a Linux test with CUBIC (default <a href="https://www.rfc-editor.org/rfc/rfc5681">congestion control</a>) on 10G bulk traffic with controlled loss: loss 1% → throughput ~2.36 Gbit/s, loss 5% → ~0.512 Gbit/s, loss 10% → ~0.028 Gbit/s, loss 15% → ~0.002 Gbit/s. For rough loss impact there is <a href="https://en.wikipedia.org/wiki/TCP_congestion_control#Rate_equation">Mathis formula</a> and it is even worse. Real numbers depend on congestion control and network conditions - use it as a guide. Test method: <a href="https://alebsys.github.io/posts/cwnd-retransmit/">TCP Congestion Control in Action</a>.
+    For scale: a Linux test with CUBIC (default <a href="https://www.rfc-editor.org/rfc/rfc5681">congestion control</a>) on 10G bulk traffic with controlled loss: loss 1% → throughput ~2.36 Gbit/s, loss 5% → ~0.512 Gbit/s, loss 10% → ~0.028 Gbit/s, loss 15% → ~0.002 Gbit/s. For rough loss impact there is <a href="https://en.wikipedia.org/wiki/TCP_congestion_control#Rate_equation">Mathis formula</a> and it is even worse. Use it as a guide. Test method: <a href="https://alebsys.github.io/posts/cwnd-retransmit/">TCP Congestion Control in Action</a>.
     To interpret retransmits, check percent in total traffic:<ul>
 <li>retrans share in TCP traffic: <code>rate(node_netstat_Tcp_RetransSegs) / rate(node_netstat_Tcp_OutSegs)</code></li>
 <li>RTO lower bound: <code>rate(node_netstat_TcpExt_TCPTimeouts) / rate(node_netstat_Tcp_OutSegs)</code>. 1 RTO timeout means at least 1 retransmitted segment.</li>
-<li>fast retrans lower bound: <code>(rate(node_netstat_Tcp_RetransSegs) - rate(node_netstat_TcpExt_TCPTimeouts)) / rate(node_netstat_Tcp_OutSegs)</code>
-Then you can estimate useful traffic share: <code>(rate(node_netstat_Tcp_OutSegs) - rate(node_netstat_Tcp_RetransSegs)) / rate(node_netstat_Tcp_OutSegs)</code> - retransmits push out useful data.
-The bigger the share of RTO retransmits, the worse. Even 1% is already a lot. If there are no RTO, then fast retrans needs ~10-20% to really hurt. Thresholds from tests and prod can vary.</li>
+<li>fast retrans upper bound: <code>(rate(node_netstat_Tcp_RetransSegs) - rate(node_netstat_TcpExt_TCPTimeouts)) / rate(node_netstat_Tcp_OutSegs)</code>
+Then you can estimate useful traffic share: <code>rate(node_netstat_Tcp_OutSegs) / (rate(node_netstat_Tcp_OutSegs) + rate(node_netstat_Tcp_RetransSegs))</code> - retransmits push out useful data.
+The bigger the share of RTO retransmits, the worse. Even 1% is already a lot. If there are no RTO, then fast retrans needs ~10-20% to really hurt. Thresholds are from tests and from what I saw in prod.</li>
 </ul>
 </li>
 <li><strong>Do we hit system network limits?</strong> - another class of issues, partly same as disk, but grouped here:</li>
-<li><strong>Conntrack / TIME_WAIT</strong> - <strong>Conntrack</strong> (<code>nf_conntrack</code>) is a kernel table that tracks active TCP/UDP connections for NAT, firewall (iptables/nftables) and stateful filtering. Each new connection adds a record. Near the limit (<code>node_nf_conntrack_entries</code> → <code>node_nf_conntrack_entries_limit</code>) new connects are dropped - it looks like "pings work, but new DB connections hang". <strong>TIME_WAIT</strong> is a TCP state after close (lives ~60 seconds by default). It stays on the side that closed first (often server in HTTP/1.1; in HTTP/2/gRPC this is softer due to persistent channels). Many TIME_WAIT on clients can hit ephemeral port limits and block outgoing connections; in practice it depends on <code>net.ipv4.ip_local_port_range</code> + number of TIME_WAIT sockets.</li>
+<li><strong>Conntrack / TIME_WAIT</strong> - <strong>Conntrack</strong> (<code>nf_conntrack</code>) is a kernel table that tracks active TCP/UDP connections for NAT, firewall (iptables/nftables) and stateful filtering. Each new connection adds a record. Near the limit (compare <code>node_nf_conntrack_entries</code> with <code>node_nf_conntrack_entries_limit</code>) new connects are dropped - it looks like "pings work, but new DB connections hang". <strong>TIME_WAIT</strong> is a TCP state after close (lives ~60 seconds by default). It stays on the side that closed first. Many TIME_WAIT on clients can hit ephemeral port limits and block outgoing connections; in practice it depends on <code>net.ipv4.ip_local_port_range</code> + number of TIME_WAIT sockets.</li>
 <li><strong>Backlog / somaxconn / SYN backlog</strong> - limits of incoming queues. When they hit, it looks like "new connects are slow/fail", while traffic/pings are fine. In metrics it shows as <code>node_netstat_TcpExt_ListenOverflows</code>/<code>node_netstat_TcpExt_ListenDrops</code> (listen/accept queues), and for SYN phase - growth of <code>node_netstat_TcpExt_TCPSynRetrans</code> on clients. Limits live at several levels: app backlog (<code>listen()</code>), <code>net.core.somaxconn</code>, <code>net.ipv4.tcp_max_syn_backlog</code>.</li>
 <li><strong>File descriptors (FD)</strong> - each TCP connection/socket uses an FD. When you hit FD, new accept/connect fails (often in logs as "too many open files"). At node level check <code>node_filefd_allocated</code> and <code>node_filefd_maximum</code>; also process limits (ulimit/systemd LimitNOFILE) and system limits (<code>fs.file-max</code>/<code>fs.nr_open</code>).</li>
 <li><strong>Inodes</strong> - inodes limit number of files/dirs. When inodes are exhausted, creating files/dirs (and Unix sockets with FS paths) fails even if disk space is free. At node level check <code>node_filesystem_files_free</code> / <code>node_filesystem_files</code>.</li>
@@ -1229,16 +1252,16 @@ The bigger the share of RTO retransmits, the worse. Even 1% is already a lot. If
 <p>Start with sharp problems.</p>
 <ul>
 <li><strong>Is there OOM?</strong> - on node check <code>node_vmstat_oom_kill</code>. At container level OOM events are in cAdvisor <code>container_oom_events_total</code>. If OOM exists, it is no longer "footprint diagnosis", but a limits/requests and app behavior review.</li>
-<li><strong>Do we hit container memory limit?</strong> - in cgroup v1 cAdvisor exports <code>container_memory_failcnt</code> (from <code>memory.failcnt</code>): number of failed allocations due to limit. Growing failcnt without OOM means working at the limit with constant reclaim. For limit context check <code>container_memory_usage_bytes</code> and <code>container_spec_memory_limit_bytes</code>. Here also check container awareness (does runtime see cgroup limits) and correct limit detection (see <strong><a href="ideal-deployment.html">Ideal application deployment</a></strong>, block 4).</li>
+<li><strong>Do we hit container memory limit?</strong> - in cgroup v1 cAdvisor exports <code>container_memory_failcnt</code> (from <code>memory.failcnt</code>): how many times usage hit the limit. The allocation usually still goes through: the kernel does reclaim first. Growing failcnt without OOM means working at the limit with constant reclaim. For limit context check <code>container_memory_usage_bytes</code> and <code>container_spec_memory_limit_bytes</code>. Here also check container awareness (does runtime see cgroup limits) and correct limit detection (see <strong><a href="ideal-deployment.html">Ideal application deployment</a></strong>, block 4).</li>
 <li><strong>Is there free memory right now?</strong> - check <code>node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes</code> and its dynamics: sharp drops often match latency degradation. Also check if you hit a threshold visually - it can be due to limits (cgroup limits/requests).</li>
 <li><strong>Is swap present and used?</strong> - two different questions:</li>
 <li><strong>swap enabled</strong>: <code>node_memory_SwapTotal_bytes &gt; 0</code> - swap exists (not yet a problem, it may be empty, but it is a flag to check more).</li>
-<li><strong>swap used</strong>: <code>node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes</code> (plus <code>node_memory_SwapCached_bytes</code>) - how much data is already swapped out. "Swap used" does not mean disk is busy now, but it is a risk: access will need disk page-in and is much slower than RAM.</li>
+<li><strong>swap used</strong>: <code>node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes</code> (SwapCached is already included) - how much data is already swapped out. "Swap used" does not mean disk is busy now, but it is a risk: access to the pages that are not in RAM will need disk page-in and is much slower than RAM.</li>
 <li><strong>swap actively used</strong>: <code>node_vmstat_pswpin</code> / <code>node_vmstat_pswpout</code> (use rate) - pages move between RAM and swap right now. This is where disk affects latency: swap-in blocks threads on memory access path.</li>
 <li><strong>Do we read pages from disk due to major faults?</strong> - <code>node_vmstat_pgmajfault</code>: growth means page faults became "major", kernel had to read a page from disk before continuing. The disk can be (1) swap (swap-in), (2) file-backed pages (page cache miss / mmap). <code>node_vmstat_pswpin</code>/<code>node_vmstat_pswpout</code> count pages that went through swap: if <code>pgmajfault</code> grows with <code>pswpin</code>, then major faults are swap; if <code>pgmajfault</code> grows but <code>pswpin/pswpout</code> do not, it is more often file-backed pages.</li>
 <li><strong>Minor faults: do they matter?</strong> - minor faults are normal (first touch, COW, etc.). They matter when they grow by orders and become notable CPU/latency cost. At node level a rough estimate is <code>node_vmstat_pgfault - node_vmstat_pgmajfault</code>, but interpret only in workload context and dynamics.</li>
 </ul>
-<p>Next actions depend on load: add memory, adjust limits/requests, reduce caches/heap, set GOMEMLIMIT/ActiveProcessorCount, etc. In containers it is important to separate working set from page cache (e.g., <code>container_memory_working_set_bytes</code> vs usage).</p>
+<p>Next actions depend on load: add memory, adjust limits/requests, reduce caches/heap, set GOMEMLIMIT/MaxRAMPercentage, etc. In containers it is important to separate working set from page cache (e.g., <code>container_memory_working_set_bytes</code> vs usage).</p>
 <h3 id="6-if-there-are-no-footprints">6. If there are no footprints<a class="headerlink" href="#6-if-there-are-no-footprints" title="Anchor link to this section">&para;</a></h3>
 <p>PSI ≈ 0, disk/network/memory are calm, but the service is slow? Then the delay is above OS level:</p>
 <ul>
@@ -1259,14 +1282,24 @@ The bigger the share of RTO retransmits, the worse. Even 1% is already a lot. If
 * <strong>Use system tools</strong>: <code>perf</code>, <code>bpftrace</code>, <code>iotop</code>, <code>tcpdump</code>.</p>
 <p><strong>If the problem is in host resources</strong> (PSI high, util 100%, latency grows):
 * <strong>Tune the system</strong>: scheduler (CFS/nice), I/O scheduler (mq-deadline/kyber), network parameters (RSS/RPS, ring buffers), memory (vm.swappiness, THP).
-* <strong>Add resources</strong>: add CPU/RAM, move to faster disks (NVMe), improve network (10G → 25G, lower RTT).
+* <strong>Add resources</strong>: add CPU/RAM, move to faster disks (NVMe), improve network (from 10G to 25G, lower RTT).
 * <strong>Move load</strong>: horizontal scaling, move services to other nodes.</p>
 <p>System Footprint Method is a checklist for fast diagnosis, not a replacement for profilers. It shows where to start digging.</p>
 <hr />
 <blockquote>
-<p>In the previous series — <strong><a href="ideal-deployment.html">we talked about deploying the app without throttling</a></strong>.</p>
+<p>In the previous series - <strong><a href="ideal-deployment.html">we talked about deploying the app without throttling</a></strong>.</p>
 <p>Next I will talk about parallelism and concurrency at CPU level.</p>
 </blockquote>
+<hr />
+<h3 id="upd-2026-11-15">UPD 2026-11-15<a class="headerlink" href="#upd-2026-11-15" title="Anchor link to this section">&para;</a></h3>
+<div class="footnote">
+<hr />
+<ol>
+<li id="fn:1">
+<p>Since Kubernetes 1.37 (August 2026) kubelet no longer exports container_tasks_state in /metrics/cadvisor. <a href="https://github.com/kubernetes/kubernetes/commit/f451aa0762be2e28792fa4908d3909136bb61964">Commit in Kubernetes</a>.&#160;<a class="footnote-backref" href="#fnref:1" title="Jump back to footnote 1 in the text">&#8617;</a></p>
+</li>
+</ol>
+</div>
 
 
 
@@ -1341,6 +1374,16 @@ The bigger the share of RTO retransmits, the worse. Even 1% is already a lot. If
         <script src="assets/scripts/post-slider.js"></script>
       
         <script src="assets/scripts/image-zoom.js"></script>
+      
+        <script src="assets/scripts/excalidraw-scenes.js"></script>
+      
+        <script src="assets/scripts/excalidraw-scenes-redrawn.js"></script>
+      
+        <script src="assets/scripts/excalidraw-scene.js"></script>
+      
+        <script src="assets/scripts/runtime-sheet.js"></script>
+      
+        <script src="assets/scripts/sketch.js"></script>
       
     
   </body>

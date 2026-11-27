@@ -24,7 +24,7 @@
         
       
       
-      <link rel="icon" href="assets/images/favicon.png">
+      <link rel="icon" href="assets/brand/favicon.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
     
     
@@ -49,6 +49,8 @@
       
     
     
+      <link rel="stylesheet" href="assets/styles/sketch.css">
+    
       <link rel="stylesheet" href="assets/styles/fonts.css">
     
       <link rel="stylesheet" href="assets/styles/brand.css">
@@ -56,6 +58,10 @@
       <link rel="stylesheet" href="assets/styles/layout.css">
     
       <link rel="stylesheet" href="assets/styles/components.css">
+    
+      <link rel="stylesheet" href="assets/styles/excalidraw-scene.css">
+    
+      <link rel="stylesheet" href="assets/styles/runtime-sheet.css">
     
     <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -239,7 +245,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="index.html" title="The Last of 9s" class="md-header__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
       
-  <img src="assets/logo-optimized.png" alt="logo">
+  <img src="assets/brand/logo-header.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -505,7 +511,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="index.html" title="The Last of 9s" class="md-nav__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
       
-  <img src="assets/logo-optimized.png" alt="logo">
+  <img src="assets/brand/logo-header.svg" alt="logo">
 
     </a>
     The Last of 9s
@@ -767,7 +773,7 @@
 <h1 id="typical-web-application-inner-architecture">Typical web-application inner architecture<a class="headerlink" href="#typical-web-application-inner-architecture" title="Anchor link to this section">&para;</a></h1>
 <p><strong>The First Nine Guide. Block 3</strong></p>
 <hr />
-<p><img alt="Illustration" src="assets/first-nine/en/inner-architecture_01.png" /></p>
+<p><img alt="Illustration" src="assets/first-nine/heroes/v3/03-architecture.webp" /></p>
 <p><strong>Disclaimer:</strong> real-world application architectures vary, but there are common layers that show up almost everywhere. That's what we'll cover.</p>
 <hr />
 <p>In the previous part we discussed runtime models. A runtime alone is not a web application. Today we will look at what an application must implement inside a runtime to earn that name.</p>
@@ -787,10 +793,10 @@
 <ul>
 <li>socket listen (ports 8080, 443)</li>
 <li>accept connections</li>
-<li>TLS handshake - decrypt HTTPS traffic</li>
+<li>TLS handshake - set up a secure connection: key exchange and signature. On short connections this is the most CPU-heavy part: encrypting the data itself is much cheaper</li>
 <li>HTTP parsing - headers and body</li>
 </ul>
-<p>Many assume this is IO-only. With large HTTPS bodies it can become CPU-bound.</p>
+<p>Many assume this is IO-only. With many new HTTPS connections it can become CPU-bound.</p>
 <h3 id="request-processing">REQUEST PROCESSING<a class="headerlink" href="#request-processing" title="Anchor link to this section">&para;</a></h3>
 <p><strong>Goal:</strong> turn an HTTP request into a function call and route it to the correct handler.</p>
 <p><img alt="Illustration" src="assets/first-nine/en/inner-architecture_03.png" /></p>
@@ -811,7 +817,7 @@
 <li>calculations - compute, transform</li>
 <li>external API calls</li>
 <li>database queries - PostgreSQL/MySQL/MongoDB</li>
-<li>cache operations - Redis/Memcached</li>
+<li>cache operations - local in-memory cache or Redis/Memcached over the network</li>
 </ul>
 <p>This is the SRE favorite for incidents. Slow SQL, locks, external APIs without timeouts, and heavy O(n!) compute all live here.</p>
 <h3 id="response-formation">RESPONSE FORMATION<a class="headerlink" href="#response-formation" title="Anchor link to this section">&para;</a></h3>
@@ -845,7 +851,7 @@
 </ul>
 <p>Why does this matter? A simple timeout example:</p>
 <ul>
-<li>Business logic issues an SQL query. The DB has its own pool (e.g., Hikari).</li>
+<li>Business logic issues an SQL query. The application has its own DB connection pool (e.g., HikariCP).</li>
 <li>The pool is exhausted. A worker thread waits for a connection.</li>
 <li>Goroutines accumulate or the worker pool stalls.</li>
 </ul>
@@ -939,6 +945,16 @@
         <script src="assets/scripts/post-slider.js"></script>
       
         <script src="assets/scripts/image-zoom.js"></script>
+      
+        <script src="assets/scripts/excalidraw-scenes.js"></script>
+      
+        <script src="assets/scripts/excalidraw-scenes-redrawn.js"></script>
+      
+        <script src="assets/scripts/excalidraw-scene.js"></script>
+      
+        <script src="assets/scripts/runtime-sheet.js"></script>
+      
+        <script src="assets/scripts/sketch.js"></script>
       
     
   </body>

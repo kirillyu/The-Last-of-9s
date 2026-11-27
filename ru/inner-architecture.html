@@ -24,7 +24,7 @@
         
       
       
-      <link rel="icon" href="../assets/images/favicon.png">
+      <link rel="icon" href="../assets/brand/favicon.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
     
     
@@ -49,6 +49,8 @@
       
     
     
+      <link rel="stylesheet" href="../assets/styles/sketch.css">
+    
       <link rel="stylesheet" href="../assets/styles/fonts.css">
     
       <link rel="stylesheet" href="../assets/styles/brand.css">
@@ -56,6 +58,10 @@
       <link rel="stylesheet" href="../assets/styles/layout.css">
     
       <link rel="stylesheet" href="../assets/styles/components.css">
+    
+      <link rel="stylesheet" href="../assets/styles/excalidraw-scene.css">
+    
+      <link rel="stylesheet" href="../assets/styles/runtime-sheet.css">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -239,7 +245,7 @@
   <nav class="md-header__inner md-grid" aria-label="Верхний колонтитул">
     <a href="index.html" title="The Last of 9s" class="md-header__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
       
-  <img src="../assets/logo-optimized.png" alt="logo">
+  <img src="../assets/brand/logo-header.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -505,7 +511,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="index.html" title="The Last of 9s" class="md-nav__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
       
-  <img src="../assets/logo-optimized.png" alt="logo">
+  <img src="../assets/brand/logo-header.svg" alt="logo">
 
     </a>
     The Last of 9s
@@ -767,7 +773,7 @@
 <h1 id="typical-web-application-inner-architecture">Typical web-application inner architecture<a class="headerlink" href="#typical-web-application-inner-architecture" title="Anchor link to this section">&para;</a></h1>
 <p><strong>The First Nine Guide. Блок 3</strong></p>
 <hr />
-<p><img alt="Illustration" src="../assets/first-nine/ru/inner-architecture_01.png" /></p>
+<p><img alt="Illustration" src="../assets/first-nine/heroes/v3/03-architecture.webp" /></p>
 <p><strong>Дисклеймер</strong> - в реальном мире архитектуры приложений крайне разнообразны, но есть универсальные слои, которые встречаются почти везде. О них и поговорим.</p>
 <hr />
 <p>В предыдущей серии мы говорили о том, как устроены рантаймы. Но рантайм сам по себе на хлеб не намажешь. Сегодня попробуем понять, что нужно реализовать в выбранном рантайме, чтобы заслужить звание веб-приложения.</p>
@@ -782,18 +788,20 @@
 <p>Начнем с понимания того, через какие слои проходит HTTP-запрос. Для простоты выделим 4 слоя внутри приложения.</p>
 <h3 id="network-layer">NETWORK LAYER<a class="headerlink" href="#network-layer" title="Anchor link to this section">&para;</a></h3>
 <p><strong>Суть:</strong> превращает HTTP-запрос в структурированные данные для бизнес-логики.</p>
-<p><img alt="Illustration" src="../assets/first-nine/ru/inner-architecture_02.png" /></p>
+<div class="exc-scene" data-scene="inner-architecture_02"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
 <p><strong>Что тут происходит:</strong></p>
 <ul>
 <li>socket listen на порту (8080, 443)</li>
 <li>accept connections - принимаем новые подключения</li>
-<li>TLS handshake - расшифровка HTTPS трафика</li>
+<li>TLS handshake - установка защищенного соединения: обмен ключами и подпись. На коротких соединениях это самая дорогая по CPU часть: шифрование самих данных стоит намного дешевле</li>
 <li>HTTP parsing - разбор заголовков и тела запроса</li>
 </ul>
-<p>Часто тут думают, что это только IO-bound. На больших телах с HTTPS CPU тоже начинает болеть.</p>
+<p>Часто тут думают, что это только IO-bound. При большом числе новых HTTPS-соединений CPU тоже начинает болеть.</p>
 <h3 id="request-processing">REQUEST PROCESSING<a class="headerlink" href="#request-processing" title="Anchor link to this section">&para;</a></h3>
 <p><strong>Суть:</strong> превращает HTTP-запрос в вызов функции и маршрутизирует к нужному обработчику.</p>
-<p><img alt="Illustration" src="../assets/first-nine/ru/inner-architecture_03.png" /></p>
+<div class="exc-scene" data-scene="inner-architecture_03"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
 <p><strong>Что тут происходит:</strong></p>
 <ul>
 <li>deserialize (JSON/XML/Proto) - разбор тела запроса в объекты</li>
@@ -804,19 +812,21 @@
 <p>Про рейты важно сказать: memory-bound - это чаще локальные лимиты. Распределенные лимиты обычно в Redis и это уже IO.</p>
 <h3 id="business-logic">BUSINESS LOGIC<a class="headerlink" href="#business-logic" title="Anchor link to this section">&para;</a></h3>
 <p><strong>Суть:</strong> выполняет основную логику приложения - то, ради чего существует сервис.</p>
-<p><img alt="Illustration" src="../assets/first-nine/ru/inner-architecture_04.png" /></p>
+<div class="exc-scene" data-scene="inner-architecture_04"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
 <p><strong>Что тут происходит:</strong></p>
 <ul>
 <li>domain operations - основные алгоритмы и бизнес-правила</li>
 <li>calculations - вычисления и обработка данных</li>
 <li>external API calls - обращения к сторонним сервисам</li>
 <li>database queries - запросы к PostgreSQL/MySQL/MongoDB</li>
-<li>cache operations - чтение/запись Redis/Memcached</li>
+<li>cache operations - локальный кеш в памяти или Redis/Memcached по сети</li>
 </ul>
 <p>Этот слой получает приз SRE симпатий как самый проблемный. Тут и медленные SQL, и блокировки, и внешние API без таймаутов, и тяжелые вычисления O(n!).</p>
 <h3 id="response-formation">RESPONSE FORMATION<a class="headerlink" href="#response-formation" title="Anchor link to this section">&para;</a></h3>
 <p><strong>Суть:</strong> упаковывает результат обратно в HTTP-ответ и отправляет клиенту.</p>
-<p><img alt="Illustration" src="../assets/first-nine/ru/inner-architecture_05.png" /></p>
+<div class="exc-scene" data-scene="inner-architecture_05"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
 <p><strong>Что тут происходит:</strong></p>
 <ul>
 <li>сериализация (JSON/XML/Proto)</li>
@@ -826,11 +836,15 @@
 </ul>
 <p>Проблемы те же, что и у первого слоя.</p>
 <h3 id="_1">Полная картина<a class="headerlink" href="#_1" title="Anchor link to this section">&para;</a></h3>
-<p><img alt="Illustration" src="../assets/first-nine/ru/inner-architecture_06.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_layers-desk"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_layers-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
 <hr />
 <h2 id="_2">Внутренняя архитектура<a class="headerlink" href="#_2" title="Anchor link to this section">&para;</a></h2>
 <p>Теперь, когда у нас есть представление о слоях, попробуем нарисовать это как абстрактную архитектуру, будто у нас микросервисы.</p>
-<p><img alt="Illustration" src="../assets/first-nine/ru/inner-architecture_07.png" /></p>
+<div class="exc-scene" data-scene="inner-architecture_07"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
 <p>Знакомимся с объектами. Их может быть больше или меньше в реальности. Тут главное подход: выносим в отдельную сущность все, что имеет независимый пул воркеров или любую работу за пределами приложения.</p>
 <p>Список:</p>
 <ul>
@@ -845,7 +859,7 @@
 </ul>
 <p>Почему это важно? Простой пример с таймаутами:</p>
 <ul>
-<li>В бизнес-логике делаем SQL-запрос в БД. У базы свой пул, например Hikari.</li>
+<li>В бизнес-логике делаем SQL-запрос в БД. У приложения свой пул соединений к базе, например HikariCP.</li>
 <li>Пулы к БД заняты, воркер висит и ждет, когда освободится подключение.</li>
 <li>В итоге копятся горутины или забивается пул воркеров.</li>
 </ul>
@@ -939,6 +953,16 @@
         <script src="../assets/scripts/post-slider.js"></script>
       
         <script src="../assets/scripts/image-zoom.js"></script>
+      
+        <script src="../assets/scripts/excalidraw-scenes.js"></script>
+      
+        <script src="../assets/scripts/excalidraw-scenes-redrawn.js"></script>
+      
+        <script src="../assets/scripts/excalidraw-scene.js"></script>
+      
+        <script src="../assets/scripts/runtime-sheet.js"></script>
+      
+        <script src="../assets/scripts/sketch.js"></script>
       
     
   </body>

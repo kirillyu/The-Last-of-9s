@@ -24,7 +24,7 @@
         
       
       
-      <link rel="icon" href="../assets/images/favicon.png">
+      <link rel="icon" href="../assets/brand/favicon.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
     
     
@@ -49,6 +49,8 @@
       
     
     
+      <link rel="stylesheet" href="../assets/styles/sketch.css">
+    
       <link rel="stylesheet" href="../assets/styles/fonts.css">
     
       <link rel="stylesheet" href="../assets/styles/brand.css">
@@ -56,6 +58,10 @@
       <link rel="stylesheet" href="../assets/styles/layout.css">
     
       <link rel="stylesheet" href="../assets/styles/components.css">
+    
+      <link rel="stylesheet" href="../assets/styles/excalidraw-scene.css">
+    
+      <link rel="stylesheet" href="../assets/styles/runtime-sheet.css">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -239,7 +245,7 @@
   <nav class="md-header__inner md-grid" aria-label="Верхний колонтитул">
     <a href="index.html" title="The Last of 9s" class="md-header__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
       
-  <img src="../assets/logo-optimized.png" alt="logo">
+  <img src="../assets/brand/logo-header.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -505,7 +511,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="index.html" title="The Last of 9s" class="md-nav__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
       
-  <img src="../assets/logo-optimized.png" alt="logo">
+  <img src="../assets/brand/logo-header.svg" alt="logo">
 
     </a>
     The Last of 9s
@@ -722,7 +728,7 @@
 <h1 id="function-the-atomic-unit-of-code">Function: the atomic unit of code<a class="headerlink" href="#function-the-atomic-unit-of-code" title="Anchor link to this section">&para;</a></h1>
 <p><strong>The First Nine Guide. Блок 1</strong></p>
 <hr />
-<p><img alt="Illustration" src="../assets/first-nine/ru/function-atomic-unit_01.png" /></p>
+<p><img alt="Illustration" src="../assets/first-nine/heroes/v3/01-function.webp" /></p>
 <p>Функции - важная штука внутри каждого приложения. Когда в сервис приходят запросы, они вызывают под собой функции. Какие-то работают медленно, какие-то быстро. Чтобы лучше понимать в чем их разница и какие они вообще бывают, я классифицирую их по нескольким признакам:</p>
 <ol>
 <li>По сложности алгоритма внутри функции.</li>
@@ -739,10 +745,12 @@
 <li>понимать, что O(n log n) - граница, за ней только вечная боль</li>
 <li>замечать, когда алгоритм внезапно становится O(n!)</li>
 </ul>
-<p><img alt="Illustration" src="../assets/first-nine/ru/function-atomic-unit_02.png" /></p>
+<div class="exc-scene" data-scene="function-atomic-unit_02"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
 <p>Выше желтой линии начинает деградировать производительность при росте объема данных.</p>
 <p>Вот примеры и пороги для n (для O(n!) реальных примеров придумать не смог):</p>
-<p><img alt="Illustration" src="../assets/first-nine/ru/function-atomic-unit_03.png" /></p>
+<div class="exc-scene" data-scene="function-atomic-unit_03"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
 <hr />
 <h2 id="_2">Типы потребляемых ресурсов<a class="headerlink" href="#_2" title="Anchor link to this section">&para;</a></h2>
 <p>Скорость выполнения - это не все, мы же про перформанс.</p>
@@ -751,11 +759,12 @@
 <ul>
 <li>IO-bound - ждет сеть, диск, БД</li>
 <li>CPU-bound - парсит, считает</li>
-<li>Memory-bound - тащит данные из RAM, но не нагружает CPU</li>
+<li>Memory-bound - упирается в скорость RAM. В метриках CPU занят на 100%, но большую часть времени ждет данные из памяти</li>
 <li>GPU-bound - понятно, кушает GPU</li>
 </ul>
 <p>Это важно, чтобы понимать, где может быть зарыт ботлнек: в ядре, памяти, сокете или в алгоритме.</p>
-<p><img alt="Illustration" src="../assets/first-nine/ru/function-atomic-unit_04.png" /></p>
+<div class="exc-scene" data-scene="function-atomic-unit_04"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
 <hr />
 <h2 id="_3">Потокобезопасность<a class="headerlink" href="#_3" title="Anchor link to this section">&para;</a></h2>
 <p>Если код запускается параллельно - а он почти всегда запускается параллельно - важно ответить на вопросы:</p>
@@ -774,12 +783,12 @@
 <li>Работают с неизменяемыми (immutable) данными.</li>
 <li>Не имеют общего изменяемого состояния.</li>
 <li>Доступ к общим данным синхронизирован (через локи).</li>
-<li>Используют только атомарные операции.</li>
+<li>Меняют общее состояние одной атомарной операцией.</li>
 </ol>
 <p><strong>Потоконебезопасные (Thread-unsafe):</strong></p>
 <ol>
-<li>Изменяют глобальное состояние.</li>
-<li>Используют статичные изменяемые переменные.</li>
+<li>Изменяют глобальное состояние без синхронизации.</li>
+<li>Используют статичные изменяемые переменные без синхронизации.</li>
 <li>Выполняют неатомарные операции "чтение-модификация-запись".</li>
 <li>Примеры: strtok() в C, SimpleDateFormat в Java.</li>
 </ol>
@@ -790,16 +799,19 @@
 </ol>
 <hr />
 <h2 id="call-overhead">Call overhead<a class="headerlink" href="#call-overhead" title="Anchor link to this section">&para;</a></h2>
-<p>Каждый вызывающий вызов, любой функции, создает отдельный участок памяти под себя - он называется stack frame.</p>
-<p>Каждый новый вызов создает новый фрейм наверху стека. Когда функция выполнена, кадр удаляется. Даже int sum(int a, int b) создает 16-64 байта накладных расходов.</p>
-<p><img alt="Illustration" src="../assets/first-nine/ru/function-atomic-unit_05.png" /></p>
+<p>Каждый вызов функции, если компилятор ее не встроил, создает отдельный участок памяти под себя - он называется stack frame.</p>
+<p>Каждый новый вызов создает новый фрейм наверху стека. Когда функция выполнена, кадр удаляется. Размер фрейма зависит от локальных переменных: от нуля байт до килобайт.</p>
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_stack-desk"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_stack-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
 <p><strong>Зачем это вообще знать?</strong></p>
 <p>Просто:</p>
 <ul>
-<li>Сколько времени требуется на создание stack frame? 10-50 CPU циклов (очень быстро, но вот в цикле может быть больно).</li>
+<li>Сколько времени требуется на создание stack frame? Единицы тактов, иногда десятки (очень быстро, но вот в цикле может быть больно).</li>
 </ul>
-<p>Чем глубже закопана функция в коде через цепочку вызовов, тем дороже ее вызывать (привет, stack overflow). Лямбды/анонимные функции еще дороже.</p>
-<p>Грязный хак: inline-функция. Она не тащит создание stack frame, но try/catch/finally ломают inlining.</p>
+<p>Чем длиннее цепочка вызовов, тем больше накладных расходов в сумме и тем больше стека она занимает (привет, stack overflow). Лямбды с захватом переменных еще дороже: появляется объект замыкания и косвенный вызов.</p>
+<p>Грязный хак: inline-функция. Она не тащит создание stack frame.</p>
 <hr />
 <h2 id="_4">Типичные ловушки (заворачиваем с собой)<a class="headerlink" href="#_4" title="Anchor link to this section">&para;</a></h2>
 <p><strong>Циклы:</strong></p>
@@ -809,8 +821,8 @@
 </ul>
 <p><strong>Риск переполнения стека (Stack Overflow):</strong></p>
 <ul>
-<li>Каждый вызов функции создает фрейм на стеке (~100-1000 байт).</li>
-<li>Слишком глубокая рекурсия исчерпает стек (обычно ~1 МБ по умолчанию).</li>
+<li>Каждый вызов функции создает фрейм на стеке: от нуля байт до килобайт, в зависимости от локальных переменных.</li>
+<li>Слишком глубокая рекурсия исчерпает стек: у потока JVM это 1-2 МБ по умолчанию, у основного потока в Linux обычно 8 МБ.</li>
 </ul>
 <p><strong>Hybrid-bound функции, смешивание типов:</strong></p>
 <ul>
@@ -894,6 +906,16 @@
         <script src="../assets/scripts/post-slider.js"></script>
       
         <script src="../assets/scripts/image-zoom.js"></script>
+      
+        <script src="../assets/scripts/excalidraw-scenes.js"></script>
+      
+        <script src="../assets/scripts/excalidraw-scenes-redrawn.js"></script>
+      
+        <script src="../assets/scripts/excalidraw-scene.js"></script>
+      
+        <script src="../assets/scripts/runtime-sheet.js"></script>
+      
+        <script src="../assets/scripts/sketch.js"></script>
       
     
   </body>

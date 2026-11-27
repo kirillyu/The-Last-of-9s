@@ -493,7 +493,8 @@
   z-index: 100 !important;
 }
 
-@media screen and (max-width: 768px) {
+/* the drawer lies above the header on every screen where the menu button opens it (Material: below 76.25em) */
+@media screen and (max-width: 76.234375em) {
   .md-overlay {
     z-index: 400;
   }

@@ -113,6 +113,8 @@ html:root .post-card, html:root .tl9-mini-cover, html:root .dash-card, html:root
 html:root [data-md-color-scheme="slate"] .post-card, html:root [data-md-color-scheme="slate"] .tl9-mini-cover,
 html:root [data-md-color-scheme="slate"] .dash-card, html:root [data-md-color-scheme="slate"] .sketch-card,
 html:root [data-md-color-scheme="slate"] .tl9-caption { background: rgba(11, 15, 20, .85); }
+/* the name band fills the bottom of the photo frame: Material gives a figcaption max-width 24rem and auto margins */
+html:root .md-typeset .tl9-cover .tl9-caption { max-width: none; margin: 0; }
 
 /* ---------------------------------------------------------------- the left column (wide screens)
    The home pages have none (hide: navigation in index.md). On other pages Material paints the section name
@@ -128,3 +130,10 @@ html:root [data-md-color-scheme="slate"] .tl9-caption { background: rgba(11, 15,
    have no hachure, their outline gets thicker. */
 html:root :is(.slider-btn, .exc-scene__full, .rt-sheet__save, .md-button)[data-sk]:hover > svg.sk-layer path[stroke-width="0.5"] { stroke: var(--sk-hatch); }
 html:root :is(.tl9-lang-toggle, .tl9-social-btn)[data-sk]:hover > svg.sk-layer path { stroke-width: 1.8; }
+
+/* ---------------------------------------------------------------- the header on a 360 px phone
+   Under 385 px the header buttons did not fit (search stuck out by 7 px, the page scrolled sideways):
+   the social buttons get smaller and closer there. */
+@media screen and (max-width: 24em) {
+  html:root .tl9-header-social .tl9-social-btn { width: 1.9rem; height: 1.9rem; margin-left: .1rem; margin-right: .1rem; }
+}

@@ -102,23 +102,6 @@
   filter: drop-shadow(0 0 3px #3d7fd6);
 }
 
-/* arrows appear container by container the first time the sheet is on screen */
-.rt-sheet__chart .rt-arrows {
-  opacity: 0;
-  transition: opacity 0.5s ease;
-  transition-delay: calc(var(--i, 0) * 0.45s + 0.2s);
-}
-
-.rt-sheet__chart.rt-in .rt-arrows {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rt-sheet__chart .rt-arrows {
-    transition: none;
-  }
-}
-
 /* full size view */
 .rt-overlay {
   position: fixed;
@@ -155,4 +138,32 @@
 
 .rt-sheet__png {
   margin-left: 0;
+}
+
+/* phone: one container at a time (runtime-sheet.js, class rt-phone), a switch of the steps, the notes folded */
+.rt-sheet__pick:empty, .rt-sheet__notes:empty { display: none; }
+.rt-phone .rt-sheet__pick { flex: 1 0 100%; }
+.md-typeset .rt-sheet__notes { margin: 4px 2px 0; font-family: var(--tl9-hand); font-size: .75rem; line-height: 1.45; }
+.md-typeset .rt-sheet__notes .rt-notes__toggle { display: block; width: 100%; padding: 6px 0; border: 0; background: none; color: var(--md-default-fg-color);
+  font: inherit; text-align: left; cursor: pointer; }
+.md-typeset .rt-sheet__notes .rt-notes__act { margin-left: .5em; color: var(--md-typeset-a-color); text-decoration: underline dashed; text-underline-offset: 3px; }
+.md-typeset .rt-sheet__notes .rt-notes__h { margin: .8em 0 .2em; }
+.md-typeset .rt-sheet__notes ul { margin: 0 0 .4em 1.1em; padding: 0; }
+.md-typeset .rt-sheet__notes li { margin: .15em 0; }
+.md-typeset .rt-sheet__notes .rt-notes__small { margin: .5em 0; color: var(--md-default-fg-color--light); }
+@keyframes rt-swap { from { opacity: .15; } to { opacity: 1; } }
+.rt-phone .rt-sheet__chart > svg { animation: rt-swap .4s ease; }
+
+/* arrows are drawn from a value to its source (a growing mask line), container by container; then the value they
+   point to gets the color of the consequence; on a phone then the box with the consequence */
+.rt-sheet__chart .rt-draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+@keyframes rt-draw { to { stroke-dashoffset: 0; } }
+.rt-sheet__chart.rt-in .rt-draw { animation: rt-draw .7s ease-in-out forwards; animation-delay: calc(var(--i, 0) * .5s + var(--k, 0) * .22s + .2s); }
+@keyframes rt-show { from { opacity: 0; } to { opacity: 1; } }
+.rt-sheet__chart .rt-hl, .rt-sheet__chart .rt-eff { opacity: 0; }
+.rt-sheet__chart.rt-in .rt-hl { animation: rt-show .45s ease forwards; animation-delay: calc(var(--i, 0) * .5s + 1.3s); }
+.rt-sheet__chart.rt-in .rt-eff { animation: rt-show .5s ease forwards; animation-delay: 1.8s; }
+@media (prefers-reduced-motion: reduce) {
+  .rt-sheet__chart .rt-draw { stroke-dasharray: none; stroke-dashoffset: 0; animation: none !important; }
+  .rt-sheet__chart .rt-hl, .rt-sheet__chart .rt-eff { opacity: 1; animation: none !important; }
 }

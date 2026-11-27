@@ -1,6 +1,9 @@
 /* excalidraw-scene.css - схемы статей на движке сайта (excalidraw-scene.js) */
-.exc-scene { position: relative; margin: 1.2em 0; }
+.exc-scene { position: relative; margin: 1.2em 0; display: flex; flex-direction: column; }
 .exc-scene__chart { margin: 0 auto; }
+/* a scheme drawn twice, for a desktop and for a phone: the page shows one of them */
+.exc-scene--phone { display: none; }
+@media (max-width: 767px) { .exc-scene--desk { display: none; } .exc-scene--phone { display: flex; } }
 .exc-scene__scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .exc-scene__chart svg { display: block; width: 100%; height: auto; }
 .exc-el { transition: opacity .35s ease; }
@@ -13,8 +16,14 @@
 .exc-token { pointer-events: none; }
 .exc-el text { transition: opacity .25s ease; }
 
+/* над схемой строка: слева мини-карта камеры (на телефоне), справа кнопка "развернуть";
+   в углу поверх схемы кнопка закрывала часть рисунка */
+.exc-scene__bar { order: -1; display: flex; align-items: flex-end; gap: 8px; }
+.exc-scene__mini { display: none; width: 88px; margin: 0 0 .3rem; }
+.exc-cam .exc-scene__mini { display: block; }
+.exc-scene__mini svg { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 0 0 1px var(--md-default-fg-color--lightest); }
 .exc-scene__full {
-  position: absolute; top: 4px; right: 4px; font: inherit; font-size: .62rem; padding: .25em .7em; cursor: pointer;
+  margin: 0 0 .3rem auto; font: inherit; font-size: .62rem; padding: .25em .7em; cursor: pointer;
   border: 1px solid var(--md-default-fg-color--lighter, #ccc); border-radius: 6px;
   background: var(--md-default-bg-color, #fff); color: var(--md-default-fg-color, #222); opacity: .85;
 }

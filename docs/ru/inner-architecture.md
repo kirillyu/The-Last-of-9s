@@ -95,7 +95,9 @@ block: 3
 
 ### Полная картина
 
-<div class="exc-scene" data-scene="inner-architecture_06"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_layers-desk"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_layers-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 ***
 

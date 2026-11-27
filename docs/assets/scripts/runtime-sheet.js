@@ -398,7 +398,8 @@
     return out;
   }
 
-  function Pen(svg) { this.rc = window.rough ? window.rough.svg(svg) : null; }
+  function Pen(svg) { this.rc = window.rough ? window.rough.svg(svg) : null; this.svg = svg; }
+  var maskUid = 0;
   // rounded rectangle with Excalidraw hachure fill
   Pen.prototype.box = function (g, x, y, w, h, o) {
     var r = Math.min(o.r == null ? 14 : o.r, w / 4, h / 4);
@@ -414,7 +415,15 @@
     }
   };
   // dashed arrow along a polyline with rounded corners and an open head at the end
-  Pen.prototype.arrow = function (g, pts, o) {
+  Pen.prototype.arrow = function (g0, pts, o) {
+    // the arrow sits under a mask; CSS grows the mask line (rt-draw) along the path, so the arrow is drawn, not faded in
+    if (!this.defs) this.defs = el('defs', {}, this.svg);
+    var id = 'rtm' + (++maskUid), m = (g0.getAttribute('style') || '').match(/--i:\s*(\d+)/);
+    g0.__k = (g0.__k || 0) + 1;
+    var mask = el('mask', { id: id, maskUnits: 'userSpaceOnUse', x: -100, y: -100, width: 6000, height: 6000 }, this.defs);
+    el('path', { d: 'M' + pts.map(function (p) { return p[0] + ' ' + p[1]; }).join(' L'), fill: 'none', stroke: '#fff', 'stroke-width': 18,
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1, 'class': 'rt-draw', style: '--i:' + (m ? m[1] : 0) + ';--k:' + (g0.__k - 1) }, mask);
+    var g = el('g', { mask: 'url(#' + id + ')' }, g0);
     var d = 'M' + pts[0][0] + ' ' + pts[0][1], R = 7;
     for (var i = 1; i < pts.length; i++) {
       var p = pts[i];
@@ -438,7 +447,7 @@
 
   function palette(root, forExport) {
     var light = { fg: '#1e1e1e', muted: '#5c636a', bg: '#ffffff', blue: FILL_BLUE, green: FILL_GREEN, red: INK_RED,
-      blueLine: '#1971c2', greenLine: '#2f9e44', appFill: FILL_GREEN };
+      blueLine: '#1971c2', greenLine: '#2f9e44', amber: '#e8590c', appFill: FILL_GREEN };
     if (forExport) return light;
     var cs = getComputedStyle(root);
     function v(n, d) { var s = cs.getPropertyValue(n).trim(); return s || d; }
@@ -447,7 +456,94 @@
     var fg = v('--md-default-fg-color', '#1e1e1e');
     return { fg: fg, muted: dark ? 'rgba(230, 237, 243, 0.78)' : '#5c636a', bg: bg,
       blue: dark ? '#2a4d6c' : FILL_BLUE, green: dark ? '#2a5c40' : FILL_GREEN, red: dark ? '#ff8787' : INK_RED,
-      blueLine: dark ? '#4dabf7' : '#1971c2', greenLine: dark ? '#51cf66' : '#2f9e44', appFill: dark ? '#1d3b2a' : FILL_GREEN };
+      blueLine: dark ? '#4dabf7' : '#1971c2', greenLine: dark ? '#51cf66' : '#2f9e44', amber: dark ? '#ffa94d' : '#e8590c', appFill: dark ? '#1d3b2a' : FILL_GREEN };
+  }
+
+  // the consequence of a deploy as a color: the value an arrow points to turns red (naive, no limits) or green (ideal)
+  // at the end of the container animation
+  var EFFECTS = {
+    go: {
+      'наивный': function (s) { return s.gomod === '1.24' ? { t: 'GOMAXPROCS = 128 при квоте 2 CPU: Go упирается в квоту, CPU throttling', tone: 'bad' }
+        : { t: 'GOMAXPROCS = 2 из limits при гарантии 1 CPU: CPU throttling, GC не знает границы контейнера', tone: 'bad' }; },
+      'без лимитов': { t: 'До 128 потоков при гарантии 1 CPU: деградация', tone: 'bad' },
+      'идеальный': { t: 'GOMAXPROCS из requests: рантайм понимает границы контейнера', tone: 'ok' } },
+    jvm11: {
+      'наивный': { t: 'Троттлинг на старте, скачки латенси, off-heap утечки', tone: 'bad' },
+      'без лимитов': { t: '128 ядер вместо 1 CPU: огромное число потоков, борьба за ресурсы', tone: 'bad' },
+      'идеальный': { t: 'Параллелизм по requests: без троттлинга и лишних потоков', tone: 'ok' } },
+    jvm21: {
+      'наивный': { t: 'Как в JVM 11+: троттлинг, планировщик virtual threads тоже по лимитам', tone: 'bad' },
+      'без лимитов': { t: '128 тяжелых потоков при гарантии 1 CPU: дерутся за CPU', tone: 'bad' },
+      'идеальный': { t: 'Параллелизм по requests: предсказуемое поведение', tone: 'ok' } },
+    node: {
+      'наивный': { t: 'Проблем минимум, кроме CPU throttling на CPU-bound задачах', tone: 'meh' },
+      'без лимитов': { t: 'Почти ничего не меняется, но и параллелизма не появится', tone: 'meh' } },
+    python: {
+      'наивный': { t: 'Обычно ок, но троттлинг возможен', tone: 'meh' },
+      'идеальный': { t: 'Процессы по requests, потоки для I/O', tone: 'ok' } },
+    ruby: {
+      'наивный': { t: 'Чаще всего терпимо, но троттлинг возможен', tone: 'meh' },
+      'без лимитов': { t: 'Автонастройка берет все ядра ноды: слишком много процессов', tone: 'bad' },
+      'идеальный': { t: 'Воркеры по requests, потоки внутри воркера', tone: 'ok' } },
+    php: {
+      'наивный': { t: 'Упирается в лимиты, pm = dynamic дает скачки памяти', tone: 'bad' },
+      'идеальный': { t: 'pm = static, процессов = requests: стабильно и предсказуемо', tone: 'ok' } },
+    dotnet: {
+      'наивный': { t: 'Видит лимит 2 CPU, но троттлинг возможен', tone: 'meh' },
+      'без лимитов': { t: 'Видит 128 ядер и раздувает ThreadPool при гарантии 1 CPU', tone: 'bad' },
+      'идеальный': { t: 'Все пулы по requests', tone: 'ok' } }
+  };
+  Object.keys(EFFECTS).forEach(function (k) { if (SHEETS[k]) SHEETS[k].effects = EFFECTS[k]; });
+  function effectOf(sheet, c, state) {
+    var e = sheet.effects && sheet.effects[c.mode];
+    return typeof e === 'function' ? e(state) : e || { t: '', tone: c.mode === 'идеальный' ? 'ok' : 'bad' };
+  }
+  function toneColor(t, col) { return t === 'ok' ? col.greenLine : t === 'meh' ? col.amber : col.red; }
+  function toneFill(t) { return t === 'ok' ? 'rgba(47, 158, 68, .22)' : t === 'meh' ? 'rgba(240, 140, 0, .24)' : 'rgba(224, 49, 49, .2)'; }
+  function tone(c, col) { return toneColor(effectOf(CUR_SHEET, c, CUR_STATE).tone, col); }
+  var CUR_SHEET = null, CUR_STATE = null;
+  // the whole line drawn again over itself: the prefix invisible, the value in color, so it sits exactly on the old one
+  // (measuring the prefix alone loses its trailing space in SVG)
+  function hlText(g, x, y, pre, val, color, size) {
+    var t = el('text', { x: x, y: y, 'font-size': size, 'font-family': FONT }, g);
+    var a = el('tspan', { 'fill-opacity': 0 }, t); a.textContent = pre;
+    var b = el('tspan', { fill: color }, t); b.textContent = val;
+    if (HALO) { b.setAttribute('stroke', HALO); b.setAttribute('stroke-width', 3); b.setAttribute('stroke-linejoin', 'round'); b.setAttribute('paint-order', 'stroke'); }
+    t.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve');
+    return t;
+  }
+  // the part of a source line to color: after the last "=", else after the first ":", else the whole line
+  function valuePart(t) {
+    var i = t.lastIndexOf('=');
+    if (i < 0) { i = t.indexOf(':'); }
+    if (i < 0) return { pre: '', val: t };
+    var pre = t.slice(0, i + 1), val = t.slice(i + 1);
+    var sp = val.match(/^\s*/)[0];
+    return { pre: pre + sp, val: val.slice(sp.length) };
+  }
+
+  // phone story: arrows from a value to its source line below, on the right or the left side of the app box,
+  // the side and the lane chosen so that the arrows do not cross (a few arrows, so every split is tried)
+  function storyLanes(pairs) {
+    var n = pairs.length, best = null;
+    function crossings(list) {
+      // the longest span goes outside; a shorter one inside crosses it only if one of its ends is inside the other
+      list.sort(function (a, b) { return (b.ys - b.yv) - (a.ys - a.yv); });
+      var c = 0;
+      for (var i = 0; i < list.length; i++) for (var j = i + 1; j < list.length; j++) {
+        var o = list[i], q = list[j];
+        if ((o.yv > q.yv && o.yv < q.ys) || (o.ys > q.yv && o.ys < q.ys)) c++;
+      }
+      return c;
+    }
+    for (var m = 0; m < (1 << n); m++) {
+      var R = [], L = [];
+      pairs.forEach(function (p, i) { (m & (1 << i) ? L : R).push(p); });
+      var score = (crossings(R) + crossings(L)) * 10 + L.length;
+      if (!best || score < best.score) best = { score: score, R: R.slice(), L: L.slice() };
+    }
+    crossings(best.R); crossings(best.L);
+    return best;
   }
 
   // ------------------------------------------------------------------ arrow routing
@@ -510,13 +606,15 @@
    * Draws the sheet for a state. Two layouts:
    *   full   - cpu/memory right of the app, notes in a column on the right, like the original sheets;
    *   narrow - everything stacked, small numbers instead of arrows (phones).
+   * only: on a phone the sheet shows one container at a time (its index) and the notes go under the picture as text.
    */
-  function draw(sheet, state, col, layout) {
+  function draw(sheet, state, col, layout, only, hl) {
     var wide = layout !== 'narrow';
     var svg = el('svg', { xmlns: NS, viewBox: '0 0 1000 1000', role: 'img', 'aria-label': sheet.title + ': что видит рантайм в вариантах деплоя' });
     var pen = new Pen(svg), root = el('g', {}, svg);
     HALO = /^#|^rgb/.test(col.bg) ? col.bg : null;
-    var conts = sheet.containers(state), groups = [];
+    var conts = sheet.containers(state), groups = [], story = only != null, shown = null;
+    CUR_SHEET = sheet; CUR_STATE = state;
 
     // sizes come from the longest texts, so long flags never cross the frame
     var maxVal = 0, maxSpec = 0, maxApp = 0;
@@ -536,12 +634,15 @@
 
     text(root, 12, 42, sheet.title, { fill: col.fg, size: SZ.title });
     var serverG = el('g', {}, root);
-    var y = sy + 50, seed = 20, serverArrows = [];
+    var y = sy + 50, seed = 20, serverArrows = [], serverHl = [];
 
     conts.forEach(function (c, ci) {
+      if (only != null && ci !== only) return;
+      shown = c;
       var g = el('g', { 'class': 'rt-c', tabindex: 0, role: 'group', 'aria-label': c.name + ', ' + c.mode }, root);
       var body = el('g', {}, g);
       var arrowsG = el('g', { 'class': 'rt-arrows', style: '--i:' + ci }, g);
+      var hlG = hl ? el('g', { 'class': 'rt-hl', style: '--i:' + ci }, g) : null;
       groups.push(g);
       var cy = y, ay = cy + 46, ax = cx + 16;
       var vals = c.values.map(function (v, k) { return { v: v, x: ax + 16, y: ay + 58 + k * LH.val }; });
@@ -573,6 +674,16 @@
       vals.forEach(function (p) {
         text(body, p.x, p.y, p.v.t, { fill: p.v.bad ? col.red : p.v.dim ? col.muted : col.fg, size: SZ.val });
       });
+      // the sources the arrows point to get the color of the consequence, drawn over the line, shown last
+      if (hlG) {
+        var done = {};
+        pairs.forEach(function (q) {
+          if (done[q.s.id]) return; done[q.s.id] = true;
+          var vp = valuePart(q.s.t);
+          hlText(hlG, q.s._x, q.s._y, vp.pre, vp.val, tone(c, col), SZ.spec);
+        });
+        if (vals.some(function (p) { return p.v.to === 'server'; })) serverHl.push({ g: hlG, color: tone(c, col) });
+      }
       c.spec.forEach(function (s) {
         text(body, s._x, s._y, s.t, { fill: s.head ? col.muted : col.fg, size: SZ.spec, halo: true });
       });
@@ -582,6 +693,19 @@
           return { xs: q.p.x + width(q.p.v.t, SZ.val) + 7, ys: q.p.y - 5, xt: q.s._x - 7, yt: q.s._y - 5, target: q.p.v.to, color: q.p.v.bad ? col.red : col.fg };
         });
         routeRight(items, ax + appW + 8, spX - 8).forEach(function (pts, i) { pen.arrow(arrowsG, pts, { stroke: items[i].color, seed: seed++ }); });
+      } else if (story && pairs.length) {
+        // phone story: one container, so there is room for real arrows from a value to its source
+        var lanes = storyLanes(pairs.map(function (q) {
+          return { q: q, yv: q.p.y - 5, ys: q.s._y - 5, color: q.p.v.bad ? col.red : col.fg };
+        }));
+        lanes.R.forEach(function (a, k) {
+          var X = cx + cw - 7 - k * 7;
+          pen.arrow(arrowsG, [[a.q.p.x + width(a.q.p.v.t, SZ.val) + 6, a.yv], [X, a.yv], [X, a.ys], [a.q.s._x + width(a.q.s.t, SZ.spec) + 6, a.ys]], { stroke: a.color, seed: seed++ });
+        });
+        lanes.L.forEach(function (a, k) {
+          var X = cx + 6 + k * 6;
+          pen.arrow(arrowsG, [[a.q.p.x - 6, a.yv], [X, a.yv], [X, a.ys], [a.q.s._x - 6, a.ys]], { stroke: a.color, seed: seed++ });
+        });
       } else if (!wide) {
         // phones: the same small number next to a value and its source instead of an arrow
         pairs.forEach(function (q) {
@@ -598,8 +722,10 @@
     text(serverG, sx + 14, sy + 30, 'Server 128 CPU', { fill: col.fg, size: SZ.server, halo: true });
     // traps that take the CPU count from the node: red arrows up to "Server 128 CPU", each on its own lane.
     // The lowest value takes the outer lane, so the lines never cross.
+    // a runtime that takes the CPU count from the node: "128 CPU" in the server label in the color of the consequence
+    serverHl.forEach(function (h) { hlText(h.g, sx + 14, sy + 30, 'Server ', '128 CPU', h.color, SZ.server); });
     if (serverArrows.length) {
-      if (wide) {
+      if (wide || story) {
         serverArrows.slice().sort(function (a, b) { return b.ys - a.ys; }).forEach(function (a, i) {
           var L = sx + 7 + i * 6;
           pen.arrow(a.g, [[a.xs, a.ys], [L, a.ys], [L, sy + 38]], { stroke: col.red, seed: seed++ });
@@ -611,10 +737,21 @@
     }
     var bottom = sy + sh + 30;
     wrap(sheet.model, SZ.small, sw - 14).forEach(function (ln) { text(root, sx + 14, bottom, ln, { fill: col.muted, size: SZ.small }); bottom += 20; });
+    // phone story: what this deploy leads to, in a box of its color, after the arrows and the colored values
+    if (story && shown && hl) {
+      var ef = effectOf(sheet, shown, state);
+      if (ef.t) {
+        var effG = el('g', { 'class': 'rt-eff' }, root);
+        var elines = wrap(ef.t, SZ.val, sw - 44), eh = elines.length * 21 + 18, ey = bottom + 2;
+        pen.box(effG, sx + 10, ey, sw - 20, eh, { stroke: toneColor(ef.tone, col), fill: toneFill(ef.tone), seed: 91 });
+        elines.forEach(function (ln, i) { text(effG, sx + 24, ey + 23 + i * 21, ln, { fill: col.fg, size: SZ.val, halo: true }); });
+        bottom = ey + eh + 22;
+      }
+    }
 
     // notes: a column on the right, next to the containers (full) or under the server (narrow)
     var nx = wide ? sx + sw + 24 : 12, nw = wide ? NOTES_W : W - 24, ny = wide ? sy + 24 : bottom + 20;
-    (typeof sheet.notes === 'function' ? sheet.notes(state) : sheet.notes).forEach(function (n) {
+    (only != null ? [] : typeof sheet.notes === 'function' ? sheet.notes(state) : sheet.notes).forEach(function (n) {
       if (typeof n === 'object' && n.h) {
         ny += 12;
         wrap(n.h, SZ.head, nw).forEach(function (ln) { text(root, nx, ny, ln, { fill: col.fg, size: SZ.head }); ny += 23; });
@@ -677,6 +814,33 @@
 
   // ------------------------------------------------------------------ mount
   var uid = 0;
+  // the notes of a sheet as a folded text block: one line with the headings, the points open on a tap
+  // (a plain button, not <details>: Material draws <details> as a note box with an icon)
+  function fillNotes(box, sheet, state) {
+    box.innerHTML = '';
+    var notes = typeof sheet.notes === 'function' ? sheet.notes(state) : sheet.notes, heads = [], list = null;
+    var sum = document.createElement('button'), body = document.createElement('div');
+    sum.type = 'button'; sum.className = 'rt-notes__toggle'; sum.setAttribute('aria-expanded', 'false');
+    body.className = 'rt-notes__body'; body.hidden = true;
+    notes.forEach(function (n) {
+      if (typeof n === 'object' && n.h) {
+        heads.push(n.h);
+        var h = document.createElement('p'); h.className = 'rt-notes__h'; h.textContent = n.h; body.appendChild(h); list = null; return;
+      }
+      if (typeof n === 'object' && n.small) {
+        var sm = document.createElement('p'); sm.className = 'rt-notes__small'; sm.textContent = n.small; body.appendChild(sm); list = null; return;
+      }
+      if (!list) { list = document.createElement('ul'); body.appendChild(list); }
+      var li = document.createElement('li'); li.textContent = n; list.appendChild(li);
+    });
+    var label = document.createElement('span'); label.textContent = heads.join(' · ') || 'Заметки';
+    var act = document.createElement('span'); act.className = 'rt-notes__act'; act.textContent = 'показать';
+    sum.appendChild(label); sum.appendChild(act);
+    sum.addEventListener('click', function () {
+      var open = body.hidden; body.hidden = !open; sum.setAttribute('aria-expanded', String(open)); act.textContent = open ? 'свернуть' : 'показать';
+    });
+    box.appendChild(sum); box.appendChild(body);
+  }
   function radio(parent, t, onChange) {
     var box = document.createElement('div'); box.className = 'rt-sheet__radio'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', t.label);
     var name = 'rt' + (++uid);
@@ -707,7 +871,7 @@
     var close = document.createElement('button'); close.type = 'button'; close.className = 'rt-overlay__close'; close.textContent = 'закрыть';
     var host = document.createElement('div'); host.className = 'rt-sheet__chart rt-in';
     inner.appendChild(close); inner.appendChild(host); ov.appendChild(inner); document.body.appendChild(ov);
-    var d = draw(sheet, state, palette(root, false), 'full');
+    var d = draw(sheet, state, palette(root, false), 'full', null, true);
     host.appendChild(d.svg); hover(host, d.groups);
     function done() { ov.remove(); document.removeEventListener('keydown', onKey); }
     function onKey(e) { if (e.key === 'Escape') done(); }
@@ -727,18 +891,38 @@
     var ns = root.querySelector('noscript'); if (ns) ns.remove();
     var ctl = document.createElement('div'); ctl.className = 'rt-sheet__controls';
     var host = document.createElement('div'); host.className = 'rt-sheet__chart';
-    root.appendChild(ctl); root.appendChild(host);
+    var pickBox = document.createElement('div'); pickBox.className = 'rt-sheet__pick';
+    var notesBox = document.createElement('div'); notesBox.className = 'rt-sheet__notes';
+    root.appendChild(ctl); root.appendChild(host); root.appendChild(notesBox); ctl.appendChild(pickBox);
     var lastLayout = '', seen = reduced;
     function pick() { return host.clientWidth >= 520 ? 'full' : 'narrow'; }
+    // phone: one container at a time in the same server frame, a switch between them, the notes folded as text.
+    // The first time the sheet is on screen it goes by itself from the first container to the last one.
+    var sel = 0, touched = false, timer = null;
+    function phone() { return lastLayout === 'narrow'; }
+    function stopAuto() { if (timer) { clearTimeout(timer); timer = null; } }
+    function autoPlay() {
+      if (reduced || touched || !phone()) return;
+      var n = sheet.containers(state).length;
+      sel = 0; render();
+      (function next() { timer = setTimeout(function () { if (touched || !phone()) return; sel++; render(); if (sel < n - 1) next(); }, 5000); })();
+    }
 
     function render() {
       host.innerHTML = '';
       lastLayout = pick();
-      var d = draw(sheet, state, palette(root, false), lastLayout);
+      var ph = phone(), conts = sheet.containers(state);
+      if (sel > conts.length - 1) sel = conts.length - 1;
+      root.classList.toggle('rt-phone', ph);
+      var d = draw(sheet, state, palette(root, false), lastLayout, ph ? sel : null, true);
       d.svg.removeAttribute('width'); d.svg.removeAttribute('height');
       host.appendChild(d.svg);
       if (seen) host.classList.add('rt-in');
       hover(host, d.groups);
+      pickBox.innerHTML = '';
+      if (ph) radio(pickBox, { label: 'шаг', options: conts.map(function (c, i) { return [String(i), (i + 1) + '. ' + c.mode]; }), value: String(sel) },
+        function (v) { touched = true; stopAuto(); sel = +v; render(); });
+      if (ph) fillNotes(notesBox, sheet, state); else notesBox.innerHTML = '';
     }
     sheet.toggles.forEach(function (t) { radio(ctl, t, function (v) { state[t.key] = v; render(); }); });
     var big = document.createElement('button'); big.type = 'button'; big.className = 'rt-sheet__save'; big.textContent = 'развернуть';
@@ -748,18 +932,23 @@
     btn.addEventListener('click', function () {
       var col = palette(root, true);
       var parts = [id].concat(sheet.toggles.map(function (t) { return t.key + state[t.key]; }));
-      savePng(draw(sheet, state, col, 'full').svg, col.bg, parts.join('-') + '.png');
+      savePng(draw(sheet, state, col, 'full', null, true).svg, col.bg, parts.join('-') + '.png');
     });
     ctl.appendChild(big); ctl.appendChild(btn);
     render();
     // arrows appear container by container the first time the sheet is on screen
     if (!seen && 'IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (e.isIntersecting) { seen = true; host.classList.add('rt-in'); io.disconnect(); } });
+        es.forEach(function (e) { if (e.isIntersecting) { seen = true; host.classList.add('rt-in'); io.disconnect(); autoPlay(); } });
       }, { threshold: 0.15 });
       io.observe(root);
     } else { seen = true; host.classList.add('rt-in'); }
-    window.addEventListener('resize', function () { if (pick() !== lastLayout) render(); });
+    // a window that gets narrow switches to the phone story at once, and the story plays if nobody touched it yet
+    window.addEventListener('resize', function () {
+      if (pick() === lastLayout) return;
+      stopAuto(); render();
+      if (phone() && seen) autoPlay();
+    });
     if (window.MutationObserver) new MutationObserver(render).observe(document.body, { attributes: true, attributeFilter: ['data-md-color-scheme'] });
   }
 

@@ -76,7 +76,9 @@ block: 2
 
 **Если блокируется:** замирает все приложение
 
-<div class="exc-scene" data-scene="runtime-models_04"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_eventloop-desk"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_eventloop-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 **Брать, если:** чистый I/O и минимум CPU.
 

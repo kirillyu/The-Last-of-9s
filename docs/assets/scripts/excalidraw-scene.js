@@ -7,6 +7,10 @@
  * линий, движение по стрелкам, перемещение блоков), в конце готовая схема стоит, чтобы ее дочитать, потом повтор.
  * Читателю ничего нажимать не нужно. С prefers-reduced-motion сразу готовая схема.
  *
+ * На телефоне широкая схема не ездит вбок: она целиком в рамке, а "камера" идет за сценарием. Сначала вся схема,
+ * потом камера подъезжает к месту, где сейчас идет действие, так близко, чтобы текст читался; в конце снова вся
+ * схема и по очереди тексты вокруг нее. Мини-карта над схемой показывает, где сейчас камера.
+ *
  * Разметка: <div class="exc-scene" data-scene="runtime-models_02"></div>, данные в window.EXC_SCENES.
  */
 (function () {
@@ -227,6 +231,16 @@
     var seg = m.acc[i] - m.acc[i - 1] || 1, t = (L - m.acc[i - 1]) / seg;
     return [m.pts[i - 1][0] + (m.pts[i][0] - m.pts[i - 1][0]) * t, m.pts[i - 1][1] + (m.pts[i][1] - m.pts[i - 1][1]) * t];
   }
+  function elBox(e) {
+    if (e.points && e.points.length) {
+      var xs = e.points.map(function (p) { return e.x + p[0]; }), ys = e.points.map(function (p) { return e.y + p[1]; });
+      return [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
+    }
+    return [e.x, e.y, e.x + (e.width || 0), e.y + (e.height || 0)];
+  }
+  function union(a, b) { return a ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : b.slice(); }
+  function inside(a, b) { return a[0] >= b[0] - 2 && a[1] >= b[1] - 2 && a[2] <= b[2] + 2 && a[3] <= b[3] + 2; }
+
   function d(pts) { return 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L'); }
 
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
@@ -362,7 +376,11 @@
     var color = opts.color || parts[0].e.strokeColor;
     var r = opts.r || 7 + parts[0].e.strokeWidth;
     var dot = el('circle', { r: r, fill: color, stroke: '#ffffff', 'stroke-width': 2.5, 'class': 'exc-token' }, this.tokens);
+    // a new dot has no position until its first frame (and none at all while its delay runs): SVG draws it in the
+    // top left corner. It starts at the beginning of its arrow and stays hidden until it moves.
+    var p0 = pointAt(ms[0], 0); dot.setAttribute('cx', p0[0]); dot.setAttribute('cy', p0[1]); dot.style.visibility = 'hidden';
     this.anims.push({ t0: this.now + (opts.delay || 0), dur: dur, tick: function (f) {
+      dot.style.visibility = '';
       var L = ease(f) * total, k = 0;
       while (k < ms.length - 1 && L > ms[k].len) { L -= ms[k].len; k++; }
       var p = pointAt(ms[k], Math.min(1, L / (ms[k].len || 1)));
@@ -389,6 +407,73 @@
       void it.outer.getBoundingClientRect();
       it.outer.classList.add('exc-pulse');
     });
+  };
+
+  // ---- phone camera
+  // on: camera mode; readW: scene units across the frame at which the smallest text is MIN_TEXT_PX; px: frame width
+  Scene.prototype.camSetup = function (on, readW, px) {
+    var d = this.data;
+    this.camOn = on; this.readW = readW; this.framePx = px;
+    this.aspect = Math.max(0.75, Math.min(1.6, d.w / d.h));
+    this.full = on ? this.fitBox([0, 0, d.w, d.h], true) : [0, 0, d.w, d.h];
+    this.vb = this.full.slice(); this.applyVb();
+  };
+  // a box of the scheme as a camera shot: padded, not closer than readable, in the frame proportions, inside the scheme
+  Scene.prototype.fitBox = function (b, whole) {
+    var d = this.data, pad = whole ? 0 : 40;
+    var x0 = b[0] - pad, y0 = b[1] - pad, w = b[2] - b[0] + 2 * pad, h = b[3] - b[1] + 2 * pad;
+    if (!whole) { w = Math.max(w, this.readW); h = Math.max(h, this.readW / this.aspect); }
+    if (w / h > this.aspect) { var nh = w / this.aspect; y0 -= (nh - h) / 2; h = nh; } else { var nw = h * this.aspect; x0 -= (nw - w) / 2; w = nw; }
+    if (!whole && w >= this.full[2]) return this.full.slice();
+    x0 = w <= d.w ? Math.max(0, Math.min(x0, d.w - w)) : (d.w - w) / 2;
+    y0 = h <= d.h ? Math.max(0, Math.min(y0, d.h - h)) : (d.h - h) / 2;
+    return [x0, y0, w, h];
+  };
+  Scene.prototype.applyVb = function () {
+    var v = this.vb;
+    this.svg.setAttribute('viewBox', v.map(function (n) { return Math.round(n * 10) / 10; }).join(' '));
+    if (this.mini) this.mini(v);
+  };
+  Scene.prototype.camTo = function (box, dur) {
+    var self = this, a = this.vb.slice(), b = box;
+    // a shot that is almost the same is not worth a move
+    if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < this.data.w * 0.04) return 0;
+    this.anims.push({ t0: this.now, dur: dur, tick: function (f) {
+      var k = ease(f); self.vb = a.map(function (v, i) { return v + (b[i] - v) * k; }); self.applyVb();
+    }, done: function () { self.vb = b.slice(); self.applyVb(); } });
+    return dur;
+  };
+  // where the action of a timeline step is
+  Scene.prototype.stepBox = function (s) {
+    var self = this, b = null;
+    function add(i, dx, dy) {
+      var it = self.items[i]; if (!it) return;
+      var e = elBox(it.e); b = union(b, e);
+      if (dx || dy) b = union(b, [e[0] + dx, e[1] + dy, e[2] + dx, e[3] + dy]);
+    }
+    [].concat(s.show || [], s.draw || [], s.pulse || [], s.lines || [], s.focus || [], s.sweep ? s.sweep.ids : []).forEach(function (i) { add(i); });
+    (s.flow || []).forEach(function (f) { f.chain.forEach(function (i) { add(i); }); });
+    (s.move || []).forEach(function (m) { m.ids.forEach(function (i) { add(i, m.dx, m.dy); }); });
+    return b ? this.fitBox(b) : null;
+  };
+  // after the story: the whole scheme, then the texts around it that are too small to read in the whole view
+  Scene.prototype.makeTour = function () {
+    var self = this, d = this.data, boxes = [], inTl = {};
+    (d.tl || []).forEach(function (s) {
+      [].concat(s.show || [], s.draw || [], s.pulse || [], s.lines || [], s.focus || [], s.sweep ? s.sweep.ids : []).forEach(function (i) { inTl[i] = true; });
+      (s.flow || []).forEach(function (f) { f.chain.forEach(function (i) { inTl[i] = true; }); });
+      (s.move || []).forEach(function (m) { m.ids.forEach(function (i) { inTl[i] = true; }); });
+    });
+    d.els.forEach(function (e) { if (e.type === 'rectangle' || e.type === 'ellipse' || e.type === 'diamond') boxes.push(elBox(e)); });
+    var scale = this.framePx / this.full[2], stops = [];
+    d.els.forEach(function (e) {
+      if (e.type !== 'text' || inTl[e.i] || e.fontSize * scale >= 11) return;
+      var b = elBox(e);
+      if (boxes.some(function (r) { return inside(b, r); })) return;
+      stops.push({ box: self.fitBox(b), hold: 2600, y: b[1], x: b[0] });
+    });
+    stops.sort(function (a, b) { return Math.abs(a.y - b.y) > 80 ? a.y - b.y : a.x - b.x; });
+    return [{ box: this.full, hold: 1800 }].concat(stops, [{ box: this.full, hold: 1600 }]);
   };
 
   // ---- timeline
@@ -423,16 +508,27 @@
     if (this.running && this.now >= this.nextAt) {
       var tl = this.data.tl || [];
       if (this.step < tl.length) {
-        this.nextAt = this.now + this.runStep(tl[this.step]);
-        this.step++;
+        var md = 0;
+        if (this.camOn && this.camAt !== this.step) {
+          // the camera goes to the action first, the step starts when it is there
+          this.camAt = this.step;
+          var bx = this.stepBox(tl[this.step]);
+          md = bx ? this.camTo(bx, 650) : 0;
+        }
+        if (md) this.nextAt = this.now + md;
+        else { this.nextAt = this.now + this.runStep(tl[this.step]); this.step++; }
       } else if (this.step === tl.length) {
         // after the last effects: the complete picture as the author drew it and a pause to read it
         if (this.anims.length) { this.nextAt = this.now; }
         else {
         this.finalState(); this.anims = [];
         this.step++;
-        this.nextAt = this.now + (this.data.hold || 7000);
+        if (this.camOn) { this.tour = this.makeTour(); this.tourAt = 0; this.nextAt = this.now; }
+        else this.nextAt = this.now + (this.data.hold || 7000);
         }
+      } else if (this.camOn && this.tour && this.tourAt < this.tour.length) {
+        var stop = this.tour[this.tourAt++];
+        this.nextAt = this.now + this.camTo(stop.box, 800) + stop.hold;
       } else if (!this.hovered) {
         this.restart();
       }
@@ -442,6 +538,8 @@
 
   Scene.prototype.restart = function () {
     this.anims = []; this.now = 0; this.step = 0; this.nextAt = 400; this.startState();
+    // phone camera: every run starts with the whole scheme
+    if (this.camOn) { this.vb = this.full.slice(); this.applyVb(); this.camAt = -1; this.tour = null; this.nextAt = 1400; }
   };
 
   Scene.prototype.wake = function () {
@@ -498,18 +596,40 @@
     scroller.appendChild(host); root.appendChild(scroller);
     var minFs = data.els.reduce(function (m, e) { return e.type === 'text' ? Math.min(m, e.fontSize) : m; }, 1e9);
     var narrow = window.matchMedia ? window.matchMedia('(max-width: 767px)') : { matches: false };
-    function fit() {
-      var need = Math.min(natural, Math.round(data.w * MIN_TEXT_PX / minFs));
-      host.style.minWidth = narrow.matches ? need + 'px' : '';
-    }
-    fit();
-    if (narrow.addEventListener) narrow.addEventListener('change', fit);
+    var need = Math.min(natural, Math.round(data.w * MIN_TEXT_PX / minFs));
     var s = new Scene(host, data);
-    if (data.w > 1400 || narrow.matches) {
+    // the bar over the scheme: the mini map on the left (phone camera only), the button on the right
+    var bar = document.createElement('div'); bar.className = 'exc-scene__bar';
+    var mini = document.createElement('div'); mini.className = 'exc-scene__mini'; mini.setAttribute('aria-hidden', 'true');
+    bar.appendChild(mini);
+    // a scheme drawn for a phone (data.fit) fits the screen: no full view needed
+    if (!data.fit && (data.w > 1400 || narrow.matches)) {
       var big = document.createElement('button'); big.type = 'button'; big.className = 'exc-scene__full'; big.textContent = 'развернуть';
       big.addEventListener('click', function () { openFull(data); });
-      root.appendChild(big);
+      bar.appendChild(big);
     }
+    root.appendChild(bar);
+    var miniScene = null, camRect = null;
+    function setup() {
+      var px = scroller.clientWidth || root.clientWidth || 343;
+      // a scheme drawn for a phone (data.fit) needs no camera
+      // a hidden copy (the desktop version of a redrawn scheme on a phone) gets no camera either
+      var on = narrow.matches && !data.fit && root.offsetParent !== null && !s.reduced && !!(data.tl || []).length && need > px * 1.05;
+      root.classList.toggle('exc-cam', on);
+      // without the camera a phone keeps the smallest text at MIN_TEXT_PX and scrolls the scheme sideways
+      host.style.minWidth = narrow.matches && !on && !data.fit ? need + 'px' : '';
+      if (on && !miniScene) {
+        miniScene = new Scene(mini, data); miniScene.finalState();
+        camRect = el('rect', { 'class': 'exc-mini__cam', fill: 'none', stroke: '#f08c00', 'stroke-width': Math.round(data.w / 70), rx: Math.round(data.w / 90) }, miniScene.svg);
+      }
+      s.mini = on ? function (v) {
+        camRect.setAttribute('x', v[0]); camRect.setAttribute('y', v[1]); camRect.setAttribute('width', v[2]); camRect.setAttribute('height', v[3]);
+      } : null;
+      s.camSetup(on, px * minFs / MIN_TEXT_PX, px);
+      if (s.running) s.restart();
+    }
+    setup();
+    if (narrow.addEventListener) narrow.addEventListener('change', setup);
     s.start();
   }
 

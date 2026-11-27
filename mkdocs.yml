@@ -133,6 +133,7 @@ extra_javascript:
   - assets/scripts/post-slider.js
   - assets/scripts/image-zoom.js
   - assets/scripts/excalidraw-scenes.js
+  - assets/scripts/excalidraw-scenes-redrawn.js
   - assets/scripts/excalidraw-scene.js
   - assets/scripts/runtime-sheet.js
   - assets/scripts/sketch.js

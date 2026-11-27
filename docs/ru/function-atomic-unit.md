@@ -102,7 +102,9 @@ block: 1
 
 Каждый новый вызов создает новый фрейм наверху стека. Когда функция выполнена, кадр удаляется. Размер фрейма зависит от локальных переменных: от нуля байт до килобайт.
 
-<div class="exc-scene" data-scene="function-atomic-unit_05"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_stack-desk"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_stack-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 **Зачем это вообще знать?**
 

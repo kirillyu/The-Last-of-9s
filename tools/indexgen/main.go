@@ -312,10 +312,14 @@ func renderIndex(lang string, articles []Article) []string {
 		out = append(out,
 			"## The First Nine Guide",
 			"",
+			"Путь одного приложения от создания до первого инцидента в проде, девять блоков. [Что это за серия и с чего начать](first-nine.md)",
+			"",
 		)
 	} else {
 		out = append(out,
 			"## Branch: The First Nine Guide",
+			"",
+			"The path of one application from its creation to its first incident in production, nine blocks. [What is this series and where to start](first-nine.md)",
 			"",
 		)
 	}
@@ -716,7 +720,7 @@ func main() {
 				return nil
 			}
 			// Skip generated and navigation pages (non-articles).
-			if info.Name() == "index.md" || info.Name() == "blog.md" || info.Name() == "home.md" || info.Name() == "about.md" || info.Name() == "dashboards.md" {
+			if info.Name() == "index.md" || info.Name() == "blog.md" || info.Name() == "home.md" || info.Name() == "about.md" || info.Name() == "dashboards.md" || info.Name() == "first-nine.md" {
 				return nil
 			}
 

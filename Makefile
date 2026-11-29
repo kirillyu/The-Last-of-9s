@@ -78,6 +78,8 @@ smoke:
 	echo "Smoke checking $$base ..."; \
 	check "$$base/index.html"; \
 	check "$$base/ru/index.html"; \
+	check "$$base/first-nine.html"; \
+	check "$$base/ru/first-nine.html"; \
 	echo "All OK"
 
 clean:

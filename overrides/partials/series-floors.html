@@ -1,0 +1,59 @@
+{#- The map of The First Nine Guide as a bookmark that opens into a stack of floors.
+    Code: assets/scripts/series-floors.js, assets/styles/series-floors.css. All texts of the map are here, one set per
+    language. The nav stays hidden until the script has drawn it; without the script the usual list is the map. -#}
+{% set ru = i18n_page_locale == "ru" %}
+{#- A block is live when a page with its number (front matter "block: N") is in the navigation: the first script
+    below lists such pages with their titles. So a locked plate comes alive by itself on the day the article joins
+    the site. -#}
+<div class="tl9-floors-slot">
+<nav class="tl9-floors" data-state="closed" data-current="{{ page.meta.block | default(0) }}" aria-label="The First Nine Guide" hidden>
+<script type="application/json" class="tl9-floors__pages">{ {%- for p in nav.pages if p.meta and p.meta.block -%}"{{ p.meta.block }}": {{ p.title | tojson }}{{ "," if not loop.last }}{%- endfor -%} }</script>
+{% if ru %}{% raw %}
+<script type="application/json">{
+  "home": "first-nine.html",
+  "t": {
+    "series": "The First Nine",
+    "about": "О чём серия",
+    "motto": "Путь приложения от создания до первого инцидента в проде.",
+    "here": "Вы здесь", "block": "Блок", "of": "из", "nine": "Девять блоков", "aboutHint": "страница о серии", "soon": "скоро",
+    "open": "Открыть карту серии", "close": "Свернуть карту серии",
+    "zones": { "app": "разработка", "deploy": "деплой", "bridge": "мост в ОС", "os": "ОС" }
+  },
+  "blocks": [
+    { "n": 1, "zone": "app", "name": "Функция", "note": "считает или ждёт I/O", "text": "Запрос вызывает функции. Смотрим, сколько функция считает, чего ждёт (диск, сеть, БД) и можно ли запускать её параллельно.", "href": "function-atomic-unit.html" },
+    { "n": 2, "zone": "app", "name": "Рантайм", "note": "а если поток блокируется?", "text": "Функций тысячи, и их кто-то запускает. Смотрим, кто управляет потоками и что будет с остальными запросами, если один поток блокируется.", "href": "runtime-models.html" },
+    { "n": 3, "zone": "app", "name": "Архитектура", "note": "слои и пулы внутри сервиса", "text": "Запрос идёт через слои приложения. Смотрим, из каких частей сервис состоит внутри и где у него свои пулы.", "href": "inner-architecture.html" },
+    { "n": 4, "zone": "deploy", "name": "Деплой", "note": "лимиты и троттлинг", "text": "Приложение садится в контейнер. Смотрим, сколько ядер видит рантайм, что он знает про лимиты и откуда берётся троттлинг.", "href": "ideal-deployment.html" },
+    { "n": 5, "zone": "bridge", "name": "Отпечаток", "note": "on-CPU или off-CPU", "text": "Мост от приложения к ОС. Учимся по метрикам понимать, где работа ждёт: в приложении или в системе.", "href": "application-footprint.html" },
+    { "n": 6, "zone": "os", "name": "CPU", "note": "очередь к ядру", "text": "Запрос ждёт CPU: в очереди к ядру или под троттлингом.", "href": "parallelism-and-concurrency.html" },
+    { "n": 7, "zone": "os", "name": "Память", "note": "reclaim или OOM kill", "text": "Запрос ждёт, пока kernel освобождает память. А если освободить нечего, kernel убивает процесс.", "href": "memory.html" },
+    { "n": 8, "zone": "os", "name": "Диск", "note": "readahead и fsync", "text": "Запрос ждёт диск: пока тот прочитает лишнее окно readahead и пока подтвердит fsync().", "href": "disk.html" },
+    { "n": 9, "zone": "os", "name": "Сеть", "note": "очереди и ретрансмиты", "text": "Запрос и ответ ждут в очередях kernel по пути пакета. Полная очередь молча выбрасывает пакет.", "href": "network.html" }
+  ]
+}</script>
+{% endraw %}{% else %}{% raw %}
+<script type="application/json">{
+  "home": "first-nine.html",
+  "t": {
+    "series": "The First Nine",
+    "about": "The series",
+    "motto": "The path of an application from its creation to its first incident in production.",
+    "here": "You are here", "block": "Block", "of": "of", "nine": "Nine blocks", "aboutHint": "the page about the series", "soon": "soon",
+    "open": "Open the map of the series", "close": "Fold the map of the series",
+    "zones": { "app": "development", "deploy": "deploy", "bridge": "bridge", "os": "OS" }
+  },
+  "blocks": [
+    { "n": 1, "zone": "app", "name": "Function", "note": "computes or waits for I/O", "text": "A request calls functions. We look at how much a function computes, what it waits for (disk, network, database) and whether it is safe to run in parallel.", "href": "function-atomic-unit.html" },
+    { "n": 2, "zone": "app", "name": "Runtime", "note": "what if a thread blocks?", "text": "There are thousands of functions, and something runs them. We look at who drives the threads and what happens to the other requests when one thread blocks.", "href": "runtime-models.html" },
+    { "n": 3, "zone": "app", "name": "Architecture", "note": "layers and pools inside a service", "text": "A request goes through the layers of the application. We look at the parts a service is made of inside and where it has its own pools.", "href": "inner-architecture.html" },
+    { "n": 4, "zone": "deploy", "name": "Deployment", "note": "limits and throttling", "text": "The application goes into a container. We look at how many cores the runtime sees, what it knows about the limits and where throttling comes from.", "href": "ideal-deployment.html" },
+    { "n": 5, "zone": "bridge", "name": "Footprint", "note": "on-CPU or off-CPU", "text": "The bridge from the application to the OS. We learn to tell from metrics where work waits: in the application or in the system.", "href": "application-footprint.html" },
+    { "n": 6, "zone": "os", "name": "CPU", "note": "the run queue", "text": "A request waits for CPU: in the run queue or under throttling.", "href": "parallelism-and-concurrency.html" },
+    { "n": 7, "zone": "os", "name": "Memory", "note": "reclaim or OOM kill", "text": "A request waits while the kernel frees memory. If there is nothing to free, the kernel kills the process.", "href": "memory.html" },
+    { "n": 8, "zone": "os", "name": "Disk", "note": "readahead and fsync", "text": "A request waits for the disk: while it reads an extra readahead window and while it confirms fsync().", "href": "disk.html" },
+    { "n": 9, "zone": "os", "name": "Network", "note": "queues and retransmits", "text": "A request and its response wait in kernel queues on the packet path. A full queue silently drops the packet.", "href": "network.html" }
+  ]
+}</script>
+{% endraw %}{% endif %}
+</nav>
+</div>

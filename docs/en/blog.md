@@ -10,6 +10,8 @@ Longreads in English on performance, observability, and reliability engineering.
 
 ## Branch: The First Nine Guide
 
+The path of one application from its creation to its first incident in production, nine blocks. [What is this series and where to start](first-nine.md)
+
 <div class="post-grid">
   <article class="post-card">
     <img class="post-card__cover" src="assets/first-nine/heroes/v3/01-function.webp" alt="" loading="lazy" decoding="async" />

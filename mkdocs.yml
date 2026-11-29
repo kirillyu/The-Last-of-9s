@@ -79,6 +79,7 @@ nav:
   - Home: index.md
   - Blog: blog.md
   - The First Nine:
+    - Start here: first-nine.md
     - function-atomic-unit.md
     - runtime-models.md
     - inner-architecture.md
@@ -105,6 +106,7 @@ plugins:
           build: true
           nav_translations:
             Home: Главная
+            Start here: Что это за серия
             Blog: Блог
             Dashboards: Дашборды
             About: Обо мне
@@ -124,6 +126,7 @@ validation:
 
 
 extra_css:
+  - assets/styles/series-floors.css
   - assets/styles/sketch.css
   - assets/styles/fonts.css
   - assets/styles/brand.css
@@ -143,3 +146,4 @@ extra_javascript:
   - assets/scripts/excalidraw-scene.js
   - assets/scripts/runtime-sheet.js
   - assets/scripts/sketch.js
+  - assets/scripts/series-floors.js

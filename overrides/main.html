@@ -184,6 +184,7 @@
 {% endblock %}
 
 {% block content %}
+  {% if page and page.meta and (page.meta.block or page.meta.series_home) %}{% include "partials/series-floors.html" %}{% endif %}
   {% if page and page.meta and page.meta.block %}
     {% set ru = i18n_page_locale == "ru" %}
     <p class="tl9-series">The First Nine Guide · {{ "Блок" if ru else "Block" }} {{ page.meta.block }} {{ "из" if ru else "of" }} 9</p>

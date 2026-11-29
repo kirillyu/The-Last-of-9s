@@ -10,6 +10,8 @@ hide:
 
 ## The First Nine Guide
 
+Путь одного приложения от создания до первого инцидента в проде, девять блоков. [Что это за серия и с чего начать](first-nine.md)
+
 <div class="post-grid">
   <article class="post-card">
     <img class="post-card__cover" src="../assets/first-nine/heroes/v3/01-function.webp" alt="" loading="lazy" decoding="async" />

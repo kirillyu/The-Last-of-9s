@@ -548,12 +548,12 @@ func renderLatest(lang string, articles []Article) []string {
 			out = append(out, "    <p class=\"post-desc\">Articles coming soon.</p>")
 		}
 	} else {
+		latest := latestFirst(articles)
 		limit := 5
-		if len(articles) < limit {
-			limit = len(articles)
+		if len(latest) < limit {
+			limit = len(latest)
 		}
-		for i := limit - 1; i >= 0; i-- {
-			article := articles[i]
+		for _, article := range latest[:limit] {
 			out = append(out, renderCard(article, latestPrefix(lang))...)
 		}
 	}
@@ -561,6 +561,31 @@ func renderLatest(lang string, articles []Article) []string {
 	out = append(out, "  </div>")
 	out = append(out, "</div>")
 
+	return out
+}
+
+// latestFirst orders articles for the "Latest posts" slider: articles with
+// a date come first, the newest first. Then the rest, the highest block
+// first, so a new block always shows up. Then by path, so the output is stable.
+func latestFirst(articles []Article) []Article {
+	out := append([]Article(nil), articles...)
+	sort.SliceStable(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		ad, bd := a.Front.Date, b.Front.Date
+		if !ad.Equal(bd) {
+			if ad.IsZero() {
+				return false
+			}
+			if bd.IsZero() {
+				return true
+			}
+			return ad.After(bd)
+		}
+		if a.Front.Block != b.Front.Block {
+			return a.Front.Block > b.Front.Block
+		}
+		return a.Path < b.Path
+	})
 	return out
 }
 

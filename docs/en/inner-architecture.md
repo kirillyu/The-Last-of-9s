@@ -141,5 +141,3 @@ That's all for now.
 > Next: we finish designing the ideal application and **[deploy it](ideal-deployment.md)**.
 >
 > Previous: **[runtime models](runtime-models.md)**.
-
-Follow the channel [@r9yo11yp9e](https://t.me/r9yo11yp9e) - we will keep chasing the nines.

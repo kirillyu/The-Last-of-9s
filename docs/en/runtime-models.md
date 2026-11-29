@@ -166,5 +166,3 @@ Short list:
 > Next up: **[typical application architecture](inner-architecture.md)**.
 >
 > Previous: **[function attributes](function-atomic-unit.md)**.
-
-Follow the channel [@r9yo11yp9e](https://t.me/r9yo11yp9e) - we will keep chasing the nines.

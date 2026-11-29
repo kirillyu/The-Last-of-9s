@@ -131,5 +131,3 @@ Dirty hack: inline functions. They remove the frame cost.
 - Blocking I/O inside CPU functions is hard to debug and scale. Avoid it.
 
 > Next up: a breakdown of **[runtime models](runtime-models.md)**.
-
-Follow the channel [@r9yo11yp9e](https://t.me/r9yo11yp9e) - we will keep chasing the nines.

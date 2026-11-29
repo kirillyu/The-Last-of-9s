@@ -215,5 +215,3 @@ I will keep updating this article as a living cheat sheet. If you spot issues or
 > Next: we finally define **[what a "heavy thread" is and how to live with it](application-footprint.md)**.
 >
 > Previous: **[web server internals](inner-architecture.md)**.
-
-Follow the channel [@r9yo11yp9e](https://t.me/r9yo11yp9e) - we will keep chasing the nines.

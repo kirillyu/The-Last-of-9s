@@ -53,6 +53,8 @@
       
     
     
+      <link rel="stylesheet" href="assets/styles/series-floors.css">
+    
       <link rel="stylesheet" href="assets/styles/sketch.css">
     
       <link rel="stylesheet" href="assets/styles/fonts.css">
@@ -247,8 +249,8 @@
   <meta property="og:site_name" content="The Last of 9s">
   <meta property="og:type" content="website">
   
-    <meta property="og:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/logo-optimized.png">
-    <meta name="twitter:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/logo-optimized.png">
+    <meta property="og:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/brand/og-image.png">
+    <meta name="twitter:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/brand/og-image.png">
   
   <meta name="twitter:card" content="summary">
 
@@ -497,7 +499,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="function-atomic-unit.html" class="md-tabs__link">
+        <a href="first-nine.html" class="md-tabs__link">
           
   
   
@@ -695,6 +697,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="first-nine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -1361,6 +1391,35 @@
               
               <article class="md-content__inner md-typeset">
                 
+  <div class="tl9-floors-slot">
+<nav class="tl9-floors" data-state="closed" data-current="5" aria-label="The First Nine Guide" hidden>
+<script type="application/json" class="tl9-floors__pages">{"1": "Function: the atomic unit of code","2": "Runtime models: running thousands of functions at once","3": "Typical web-application inner architecture","4": "Ideal application deployment","5": "Application footprint in operating system"}</script>
+
+<script type="application/json">{
+  "home": "first-nine.html",
+  "t": {
+    "series": "The First Nine",
+    "about": "The series",
+    "motto": "The path of an application from its creation to its first incident in production.",
+    "here": "You are here", "block": "Block", "of": "of", "nine": "Nine blocks", "aboutHint": "the page about the series", "soon": "soon",
+    "open": "Open the map of the series", "close": "Fold the map of the series",
+    "zones": { "app": "development", "deploy": "deploy", "bridge": "bridge", "os": "OS" }
+  },
+  "blocks": [
+    { "n": 1, "zone": "app", "name": "Function", "note": "computes or waits for I/O", "text": "A request calls functions. We look at how much a function computes, what it waits for (disk, network, database) and whether it is safe to run in parallel.", "href": "function-atomic-unit.html" },
+    { "n": 2, "zone": "app", "name": "Runtime", "note": "what if a thread blocks?", "text": "There are thousands of functions, and something runs them. We look at who drives the threads and what happens to the other requests when one thread blocks.", "href": "runtime-models.html" },
+    { "n": 3, "zone": "app", "name": "Architecture", "note": "layers and pools inside a service", "text": "A request goes through the layers of the application. We look at the parts a service is made of inside and where it has its own pools.", "href": "inner-architecture.html" },
+    { "n": 4, "zone": "deploy", "name": "Deployment", "note": "limits and throttling", "text": "The application goes into a container. We look at how many cores the runtime sees, what it knows about the limits and where throttling comes from.", "href": "ideal-deployment.html" },
+    { "n": 5, "zone": "bridge", "name": "Footprint", "note": "on-CPU or off-CPU", "text": "The bridge from the application to the OS. We learn to tell from metrics where work waits: in the application or in the system.", "href": "application-footprint.html" },
+    { "n": 6, "zone": "os", "name": "CPU", "note": "the run queue", "text": "A request waits for CPU: in the run queue or under throttling.", "href": "parallelism-and-concurrency.html" },
+    { "n": 7, "zone": "os", "name": "Memory", "note": "reclaim or OOM kill", "text": "A request waits while the kernel frees memory. If there is nothing to free, the kernel kills the process.", "href": "memory.html" },
+    { "n": 8, "zone": "os", "name": "Disk", "note": "readahead and fsync", "text": "A request waits for the disk: while it reads an extra readahead window and while it confirms fsync().", "href": "disk.html" },
+    { "n": 9, "zone": "os", "name": "Network", "note": "queues and retransmits", "text": "A request and its response wait in kernel queues on the packet path. A full queue silently drops the packet.", "href": "network.html" }
+  ]
+}</script>
+
+</nav>
+</div>
   
     
     <p class="tl9-series">The First Nine Guide · Block 5 of 9</p>
@@ -1378,7 +1437,10 @@
 <p>In previous articles we talked about threads. I called them "light" and "heavy" threads. "Heavy" are created by the operating system, and "light" live only inside the app and do not pay all OS thread costs. But the key point is: to consume any resource, CPU or disk, our app (its process) needs OS threads, so "heavy" ones.</p>
 <p>This is the bridge between the app/runtime world and the OS world.</p>
 <p>Most people know that any code works in some thread/worker (often the same word). In the last article about ideal deployment I marked how runtime thread models map to OS threads. This mapping became my research area. When we ask "app vs OS", it is really a choice between user space and kernel space.</p>
-<p><img alt="Illustration" src="assets/first-nine/en/application-footprint_02.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="application-footprint_threads-desk"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="application-footprint_threads-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p>Any code slowdown is first of all a slowdown of "work". Work is very different. But almost always, when our app needs something from the OS, it makes a syscall (system call). There are many of them: reading disk is <code>read()</code>, opening a file is <code>open()</code>. A syscall is done only by an OS thread. As an analogy, the OS is like a web server with a thread pool, and syscalls are API calls. But to be honest, the OS has another "interface" too: virtual memory. It is harder. We write to memory directly, without syscalls. But if we touch a virtual address that has no physical RAM page yet (or it was swapped out), a CPU block called <a href="https://docs.kernel.org/admin-guide/mm/concepts.html">MMU</a> raises a CPU exception (<a href="https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html">Page Fault</a>). Control goes to the kernel, it brings the page, and returns control to the program. For code it is transparent, but for latency it is a real stop of the thread.</p>
 <p>So, to understand what can slow our "work", we need to understand what this work can be. The OS is well covered by metrics, so by them we can guess what work was done quite well.</p>
 <h2 id="anatomy-of-work-on-cpu-and-off-cpu">Anatomy of work: On-CPU and Off-CPU<a class="headerlink" href="#anatomy-of-work-on-cpu-and-off-cpu" title="Anchor link to this section">&para;</a></h2>
@@ -1970,15 +2032,13 @@ The bigger the share of RTO retransmits, the worse. Even 1% is already a lot. If
       
         <script src="assets/scripts/image-zoom.js"></script>
       
-        <script src="assets/scripts/excalidraw-scenes.js"></script>
-      
-        <script src="assets/scripts/excalidraw-scenes-redrawn.js"></script>
-      
         <script src="assets/scripts/excalidraw-scene.js"></script>
       
         <script src="assets/scripts/runtime-sheet.js"></script>
       
         <script src="assets/scripts/sketch.js"></script>
+      
+        <script src="assets/scripts/series-floors.js"></script>
       
     
   </body>

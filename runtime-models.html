@@ -53,6 +53,8 @@
       
     
     
+      <link rel="stylesheet" href="assets/styles/series-floors.css">
+    
       <link rel="stylesheet" href="assets/styles/sketch.css">
     
       <link rel="stylesheet" href="assets/styles/fonts.css">
@@ -247,8 +249,8 @@
   <meta property="og:site_name" content="The Last of 9s">
   <meta property="og:type" content="website">
   
-    <meta property="og:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/logo-optimized.png">
-    <meta name="twitter:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/logo-optimized.png">
+    <meta property="og:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/brand/og-image.png">
+    <meta name="twitter:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/brand/og-image.png">
   
   <meta name="twitter:card" content="summary">
 
@@ -497,7 +499,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="function-atomic-unit.html" class="md-tabs__link">
+        <a href="first-nine.html" class="md-tabs__link">
           
   
   
@@ -695,6 +697,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="first-nine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -1181,6 +1211,35 @@
               
               <article class="md-content__inner md-typeset">
                 
+  <div class="tl9-floors-slot">
+<nav class="tl9-floors" data-state="closed" data-current="2" aria-label="The First Nine Guide" hidden>
+<script type="application/json" class="tl9-floors__pages">{"1": "Function: the atomic unit of code","2": "Runtime models: running thousands of functions at once","3": "Typical web-application inner architecture","4": "Ideal application deployment","5": "Application footprint in operating system"}</script>
+
+<script type="application/json">{
+  "home": "first-nine.html",
+  "t": {
+    "series": "The First Nine",
+    "about": "The series",
+    "motto": "The path of an application from its creation to its first incident in production.",
+    "here": "You are here", "block": "Block", "of": "of", "nine": "Nine blocks", "aboutHint": "the page about the series", "soon": "soon",
+    "open": "Open the map of the series", "close": "Fold the map of the series",
+    "zones": { "app": "development", "deploy": "deploy", "bridge": "bridge", "os": "OS" }
+  },
+  "blocks": [
+    { "n": 1, "zone": "app", "name": "Function", "note": "computes or waits for I/O", "text": "A request calls functions. We look at how much a function computes, what it waits for (disk, network, database) and whether it is safe to run in parallel.", "href": "function-atomic-unit.html" },
+    { "n": 2, "zone": "app", "name": "Runtime", "note": "what if a thread blocks?", "text": "There are thousands of functions, and something runs them. We look at who drives the threads and what happens to the other requests when one thread blocks.", "href": "runtime-models.html" },
+    { "n": 3, "zone": "app", "name": "Architecture", "note": "layers and pools inside a service", "text": "A request goes through the layers of the application. We look at the parts a service is made of inside and where it has its own pools.", "href": "inner-architecture.html" },
+    { "n": 4, "zone": "deploy", "name": "Deployment", "note": "limits and throttling", "text": "The application goes into a container. We look at how many cores the runtime sees, what it knows about the limits and where throttling comes from.", "href": "ideal-deployment.html" },
+    { "n": 5, "zone": "bridge", "name": "Footprint", "note": "on-CPU or off-CPU", "text": "The bridge from the application to the OS. We learn to tell from metrics where work waits: in the application or in the system.", "href": "application-footprint.html" },
+    { "n": 6, "zone": "os", "name": "CPU", "note": "the run queue", "text": "A request waits for CPU: in the run queue or under throttling.", "href": "parallelism-and-concurrency.html" },
+    { "n": 7, "zone": "os", "name": "Memory", "note": "reclaim or OOM kill", "text": "A request waits while the kernel frees memory. If there is nothing to free, the kernel kills the process.", "href": "memory.html" },
+    { "n": 8, "zone": "os", "name": "Disk", "note": "readahead and fsync", "text": "A request waits for the disk: while it reads an extra readahead window and while it confirms fsync().", "href": "disk.html" },
+    { "n": 9, "zone": "os", "name": "Network", "note": "queues and retransmits", "text": "A request and its response wait in kernel queues on the packet path. A full queue silently drops the packet.", "href": "network.html" }
+  ]
+}</script>
+
+</nav>
+</div>
   
     
     <p class="tl9-series">The First Nine Guide · Block 2 of 9</p>
@@ -1212,14 +1271,20 @@
 <p><strong>Who owns it:</strong> application code creates heavy threads and forgets them</p>
 <p><strong>Weight:</strong> 1-8 MB of address space per stack, but usually only a few KB or tens of KB in RAM; creation ~100 microseconds</p>
 <p><strong>If it blocks:</strong> the thread sleeps and holds its memory, other threads keep working</p>
-<p><img alt="Illustration" src="assets/first-nine/en/runtime-models_02.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_02"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_02-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p><strong>Use it if:</strong> legacy monolith at 3 RPS - otherwise no.</p>
 <hr />
 <h2 id="2-thread-pool">2. Thread pool<a class="headerlink" href="#2-thread-pool" title="Anchor link to this section">&para;</a></h2>
 <p>A logical evolution. We remove creation/destruction overhead, keep a fixed pool of heavy threads and a task queue. This is still common in the wild.</p>
 <p><strong>Who owns it:</strong> the pool assigns tasks to ready threads</p>
 <p><strong>If it blocks:</strong> the thread hangs, the queue grows</p>
-<p><img alt="Illustration" src="assets/first-nine/en/runtime-models_03.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_03"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_03-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p><strong>Use it if:</strong> mixed load (CPU + I/O), you want transparency, and you hate "modern" trends.</p>
 <hr />
 <blockquote>
@@ -1233,21 +1298,30 @@
 </blockquote>
 <p><strong>Who owns it:</strong> the loop itself; only one heavy thread</p>
 <p><strong>If it blocks:</strong> the whole application freezes</p>
-<p><img alt="Illustration" src="assets/first-nine/en/runtime-models_04.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_eventloop-desk"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_eventloop-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p><strong>Use it if:</strong> mostly I/O with minimal CPU.</p>
 <hr />
 <h2 id="4-fibers">4. Fibers<a class="headerlink" href="#4-fibers" title="Anchor link to this section">&para;</a></h2>
 <p>Not a separate model but an approach that upgrades the event loop (and beyond), partially solving callback hell. Logic is written inside lightweight fibers. The loop still orchestrates everything, but instead of callbacks it resumes the right fiber. When a fiber hits I/O it yields, keeping the code linear. Fibers can call each other following business logic rather than runtime logic.</p>
 <p><strong>Who owns it:</strong> more control for the developer, but the runtime still drives</p>
 <p><strong>If it blocks:</strong> it blocks the loop as well</p>
-<p><img alt="Illustration" src="assets/first-nine/en/runtime-models_05.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_05"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_05-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p><strong>Use it if:</strong> you want clean async in an I/O service.</p>
 <hr />
 <h2 id="5-green-threads">5. Green threads<a class="headerlink" href="#5-green-threads" title="Anchor link to this section">&para;</a></h2>
 <p>An older model and the ancestor of many new ones. Many lightweight threads live inside one heavy thread. The runtime decides when to switch them: on I/O, on an explicit yield, or on a timer.</p>
 <p><strong>Who owns it:</strong> the runtime; everyone lives on one heavy thread</p>
 <p><strong>If it blocks:</strong> any blocking sys-call in a lightweight thread blocks the heavy thread. Everything stops.</p>
-<p><img alt="Illustration" src="assets/first-nine/en/runtime-models_06.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_06"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_06-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p><strong>Use it if:</strong> a prototype, small script, lab project.</p>
 <hr />
 <h2 id="6-virtual-threads">6. Virtual threads<a class="headerlink" href="#6-virtual-threads" title="Anchor link to this section">&para;</a></h2>
@@ -1255,7 +1329,10 @@
 <p><strong>Who owns it:</strong> the runtime creates lightweight threads and schedules them onto a heavy pool</p>
 <p><strong>If it blocks:</strong> when a lightweight thread initiates I/O, the scheduler parks it and runs another. Heavy threads do not idle.</p>
 <p>Not every blocking call releases the heavy thread: native code and reading a file hold it.</p>
-<p><img alt="Illustration" src="assets/first-nine/en/runtime-models_07.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_07"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_07-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p><strong>Use it if:</strong> modern high-load systems with many network calls. But still use mutexes, timeouts, and fail-fast to avoid millions of parked threads.</p>
 <hr />
 <h2 id="7-actor-model">7. Actor model<a class="headerlink" href="#7-actor-model" title="Anchor link to this section">&para;</a></h2>
@@ -1269,11 +1346,17 @@
 </ul>
 <p><strong>Who owns it:</strong> the actor runtime; an actor handles one message at a time</p>
 <p><strong>If it blocks:</strong> it blocks itself and the worker thread under it. If there are more such actors than threads in the pool, the whole pool stops</p>
-<p><img alt="Illustration" src="assets/first-nine/en/runtime-models_08.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_08"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_08-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p><strong>Use it if:</strong> you need high resilience and a ready-made framework. Works for microservices and internal service architecture.</p>
 <hr />
 <h2 id="summary-table">Summary table<a class="headerlink" href="#summary-table" title="Anchor link to this section">&para;</a></h2>
-<p><img alt="Illustration" src="assets/first-nine/en/runtime-models_09.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_09"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_09-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <hr />
 <h2 id="hybrid-models-and-where-they-live">Hybrid models and where they live<a class="headerlink" href="#hybrid-models-and-where-they-live" title="Anchor link to this section">&para;</a></h2>
 <p>Pure models are rare. Modern runtimes combine approaches to patch weaknesses.</p>
@@ -1464,15 +1547,13 @@
       
         <script src="assets/scripts/image-zoom.js"></script>
       
-        <script src="assets/scripts/excalidraw-scenes.js"></script>
-      
-        <script src="assets/scripts/excalidraw-scenes-redrawn.js"></script>
-      
         <script src="assets/scripts/excalidraw-scene.js"></script>
       
         <script src="assets/scripts/runtime-sheet.js"></script>
       
         <script src="assets/scripts/sketch.js"></script>
+      
+        <script src="assets/scripts/series-floors.js"></script>
       
     
   </body>

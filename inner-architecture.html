@@ -53,6 +53,8 @@
       
     
     
+      <link rel="stylesheet" href="assets/styles/series-floors.css">
+    
       <link rel="stylesheet" href="assets/styles/sketch.css">
     
       <link rel="stylesheet" href="assets/styles/fonts.css">
@@ -247,8 +249,8 @@
   <meta property="og:site_name" content="The Last of 9s">
   <meta property="og:type" content="website">
   
-    <meta property="og:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/logo-optimized.png">
-    <meta name="twitter:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/logo-optimized.png">
+    <meta property="og:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/brand/og-image.png">
+    <meta name="twitter:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/brand/og-image.png">
   
   <meta name="twitter:card" content="summary">
 
@@ -497,7 +499,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="function-atomic-unit.html" class="md-tabs__link">
+        <a href="first-nine.html" class="md-tabs__link">
           
   
   
@@ -695,6 +697,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="first-nine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -1183,6 +1213,35 @@
               
               <article class="md-content__inner md-typeset">
                 
+  <div class="tl9-floors-slot">
+<nav class="tl9-floors" data-state="closed" data-current="3" aria-label="The First Nine Guide" hidden>
+<script type="application/json" class="tl9-floors__pages">{"1": "Function: the atomic unit of code","2": "Runtime models: running thousands of functions at once","3": "Typical web-application inner architecture","4": "Ideal application deployment","5": "Application footprint in operating system"}</script>
+
+<script type="application/json">{
+  "home": "first-nine.html",
+  "t": {
+    "series": "The First Nine",
+    "about": "The series",
+    "motto": "The path of an application from its creation to its first incident in production.",
+    "here": "You are here", "block": "Block", "of": "of", "nine": "Nine blocks", "aboutHint": "the page about the series", "soon": "soon",
+    "open": "Open the map of the series", "close": "Fold the map of the series",
+    "zones": { "app": "development", "deploy": "deploy", "bridge": "bridge", "os": "OS" }
+  },
+  "blocks": [
+    { "n": 1, "zone": "app", "name": "Function", "note": "computes or waits for I/O", "text": "A request calls functions. We look at how much a function computes, what it waits for (disk, network, database) and whether it is safe to run in parallel.", "href": "function-atomic-unit.html" },
+    { "n": 2, "zone": "app", "name": "Runtime", "note": "what if a thread blocks?", "text": "There are thousands of functions, and something runs them. We look at who drives the threads and what happens to the other requests when one thread blocks.", "href": "runtime-models.html" },
+    { "n": 3, "zone": "app", "name": "Architecture", "note": "layers and pools inside a service", "text": "A request goes through the layers of the application. We look at the parts a service is made of inside and where it has its own pools.", "href": "inner-architecture.html" },
+    { "n": 4, "zone": "deploy", "name": "Deployment", "note": "limits and throttling", "text": "The application goes into a container. We look at how many cores the runtime sees, what it knows about the limits and where throttling comes from.", "href": "ideal-deployment.html" },
+    { "n": 5, "zone": "bridge", "name": "Footprint", "note": "on-CPU or off-CPU", "text": "The bridge from the application to the OS. We learn to tell from metrics where work waits: in the application or in the system.", "href": "application-footprint.html" },
+    { "n": 6, "zone": "os", "name": "CPU", "note": "the run queue", "text": "A request waits for CPU: in the run queue or under throttling.", "href": "parallelism-and-concurrency.html" },
+    { "n": 7, "zone": "os", "name": "Memory", "note": "reclaim or OOM kill", "text": "A request waits while the kernel frees memory. If there is nothing to free, the kernel kills the process.", "href": "memory.html" },
+    { "n": 8, "zone": "os", "name": "Disk", "note": "readahead and fsync", "text": "A request waits for the disk: while it reads an extra readahead window and while it confirms fsync().", "href": "disk.html" },
+    { "n": 9, "zone": "os", "name": "Network", "note": "queues and retransmits", "text": "A request and its response wait in kernel queues on the packet path. A full queue silently drops the packet.", "href": "network.html" }
+  ]
+}</script>
+
+</nav>
+</div>
   
     
     <p class="tl9-series">The First Nine Guide · Block 3 of 9</p>
@@ -1209,7 +1268,10 @@
 <p>Start with the layers a request passes through. We'll separate four internal layers.</p>
 <h3 id="network-layer">NETWORK LAYER<a class="headerlink" href="#network-layer" title="Anchor link to this section">&para;</a></h3>
 <p><strong>Goal:</strong> turn an HTTP request into structured data for business logic.</p>
-<p><img alt="Illustration" src="assets/first-nine/en/inner-architecture_02.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_02"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_02-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p><strong>What happens here:</strong></p>
 <ul>
 <li>socket listen (ports 8080, 443)</li>
@@ -1220,7 +1282,10 @@
 <p>Many assume this is IO-only. With many new HTTPS connections it can become CPU-bound.</p>
 <h3 id="request-processing">REQUEST PROCESSING<a class="headerlink" href="#request-processing" title="Anchor link to this section">&para;</a></h3>
 <p><strong>Goal:</strong> turn an HTTP request into a function call and route it to the correct handler.</p>
-<p><img alt="Illustration" src="assets/first-nine/en/inner-architecture_03.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_03"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_03-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p><strong>What happens here:</strong></p>
 <ul>
 <li>deserialize (JSON/XML/Proto)</li>
@@ -1231,7 +1296,10 @@
 <p>Rate limits are usually memory-bound if local. Distributed limits live in Redis and become IO.</p>
 <h3 id="business-logic">BUSINESS LOGIC<a class="headerlink" href="#business-logic" title="Anchor link to this section">&para;</a></h3>
 <p><strong>Goal:</strong> execute the core logic of the service.</p>
-<p><img alt="Illustration" src="assets/first-nine/en/inner-architecture_04.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_04"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_04-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p><strong>What happens here:</strong></p>
 <ul>
 <li>domain operations - algorithms and business rules</li>
@@ -1243,7 +1311,10 @@
 <p>This is the SRE favorite for incidents. Slow SQL, locks, external APIs without timeouts, and heavy O(n!) compute all live here.</p>
 <h3 id="response-formation">RESPONSE FORMATION<a class="headerlink" href="#response-formation" title="Anchor link to this section">&para;</a></h3>
 <p><strong>Goal:</strong> package the result into an HTTP response and send it back.</p>
-<p><img alt="Illustration" src="assets/first-nine/en/inner-architecture_05.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_05"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_05-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p><strong>What happens here:</strong></p>
 <ul>
 <li>serialization (JSON/XML/Proto)</li>
@@ -1253,11 +1324,17 @@
 </ul>
 <p>The same problems as the first layer.</p>
 <h3 id="full-picture">Full picture<a class="headerlink" href="#full-picture" title="Anchor link to this section">&para;</a></h3>
-<p><img alt="Illustration" src="assets/first-nine/en/inner-architecture_06.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_layers-desk"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_layers-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <hr />
 <h2 id="internal-architecture">Internal architecture<a class="headerlink" href="#internal-architecture" title="Anchor link to this section">&para;</a></h2>
 <p>Now that we have layers, let's draw an abstract architecture as if this were a microservice system.</p>
-<p><img alt="Illustration" src="assets/first-nine/en/inner-architecture_07.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_07"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_07-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p>Meet the components. The real system may have more or fewer. The idea is what matters: isolate anything that has its own worker pool or executes outside the application.</p>
 <p>List:</p>
 <ul>
@@ -1467,15 +1544,13 @@
       
         <script src="assets/scripts/image-zoom.js"></script>
       
-        <script src="assets/scripts/excalidraw-scenes.js"></script>
-      
-        <script src="assets/scripts/excalidraw-scenes-redrawn.js"></script>
-      
         <script src="assets/scripts/excalidraw-scene.js"></script>
       
         <script src="assets/scripts/runtime-sheet.js"></script>
       
         <script src="assets/scripts/sketch.js"></script>
+      
+        <script src="assets/scripts/series-floors.js"></script>
       
     
   </body>

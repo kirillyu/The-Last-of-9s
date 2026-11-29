@@ -53,6 +53,8 @@
       
     
     
+      <link rel="stylesheet" href="../assets/styles/series-floors.css">
+    
       <link rel="stylesheet" href="../assets/styles/sketch.css">
     
       <link rel="stylesheet" href="../assets/styles/fonts.css">
@@ -247,8 +249,8 @@
   <meta property="og:site_name" content="The Last of 9s">
   <meta property="og:type" content="website">
   
-    <meta property="og:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/logo-optimized.png">
-    <meta name="twitter:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/logo-optimized.png">
+    <meta property="og:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/brand/og-image.png">
+    <meta name="twitter:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/brand/og-image.png">
   
   <meta name="twitter:card" content="summary">
 
@@ -497,7 +499,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="function-atomic-unit.html" class="md-tabs__link">
+        <a href="first-nine.html" class="md-tabs__link">
           
   
   
@@ -695,6 +697,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="first-nine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Что это за серия
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -1159,6 +1189,35 @@
               
               <article class="md-content__inner md-typeset">
                 
+  <div class="tl9-floors-slot">
+<nav class="tl9-floors" data-state="closed" data-current="4" aria-label="The First Nine Guide" hidden>
+<script type="application/json" class="tl9-floors__pages">{"1": "Function: the atomic unit of code","2": "Runtime models: \u043a\u0430\u043a \u0437\u0430\u043f\u0443\u0441\u043a\u0430\u0442\u044c \u0442\u044b\u0441\u044f\u0447\u0438 \u0444\u0443\u043d\u043a\u0446\u0438\u0439 \u043e\u0434\u043d\u043e\u0432\u0440\u0435\u043c\u0435\u043d\u043d\u043e","3": "Typical web-application inner architecture","4": "Ideal application deployment","5": "Application footprint in operating system"}</script>
+
+<script type="application/json">{
+  "home": "first-nine.html",
+  "t": {
+    "series": "The First Nine",
+    "about": "О чём серия",
+    "motto": "Путь приложения от создания до первого инцидента в проде.",
+    "here": "Вы здесь", "block": "Блок", "of": "из", "nine": "Девять блоков", "aboutHint": "страница о серии", "soon": "скоро",
+    "open": "Открыть карту серии", "close": "Свернуть карту серии",
+    "zones": { "app": "разработка", "deploy": "деплой", "bridge": "мост в ОС", "os": "ОС" }
+  },
+  "blocks": [
+    { "n": 1, "zone": "app", "name": "Функция", "note": "считает или ждёт I/O", "text": "Запрос вызывает функции. Смотрим, сколько функция считает, чего ждёт (диск, сеть, БД) и можно ли запускать её параллельно.", "href": "function-atomic-unit.html" },
+    { "n": 2, "zone": "app", "name": "Рантайм", "note": "а если поток блокируется?", "text": "Функций тысячи, и их кто-то запускает. Смотрим, кто управляет потоками и что будет с остальными запросами, если один поток блокируется.", "href": "runtime-models.html" },
+    { "n": 3, "zone": "app", "name": "Архитектура", "note": "слои и пулы внутри сервиса", "text": "Запрос идёт через слои приложения. Смотрим, из каких частей сервис состоит внутри и где у него свои пулы.", "href": "inner-architecture.html" },
+    { "n": 4, "zone": "deploy", "name": "Деплой", "note": "лимиты и троттлинг", "text": "Приложение садится в контейнер. Смотрим, сколько ядер видит рантайм, что он знает про лимиты и откуда берётся троттлинг.", "href": "ideal-deployment.html" },
+    { "n": 5, "zone": "bridge", "name": "Отпечаток", "note": "on-CPU или off-CPU", "text": "Мост от приложения к ОС. Учимся по метрикам понимать, где работа ждёт: в приложении или в системе.", "href": "application-footprint.html" },
+    { "n": 6, "zone": "os", "name": "CPU", "note": "очередь к ядру", "text": "Запрос ждёт CPU: в очереди к ядру или под троттлингом.", "href": "parallelism-and-concurrency.html" },
+    { "n": 7, "zone": "os", "name": "Память", "note": "reclaim или OOM kill", "text": "Запрос ждёт, пока kernel освобождает память. А если освободить нечего, kernel убивает процесс.", "href": "memory.html" },
+    { "n": 8, "zone": "os", "name": "Диск", "note": "readahead и fsync", "text": "Запрос ждёт диск: пока тот прочитает лишнее окно readahead и пока подтвердит fsync().", "href": "disk.html" },
+    { "n": 9, "zone": "os", "name": "Сеть", "note": "очереди и ретрансмиты", "text": "Запрос и ответ ждут в очередях kernel по пути пакета. Полная очередь молча выбрасывает пакет.", "href": "network.html" }
+  ]
+}</script>
+
+</nav>
+</div>
   
     
     <p class="tl9-series">The First Nine Guide · Блок 4 из 9</p>
@@ -1480,15 +1539,13 @@
       
         <script src="../assets/scripts/image-zoom.js"></script>
       
-        <script src="../assets/scripts/excalidraw-scenes.js"></script>
-      
-        <script src="../assets/scripts/excalidraw-scenes-redrawn.js"></script>
-      
         <script src="../assets/scripts/excalidraw-scene.js"></script>
       
         <script src="../assets/scripts/runtime-sheet.js"></script>
       
         <script src="../assets/scripts/sketch.js"></script>
+      
+        <script src="../assets/scripts/series-floors.js"></script>
       
     
   </body>

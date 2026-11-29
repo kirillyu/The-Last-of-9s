@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://kirillyu.github.io/The-Last-of-9s/function-atomic-unit.html">
       
       
-        <link rel="prev" href="blog.html">
+        <link rel="prev" href="first-nine.html">
       
       
         <link rel="next" href="runtime-models.html">
@@ -52,6 +52,8 @@
     
       
     
+    
+      <link rel="stylesheet" href="assets/styles/series-floors.css">
     
       <link rel="stylesheet" href="assets/styles/sketch.css">
     
@@ -247,8 +249,8 @@
   <meta property="og:site_name" content="The Last of 9s">
   <meta property="og:type" content="website">
   
-    <meta property="og:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/logo-optimized.png">
-    <meta name="twitter:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/logo-optimized.png">
+    <meta property="og:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/brand/og-image.png">
+    <meta name="twitter:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/brand/og-image.png">
   
   <meta name="twitter:card" content="summary">
 
@@ -497,7 +499,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="function-atomic-unit.html" class="md-tabs__link">
+        <a href="first-nine.html" class="md-tabs__link">
           
   
   
@@ -695,6 +697,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="first-nine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -1093,6 +1123,35 @@
               
               <article class="md-content__inner md-typeset">
                 
+  <div class="tl9-floors-slot">
+<nav class="tl9-floors" data-state="closed" data-current="1" aria-label="The First Nine Guide" hidden>
+<script type="application/json" class="tl9-floors__pages">{"1": "Function: the atomic unit of code","2": "Runtime models: running thousands of functions at once","3": "Typical web-application inner architecture","4": "Ideal application deployment","5": "Application footprint in operating system"}</script>
+
+<script type="application/json">{
+  "home": "first-nine.html",
+  "t": {
+    "series": "The First Nine",
+    "about": "The series",
+    "motto": "The path of an application from its creation to its first incident in production.",
+    "here": "You are here", "block": "Block", "of": "of", "nine": "Nine blocks", "aboutHint": "the page about the series", "soon": "soon",
+    "open": "Open the map of the series", "close": "Fold the map of the series",
+    "zones": { "app": "development", "deploy": "deploy", "bridge": "bridge", "os": "OS" }
+  },
+  "blocks": [
+    { "n": 1, "zone": "app", "name": "Function", "note": "computes or waits for I/O", "text": "A request calls functions. We look at how much a function computes, what it waits for (disk, network, database) and whether it is safe to run in parallel.", "href": "function-atomic-unit.html" },
+    { "n": 2, "zone": "app", "name": "Runtime", "note": "what if a thread blocks?", "text": "There are thousands of functions, and something runs them. We look at who drives the threads and what happens to the other requests when one thread blocks.", "href": "runtime-models.html" },
+    { "n": 3, "zone": "app", "name": "Architecture", "note": "layers and pools inside a service", "text": "A request goes through the layers of the application. We look at the parts a service is made of inside and where it has its own pools.", "href": "inner-architecture.html" },
+    { "n": 4, "zone": "deploy", "name": "Deployment", "note": "limits and throttling", "text": "The application goes into a container. We look at how many cores the runtime sees, what it knows about the limits and where throttling comes from.", "href": "ideal-deployment.html" },
+    { "n": 5, "zone": "bridge", "name": "Footprint", "note": "on-CPU or off-CPU", "text": "The bridge from the application to the OS. We learn to tell from metrics where work waits: in the application or in the system.", "href": "application-footprint.html" },
+    { "n": 6, "zone": "os", "name": "CPU", "note": "the run queue", "text": "A request waits for CPU: in the run queue or under throttling.", "href": "parallelism-and-concurrency.html" },
+    { "n": 7, "zone": "os", "name": "Memory", "note": "reclaim or OOM kill", "text": "A request waits while the kernel frees memory. If there is nothing to free, the kernel kills the process.", "href": "memory.html" },
+    { "n": 8, "zone": "os", "name": "Disk", "note": "readahead and fsync", "text": "A request waits for the disk: while it reads an extra readahead window and while it confirms fsync().", "href": "disk.html" },
+    { "n": 9, "zone": "os", "name": "Network", "note": "queues and retransmits", "text": "A request and its response wait in kernel queues on the packet path. A full queue silently drops the packet.", "href": "network.html" }
+  ]
+}</script>
+
+</nav>
+</div>
   
     
     <p class="tl9-series">The First Nine Guide · Block 1 of 9</p>
@@ -1121,10 +1180,16 @@
 <li>understand that O(n log n) is the boundary; beyond it there is only pain</li>
 <li>notice when an algorithm suddenly becomes O(n!)</li>
 </ul>
-<p><img alt="Illustration" src="assets/first-nine/en/function-atomic-unit_02.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_02"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_02-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p>Above the yellow line performance starts degrading as data volume grows.</p>
 <p>Here are examples and thresholds for n:</p>
-<p><img alt="Illustration" src="assets/first-nine/en/function-atomic-unit_03.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_03"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_03-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <hr />
 <h2 id="resource-profiles">Resource profiles<a class="headerlink" href="#resource-profiles" title="Anchor link to this section">&para;</a></h2>
 <p>Speed is not the whole story; we're doing performance engineering.</p>
@@ -1137,7 +1202,10 @@
 <li>GPU-bound - obviously, uses GPU</li>
 </ul>
 <p>This tells you where the bottleneck hides: CPU, memory, socket, or the algorithm itself.</p>
-<p><img alt="Illustration" src="assets/first-nine/en/function-atomic-unit_04.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_04"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_04-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <hr />
 <h2 id="concurrency-safety">Concurrency safety<a class="headerlink" href="#concurrency-safety" title="Anchor link to this section">&para;</a></h2>
 <p>If code runs in parallel - and it almost always does - ask two questions:</p>
@@ -1174,7 +1242,10 @@
 <h2 id="call-overhead">Call overhead<a class="headerlink" href="#call-overhead" title="Anchor link to this section">&para;</a></h2>
 <p>Every function call, if the compiler did not inline the function, allocates its own memory region called a stack frame.</p>
 <p>Each call creates a new frame at the top of the stack; when the function completes, the frame is removed. Frame size depends on local variables: from zero bytes to kilobytes.</p>
-<p><img alt="Illustration" src="assets/first-nine/en/function-atomic-unit_05.png" /></p>
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_stack-desk"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_stack-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
 <p><strong>Why should you care?</strong></p>
 <p>Simple:</p>
 <ul>
@@ -1301,6 +1372,22 @@
       
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
+          
+          <a href="first-nine.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Start here">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Start here
+              </div>
+            </div>
+          </a>
+        
         
           
           <a href="runtime-models.html" class="md-footer__link md-footer__link--next" aria-label="Next: Runtime models: running thousands of functions at once">
@@ -1361,15 +1448,13 @@
       
         <script src="assets/scripts/image-zoom.js"></script>
       
-        <script src="assets/scripts/excalidraw-scenes.js"></script>
-      
-        <script src="assets/scripts/excalidraw-scenes-redrawn.js"></script>
-      
         <script src="assets/scripts/excalidraw-scene.js"></script>
       
         <script src="assets/scripts/runtime-sheet.js"></script>
       
         <script src="assets/scripts/sketch.js"></script>
+      
+        <script src="assets/scripts/series-floors.js"></script>
       
     
   </body>

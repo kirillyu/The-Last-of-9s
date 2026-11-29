@@ -6,6 +6,9 @@ title: Dashboards
 
 - **System Footprint (SFP)** — Grafana JSON: [system-footprint.json](https://github.com/kirillyu/The-Last-of-9s/blob/main/docs/dashboards/system-footprint.json)
 
+![SFP dashboard on a test node under load: CPU, disk, memory and network](../assets/dashboards/sfp-light-1440.webp#only-light)
+![SFP dashboard on a test node under load: CPU, disk, memory and network](../assets/dashboards/sfp-dark-1440.webp#only-dark)
+
 ## External dashboards
 
 - **Coroot Grafana Dashboards** — community dashboard pack for Coroot: [github.com/kirillyu/coroot-grafana-dashboards](https://github.com/kirillyu/coroot-grafana-dashboards)

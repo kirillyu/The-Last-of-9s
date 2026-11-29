@@ -7,8 +7,6 @@ block: 3
 
 # Typical web-application inner architecture
 
-**The First Nine Guide. Block 3**
-
 ***
 
 ![Illustration](../assets/first-nine/heroes/v3/03-architecture.webp)
@@ -140,7 +138,7 @@ More on patterns later.
 
 That's all for now.
 
-> Next: we finish designing the ideal application and deploy it.
+> Next: we finish designing the ideal application and **[deploy it](ideal-deployment.md)**.
 >
 > Previous: **[runtime models](runtime-models.md)**.
 

@@ -113,6 +113,46 @@
       }
     })();
   </script>
+  <script>
+    // Theme button: every press shows the other theme. When the chosen theme is the one the system asks for,
+    // the button goes back to "auto", so the site follows the system again. Material's own order is
+    // auto, light, dark: from "auto" on a light system the first press changed nothing.
+    (() => {
+      // inputs: 0 auto, 1 light, 2 dark (mkdocs.yml, theme.palette)
+      const flip = (e) => {
+        const inputs = Array.from(document.querySelectorAll('input[name="__palette"]'));
+        if (inputs.length !== 3) return;
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = dark === !systemDark ? 0 : dark ? 1 : 2;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        inputs[next].checked = true;
+        inputs[next].dispatchEvent(new Event("change", { bubbles: true }));
+        return inputs[next];
+      };
+      document.addEventListener("click", (e) => {
+        if (e.target instanceof Element && e.target.closest('label[for^="__palette_"]')) flip(e);
+      }, true);
+      // Material switches on Enter itself (keydown on the palette form clicks the next input): the same rule here
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || !(e.target instanceof Element) || !e.target.closest('[data-md-component="palette"]')) return;
+        const input = flip(e);
+        if (input) input.focus();
+      }, true);
+      // the hint names what the press does: the other theme
+      const titles = () => {
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const name = dark ? "Switch to light theme" : "Switch to dark theme";
+        document.querySelectorAll('label[for^="__palette_"]').forEach((l) => { l.title = name; });
+        document.querySelectorAll('input[name="__palette"]').forEach((i) => { i.setAttribute("aria-label", name); });
+      };
+      document.addEventListener("DOMContentLoaded", () => {
+        titles();
+        new MutationObserver(titles).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+      });
+    })();
+  </script>
   {% if page and page.meta and page.meta.robots %}
     <meta name="robots" content="{{ page.meta.robots }}">
   {% endif %}
@@ -141,4 +181,12 @@
     <meta name="twitter:image" content="{{ og_image }}">
   {% endif %}
   <meta name="twitter:card" content="summary">
+{% endblock %}
+
+{% block content %}
+  {% if page and page.meta and page.meta.block %}
+    {% set ru = i18n_page_locale == "ru" %}
+    <p class="tl9-series">The First Nine Guide · {{ "Блок" if ru else "Block" }} {{ page.meta.block }} {{ "из" if ru else "of" }} 9</p>
+  {% endif %}
+  {{ super() }}
 {% endblock %}

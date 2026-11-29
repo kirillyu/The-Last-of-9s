@@ -149,6 +149,11 @@
     document.documentElement.getAttribute("data-md-color-scheme") ||
     "slate";
 
+  // on reading pages (every page but the home page) the digits are a little paler, so the text in front reads easier;
+  // the home page keeps them as they are
+  const isHome = !!document.querySelector(".tl9-mock");
+  const dim = isHome ? 1 : 0.8;
+
   const selectPalette = () => {
     const light = getScheme() === "default";
     if (light) {
@@ -201,7 +206,7 @@
     }
 
     const radius = Math.min(width, height) * (palette.radiusScale + headerBoost.value * 0.12);
-    const baseAlpha = palette.baseAlpha + headerBoost.value * 0.08;
+    const baseAlpha = (palette.baseAlpha + headerBoost.value * 0.08) * dim;
 
     for (const point of points) {
       const dx = (pointer.active ? pointer.x : width / 2) - point.x;
@@ -217,7 +222,7 @@
         const idx = Math.min(nines.length - 1, Math.floor(intensity * nines.length));
         value = nines[idx];
         color = mix(palette.baseColor, palette.hotColor, 0.4 + intensity * 0.6);
-        alpha = baseAlpha + intensity * 0.6;
+        alpha = baseAlpha + intensity * 0.6 * dim;
       }
 
       ctx.fillStyle = `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;

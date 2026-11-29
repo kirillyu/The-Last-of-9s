@@ -5,9 +5,7 @@ tags: [first-nine, series, runtime, concurrency]
 block: 2
 ---
 
-# Runtime models - running thousands of functions at once
-
-**The First Nine Guide. Block 2**
+# Runtime models: running thousands of functions at once
 
 ***
 

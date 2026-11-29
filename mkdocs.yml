@@ -78,6 +78,12 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Blog: blog.md
+  - The First Nine:
+    - function-atomic-unit.md
+    - runtime-models.md
+    - inner-architecture.md
+    - ideal-deployment.md
+    - application-footprint.md
   - Dashboards: dashboards.md
   - About: about.md
 

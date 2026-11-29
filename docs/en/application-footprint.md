@@ -7,8 +7,6 @@ block: 5
 
 # Application footprint in operating system
 
-**The First Nine Guide. Block 5**
-
 ***
 
 ![Illustration](../assets/first-nine/en/application-footprint_01.png)

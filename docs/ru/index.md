@@ -26,7 +26,7 @@ title: Главная
       </p>
 
       <div class="hero-lang">
-        English first: <a href="../index.html">Switch to English</a>.
+        Есть версия на английском: <a href="../index.html">English</a>.
       </div>
     </div>
 

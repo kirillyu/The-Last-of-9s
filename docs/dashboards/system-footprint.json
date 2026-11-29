@@ -175,7 +175,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "(\n  (\n    node_memory_SwapTotal_bytes{instance=\"$node\", job=\"$job\"}\n    -\n    (\n      node_memory_SwapFree_bytes{instance=\"$node\", job=\"$job\"}\n      or\n      (0 * node_memory_SwapTotal_bytes{instance=\"$node\", job=\"$job\"})\n    )\n  )\n  +\n  (-1 * (node_memory_SwapTotal_bytes{instance=\"$node\", job=\"$job\"} == 0))\n)",
+          "expr": "(\n  (\n    node_memory_SwapTotal_bytes{instance=\"$node\", job=\"$job\"}\n    -\n    (\n      node_memory_SwapFree_bytes{instance=\"$node\", job=\"$job\"}\n      or\n      (0 * node_memory_SwapTotal_bytes{instance=\"$node\", job=\"$job\"})\n    )\n  )\n  and\n  (node_memory_SwapTotal_bytes{instance=\"$node\", job=\"$job\"} > 0)\n)\nor\n(\n  (node_memory_SwapTotal_bytes{instance=\"$node\", job=\"$job\"} == 0) - 1\n)",
           "refId": "A"
         }
       ],

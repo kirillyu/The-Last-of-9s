@@ -7,8 +7,6 @@ block: 1
 
 # Function: the atomic unit of code
 
-**The First Nine Guide. Block 1**
-
 ***
 
 ![Illustration](../assets/first-nine/heroes/v3/01-function.webp)
@@ -37,7 +35,7 @@ Before you roll your eyes: no heavy math here. To analyze slow code you only nee
 
 Above the yellow line performance starts degrading as data volume grows.
 
-Here are examples and thresholds for n (I do not have real-life examples of O(n!)):
+Here are examples and thresholds for n:
 
 ![Illustration](../assets/first-nine/en/function-atomic-unit_03.png)
 

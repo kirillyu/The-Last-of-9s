@@ -747,3 +747,17 @@
   flex: 0 0 auto;
   scroll-snap-align: start;
 }
+/* series line above the article title (overrides/main.html, block content): "The First Nine Guide · Блок 2 из 9" */
+.md-typeset .tl9-series {
+  margin: 0 0 .4em;
+  font-size: var(--tl9-fs-small, .7rem);
+  color: var(--md-default-fg-color--light);
+  letter-spacing: .02em;
+}
+
+/* the series is the first nested level in the phone menu. Material paints a level with --md-default-bg-color,
+   which is 96% opaque here (brand.css): the top level showed through it. A level gets the same color, solid. */
+@media screen and (max-width: 76.234375em) {
+  .md-nav--primary .md-nav__item--nested > .md-nav { background-color: var(--tl9-paper); }
+  [data-md-color-scheme="slate"] .md-nav--primary .md-nav__item--nested > .md-nav { background-color: var(--tl9-slate); }
+}

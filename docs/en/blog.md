@@ -1,6 +1,5 @@
 ---
 title: Blog
-robots: noindex, nofollow
 hide:
   - toc
 ---

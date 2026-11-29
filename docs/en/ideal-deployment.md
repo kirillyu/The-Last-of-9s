@@ -7,8 +7,6 @@ block: 4
 
 # Ideal application deployment
 
-**The First Nine Guide. Block 4**
-
 ***
 
 ![Illustration](../assets/first-nine/heroes/v3/04-deployment.webp)
@@ -214,7 +212,7 @@ I once tried to build a subjective runtime score table. Now I believe it is impo
 
 I will keep updating this article as a living cheat sheet. If you spot issues or gaps, leave comments.
 
-> Next: we finally define what a "heavy thread" is and how to live with it.
+> Next: we finally define **[what a "heavy thread" is and how to live with it](application-footprint.md)**.
 >
 > Previous: **[web server internals](inner-architecture.md)**.
 

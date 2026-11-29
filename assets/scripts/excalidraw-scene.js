@@ -15,16 +15,18 @@
  */
 (function () {
   'use strict';
+  // rough.js and Excalifont come from the site itself (assets/scripts/rough.js, assets/fonts/), next to this script
+  var HERE = ((document.currentScript && document.currentScript.src) || '').replace(/[^\/]*$/, '');
 
   var NS = 'http://www.w3.org/2000/svg';
-  var FONT_BASE = 'https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.18.0/dist/prod/fonts/Excalifont/';
+  var FONT_BASE = HERE + '../fonts/';
   var FONT_FILES = [
     { file: 'Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2',
       range: 'U+20-7e,U+a0-a3,U+a5-a6,U+a8-ab,U+ad-b1,U+b4,U+b6-b8,U+ba-ff,U+131,U+152-153,U+2bc,U+2c6,U+2da,U+2dc,U+304,U+308,U+2013-2014,U+2018-201a,U+201c-201e,U+2020,U+2022,U+2024-2026,U+2030,U+2039-203a,U+20ac,U+2122,U+2212' },
     { file: 'Excalifont-Regular-b9dcf9d2e50a1eaf42fc664b50a3fd0d.woff2', range: 'U+400-45f,U+490-491,U+2116' }
   ];
   var FONT = 'Excalifont, Xiaolai, "Segoe UI Emoji", cursive';
-  var ROUGH_URL = 'https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js';
+  var ROUGH_URL = HERE + 'rough.js';
 
   var fontsReady = null;
   function loadFonts() {
@@ -191,7 +193,7 @@
       lines.forEach(function (ln, i) {
         var t = el('text', { x: hx, y: i * lh + vOff, 'font-family': FONT, 'font-size': e.fontSize + 'px', fill: e.strokeColor,
           'text-anchor': anchor, 'dominant-baseline': 'alphabetic', style: 'white-space: pre;' }, body);
-        if (haloIds[e.i]) { t.setAttribute('stroke', '#ffffff'); t.setAttribute('stroke-width', e.fontSize / 3); t.setAttribute('stroke-linejoin', 'round'); t.setAttribute('paint-order', 'stroke'); }
+        if (haloIds[e.i]) { t.classList.add('exc-halo'); t.setAttribute('stroke', '#ffffff'); t.setAttribute('stroke-width', e.fontSize / 3); t.setAttribute('stroke-linejoin', 'round'); t.setAttribute('paint-order', 'stroke'); }
         t.textContent = ln;
         lineNodes.push(t);
       });

@@ -15,6 +15,10 @@
         <link rel="canonical" href="https://kirillyu.github.io/The-Last-of-9s/ru/application-footprint.html">
       
       
+        <link rel="prev" href="ideal-deployment.html">
+      
+      
+        <link rel="next" href="dashboards.html">
       
       
         
@@ -179,6 +183,46 @@
         run();
         watch();
       }
+    })();
+  </script>
+  <script>
+    // Theme button: every press shows the other theme. When the chosen theme is the one the system asks for,
+    // the button goes back to "auto", so the site follows the system again. Material's own order is
+    // auto, light, dark: from "auto" on a light system the first press changed nothing.
+    (() => {
+      // inputs: 0 auto, 1 light, 2 dark (mkdocs.yml, theme.palette)
+      const flip = (e) => {
+        const inputs = Array.from(document.querySelectorAll('input[name="__palette"]'));
+        if (inputs.length !== 3) return;
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = dark === !systemDark ? 0 : dark ? 1 : 2;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        inputs[next].checked = true;
+        inputs[next].dispatchEvent(new Event("change", { bubbles: true }));
+        return inputs[next];
+      };
+      document.addEventListener("click", (e) => {
+        if (e.target instanceof Element && e.target.closest('label[for^="__palette_"]')) flip(e);
+      }, true);
+      // Material switches on Enter itself (keydown on the palette form clicks the next input): the same rule here
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || !(e.target instanceof Element) || !e.target.closest('[data-md-component="palette"]')) return;
+        const input = flip(e);
+        if (input) input.focus();
+      }, true);
+      // the hint names what the press does: the other theme
+      const titles = () => {
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const name = dark ? "Switch to light theme" : "Switch to dark theme";
+        document.querySelectorAll('label[for^="__palette_"]').forEach((l) => { l.title = name; });
+        document.querySelectorAll('input[name="__palette"]').forEach((i) => { i.setAttribute("aria-label", name); });
+      };
+      document.addEventListener("DOMContentLoaded", () => {
+        titles();
+        new MutationObserver(titles).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+      });
     })();
   </script>
   
@@ -447,6 +491,28 @@
   
   
   
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="function-atomic-unit.html" class="md-tabs__link">
+          
+  
+  
+  The First Nine
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
   
     <li class="md-tabs__item">
       <a href="dashboards.html" class="md-tabs__link">
@@ -569,6 +635,446 @@
   
 
       </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The First Nine
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The First Nine
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="function-atomic-unit.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Function: the atomic unit of code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="runtime-models.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime models: как запускать тысячи функций одновременно
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="inner-architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typical web-application inner architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ideal-deployment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ideal application deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application footprint in operating system
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="application-footprint.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application footprint in operating system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#on-cpu-off-cpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Анатомия работы: On-CPU и Off-CPU
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Анатомия работы: On-CPU и Off-CPU">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-on-cpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. On-CPU (Тред исполняется)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-off-cpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Off-CPU
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Шкала стоимости операций (переход к методу)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#system-footprint-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        System Footprint Method
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="System Footprint Method">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#0-process-states-running-vs-blocked" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. Process States: Running vs Blocked
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1-psi-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. PSI Overview
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#system-footprint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Как проверить System Footprint сверху вниз
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Как проверить System Footprint сверху вниз">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2-cpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. CPU: давление, расход и баланс
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-disk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Disk: латентность и очереди
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Network: потери и очереди (мой самый любимый блок)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-memory-fault" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Memory: давление и fault'ы
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Если отпечатков нет
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Что делать дальше
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Что делать дальше">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#upd-2026-11-15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UPD 2026-11-15
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -855,12 +1361,16 @@
               
               <article class="md-content__inner md-typeset">
                 
+  
+    
+    <p class="tl9-series">The First Nine Guide · Блок 5 из 9</p>
+  
+  
                   
 
 
 
 <h1 id="application-footprint-in-operating-system">Application footprint in operating system<a class="headerlink" href="#application-footprint-in-operating-system" title="Anchor link to this section">&para;</a></h1>
-<p><strong>The First Nine Guide. Блок 5</strong></p>
 <hr />
 <p><img alt="Illustration" src="../assets/first-nine/ru/application-footprint_01.png" /></p>
 <p>Вот вы пришли на инцидент, где вам сказали, что продукт что-то начал делать медленно, и вам предстоит понять проблема в системном слое или в самом программном обеспечении, кто виноват и кого звать на помощь. Годами я искал максимально универсальный вариант и, думаю, нашел. У варианта большое количество "но" и поэтому универсальный он, пока, только теоретически.</p>
@@ -889,7 +1399,7 @@
 <li><strong>Метрики:</strong> Растет <code>system time</code>. При блокировке появляется WCHAN, а если поток ждёт диск, то и PSI IO.</li>
 </ul>
 <h4 id="12-pure-user-space">1.2. Pure User-space (Полезная работа)<a class="headerlink" href="#12-pure-user-space" title="Anchor link to this section">&para;</a></h4>
-<p>Классическое исполнение кода вашего приложения. Оно делается без kernel напрямую делая вычисления на процессоре.</p>
+<p>Классическое исполнение кода вашего приложения. Оно делается без kernel: код делает вычисления напрямую на процессоре.</p>
 <ul>
 <li>**Примеры: **математика, парсинг, работа GC.</li>
 <li><strong>Суть:</strong> Полностью в user-space.</li>
@@ -1258,7 +1768,7 @@
 <li><strong>Упираемся ли в memory limit контейнера?</strong> - в cgroup v1 cAdvisor экспортирует <code>container_memory_failcnt</code> (из <code>memory.failcnt</code>): это сколько раз usage упирался в лимит. Аллокация при этом обычно проходит: ядро сначала делает reclaim. Рост failcnt без OOM kill означает работу впритык к лимиту с постоянным reclaim. Для контекста лимита рядом смотрим <code>container_memory_usage_bytes</code> и <code>container_spec_memory_limit_bytes</code>. Здесь же проверяем container awareness (видит ли рантайм cgroup лимиты) и корректность детекта лимитов памяти (см. <strong><a href="ideal-deployment.html">Ideal application deployment</a></strong>, блок 4).</li>
 <li><strong>Есть ли запас памяти “прямо сейчас”?</strong> - смотрим долю <code>node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes</code> и её динамику: резкие просадки часто совпадают с деградацией latency. Отдельно проверяем что не упёрлись в какой-то трешхолд визуально - это может быть из-за работы лимитов (например cgroup limits/requests).</li>
 <li><strong>Есть ли swap и используется ли он?</strong> - это два разных вопроса:</li>
-<li><strong>swap включён</strong>: <code>node_memory_SwapTotal_bytes &gt; 0</code> - на машине вообще есть swap (это ещё не “проблема”, и он может быть пустым, но повод сделать насторожиться и сделать дополнительные проверки).</li>
+<li><strong>swap включён</strong>: <code>node_memory_SwapTotal_bytes &gt; 0</code> - на машине вообще есть swap (это ещё не “проблема”, и он может быть пустым, но повод насторожиться и сделать дополнительные проверки).</li>
 <li><strong>swap занят</strong>: <code>node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes</code> (SwapCached сюда уже входит) - сколько данных уже вытеснено из RAM в swap. Сам факт “swap занят” не означает, что диск прямо сейчас нагружен, но означает риск: при обращении к тем из них, которых нет в RAM, придётся делать page‑in с диска и это будет значительно медленнее чем из RAM.</li>
 <li><strong>swap реально используется</strong>: <code>node_vmstat_pswpin</code> / <code>node_vmstat_pswpout</code> (смотрите rate()) - прямо сейчас страницы реально ходят между RAM и swap. Это как раз место, где диск аффектит латенси: swap‑in означает page‑in с диска и блокирует работу тредов на пути доступа к памяти.</li>
 <li><strong>Есть ли чтение страниц с диска из-за major faults?</strong> - <code>node_vmstat_pgmajfault</code>: рост означает, что часть page faults стала “major”, то есть ядру пришлось читать страницу с диска, прежде чем продолжить выполнение. Диск тут бывает двух типов: (1) swap (swap‑in), (2) file-backed страницы (page cache miss / mmap). <code>node_vmstat_pswpin</code>/<code>node_vmstat_pswpout</code> - это счётчики страниц, реально прошедших через swap: если вместе с <code>pgmajfault</code> растёт <code>pswpin</code>, значит major faults идут через swap; если <code>pgmajfault</code> растёт, а <code>pswpin/pswpout</code> нет - это чаще чтение file-backed страниц.</li>
@@ -1319,6 +1829,7 @@
 
 
                 
+
               </article>
             </div>
           
@@ -1334,8 +1845,92 @@
         
       </main>
       
-        <footer class="md-footer">
+        
+
   
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+<footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Нижний колонтитул" >
+        
+          
+          <a href="ideal-deployment.html" class="md-footer__link md-footer__link--prev" aria-label="Назад: Ideal application deployment">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Назад
+              </span>
+              <div class="md-ellipsis">
+                Ideal application deployment
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
     
   
   <div class="md-footer-meta md-typeset">

@@ -11,18 +11,20 @@
  */
 (function () {
   'use strict';
-  var ROUGH_URL = 'https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js';
+  // rough.js and Excalifont come from the site itself (assets/scripts/rough.js, assets/fonts/), next to this script
+  var HERE = ((document.currentScript && document.currentScript.src) || '').replace(/[^\/]*$/, '');
+  var ROUGH_URL = HERE + 'rough.js';
   var NS = 'http://www.w3.org/2000/svg';
 
   // what is drawn where; r = corner radius in px (null = from CSS border-radius)
   var RULES = [
     // the Excalidraw dash: cards, scheme widgets that sit in a box, the line under the header
-    // (Excalidraw schemes themselves float free, no frame); post cards also get a faint, sparse hachure
+    // (the article schemes too); post cards also get a faint, sparse hachure
     { sel: '.post-card', style: 'dashed', ink: '--sk-ink-soft', faint: true },
     // the name band under the photo: the same faint hachure, no outline (the photo frame is around it),
     // its own dashed line to the photo stays (keep)
     { sel: '.tl9-caption', style: 'none', faint: true, r: 0, keep: true },
-    { sel: '.rt-sheet, .cpu-sim', style: 'dashed', ink: '--sk-ink-soft' },
+    { sel: '.rt-sheet, .cpu-sim, .exc-scene', style: 'dashed', ink: '--sk-ink-soft' },
     { sel: '.md-typeset .admonition, .md-typeset details', style: 'dashed', ink: '--sk-ink-soft' },
     { sel: '.md-header', style: 'baseline', ink: '--sk-ink-soft' },
     // pictures in a sketchy solid frame, drawn over the picture

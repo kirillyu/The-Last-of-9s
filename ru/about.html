@@ -183,6 +183,46 @@
       }
     })();
   </script>
+  <script>
+    // Theme button: every press shows the other theme. When the chosen theme is the one the system asks for,
+    // the button goes back to "auto", so the site follows the system again. Material's own order is
+    // auto, light, dark: from "auto" on a light system the first press changed nothing.
+    (() => {
+      // inputs: 0 auto, 1 light, 2 dark (mkdocs.yml, theme.palette)
+      const flip = (e) => {
+        const inputs = Array.from(document.querySelectorAll('input[name="__palette"]'));
+        if (inputs.length !== 3) return;
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = dark === !systemDark ? 0 : dark ? 1 : 2;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        inputs[next].checked = true;
+        inputs[next].dispatchEvent(new Event("change", { bubbles: true }));
+        return inputs[next];
+      };
+      document.addEventListener("click", (e) => {
+        if (e.target instanceof Element && e.target.closest('label[for^="__palette_"]')) flip(e);
+      }, true);
+      // Material switches on Enter itself (keydown on the palette form clicks the next input): the same rule here
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || !(e.target instanceof Element) || !e.target.closest('[data-md-component="palette"]')) return;
+        const input = flip(e);
+        if (input) input.focus();
+      }, true);
+      // the hint names what the press does: the other theme
+      const titles = () => {
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const name = dark ? "Switch to light theme" : "Switch to dark theme";
+        document.querySelectorAll('label[for^="__palette_"]').forEach((l) => { l.title = name; });
+        document.querySelectorAll('input[name="__palette"]').forEach((i) => { i.setAttribute("aria-label", name); });
+      };
+      document.addEventListener("DOMContentLoaded", () => {
+        titles();
+        new MutationObserver(titles).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+      });
+    })();
+  </script>
   
   
   
@@ -450,6 +490,26 @@
   
   
   
+    
+    
+      <li class="md-tabs__item">
+        <a href="function-atomic-unit.html" class="md-tabs__link">
+          
+  
+  
+  The First Nine
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
     <li class="md-tabs__item">
       <a href="dashboards.html" class="md-tabs__link">
         
@@ -583,6 +643,207 @@
   
   
   
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The First Nine
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The First Nine
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="function-atomic-unit.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Function: the atomic unit of code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="runtime-models.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime models: как запускать тысячи функций одновременно
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="inner-architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typical web-application inner architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ideal-deployment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ideal application deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="application-footprint.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application footprint in operating system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="dashboards.html" class="md-nav__link">
         
@@ -679,10 +940,60 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Коротко обо мне">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Performance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Observability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reliability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reliability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сообщество
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Контакты
@@ -735,10 +1046,60 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Коротко обо мне">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Performance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Observability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reliability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reliability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сообщество
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Контакты
@@ -761,6 +1122,8 @@
               
               <article class="md-content__inner md-typeset">
                 
+  
+  
                   
 
 
@@ -773,15 +1136,43 @@
 <li><strong>Reliability:</strong> Архитектура и процессы, которые не падают (или падают, но красиво).</li>
 </ul>
 <h2 id="_2">Коротко обо мне<a class="headerlink" href="#_2" title="Anchor link to this section">&para;</a></h2>
-<p>10+ лет в индустрии (Telecom, Banking, Retail, Startups). Прошел путь от инженера нагрузочного тестирования до техлида и и.о. CIO.</p>
+<p>Больше 10 лет в индустрии: Telecom, Banking, Retail, стартапы. Начинал с performance engineering, потом были SRE, техлид и и.о. CIO. Самый плотный опыт дал стартап в период гиперроста: отвечал за внедрение с нуля performance engineering, наблюдаемости и SRE-практик. Сейчас Customer Reliability Technical Lead и Head of Support в VictoriaMetrics.</p>
+<p>Сам участвовал в 200+ инцидентах в продакшене. Разобрал 500+ инцидентов: находил корневую причину и вырабатывал решения. С одной стороны, меня очень заряжает, когда удаётся найти причину инцидента и устранить её, спасая пользователей от страшной беды. С другой стороны, когда ты онколл, хочется спать спокойно. Так я выстроил Incident и Problem Management в одном из топ-5 e-commerce в СНГ. Это стабилизировало бизнес и снизило рейт с нескольких критичных инцидентов в день до одного некритичного в месяц.</p>
+<p>Когда разбираю инцидент, стараюсь думать обо всех аспектах: правильно ли построена система или она искусственно создаёт целый класс проблем, хватает ли наблюдаемости, легко ли вносить изменения и так далее. Поэтому я так полюбил системный дизайн и наблюдаемость. Опыт в performance engineering помогает лучше понимать поведение хайлоад-систем в проде, даже тех, у кого с метриками не всё круто.</p>
+<p>Особая страсть: задачи на стыках зон ответственности, например приложения и OS. Такие проблемы помогают найти изъяны в процессах целых отделов и департаментов. Фиксить их отдельный челлендж, который я проходил много раз и очень полюбил.</p>
+<h3 id="performance">Performance<a class="headerlink" href="#performance" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>Production Experience:</strong> Вывел SLA крупного e-commerce с одной девятки до трех, лично разобрав 400+ критических инцидентов.</li>
-<li><strong>Processes:</strong> Внедрял с нуля Incident Management, Error Budgets, SLO, Capacity Planning и FinOps.</li>
-<li><strong>Engineering:</strong> Написал собственный фреймворк для нагрузочного тестирования и внедрял Performance Testing as a Service.</li>
-<li><strong>Education:</strong> Спикер конференций, ментор сообществ по перформансу и SRE.</li>
-<li><strong>Current:</strong> Customer Reliability Technical Lead в VictoriaMetrics.</li>
+<li>Отсюда я вырос как инженер. Перформанс-инженером меня увлекал каждый аспект производительности, и, конечно, тянуло в продакшн посмотреть, как все эти перформанс-баги происходят в реальности и влияют ли они вообще на кого-то. В поисках ответов стал развивать сообщество QA Load &amp; Performance в РФ.</li>
+<li>В перформансе я активно боролся с двумя вещами. Первая: слишком искусственные сценарные тесты, которые никогда не скажут, как на самом деле будет жить продакшн. Вторая: попытки сделать перф-стенды 1 в 1 как прод. На это уходят невероятные богатства, а стопроцентной идентичности всё равно не достичь.</li>
+<li>Какое-то время развивал сообщество вокруг Yandex.Tank. Первая статья, 2017: <a href="https://habr.com/ru/articles/339014/">нагрузочное тестирование PostgreSQL с JMeter, Yandex.Tank и Overload</a>.</li>
+<li>Потом переключился на JMeter. Первые шаги, чтобы упростить жизнь сообществу, делал в автоматизации отчётов: <a href="https://github.com/kirillyu/jmeterReports">jmeterReports</a> после теста сам собирает отчёт в Confluence вместе с дашбордами Grafana. Об этом <a href="https://www.youtube.com/watch?v=PzsZnIxNuxA&amp;t=517s">доклад на Перфоманс Конф #7</a>.</li>
+<li>В конце концов решил писать своё и стал автором собственного фреймворка для перф-тестов на базе JMeter DSL, который успешно внедрил в процессы компании. Он написан на Kotlin, послушать про него можно в <a href="https://www.youtube.com/watch?v=iDFBWczQVcg">докладе на HighLoad 2022</a>, почитать в <a href="https://habr.com/ru/companies/oleg-bunin/articles/682746/">статье на Хабре</a>.</li>
+<li>Как можно заметить, я горячо люблю опенсорс. Вот респект от авторов JMeter DSL: мою статью PerfOps они добавили в <a href="https://github.com/abstracta/jmeter-java-dsl#articles--talks">список материалов в README</a>, а на <a href="https://abstracta.github.io/jmeter-java-dsl/#hear-it-from-our-community">их сайте</a> висит мой отзыв.</li>
+<li>До сих пор увлекаюсь перформансом, поэтому меня можно найти в <a href="https://perfconf.ru/">программном комитете Перфоманс Конф</a>.</li>
+<li>На примере своего роста сделал доклад <a href="https://www.youtube.com/watch?v=BN5ZOPMolBU">Load2SRE: от нагрузки к доступности без утраты производительности</a> на Heisenbug 2022, есть и <a href="https://habr.com/ru/companies/ecom_tech/articles/734414/">текстовая версия</a>.</li>
 </ul>
-<h2 id="_3">Контакты<a class="headerlink" href="#_3" title="Anchor link to this section">&para;</a></h2>
+<h3 id="observability">Observability<a class="headerlink" href="#observability" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Построил наблюдаемость на опенсорс-решениях для каждого уголка инфраструктуры на 20 тысячах нод: от состояния стоек и bare metal до мониторинга фронтенда и распределённой трассировки транзакций. Активно применял eBPF, например для continuous profiling. Из eBPF-практик в итоге вырос проект <a href="https://github.com/kirillyu/coroot-grafana-dashboards">coroot-grafana-dashboards</a>: дашборды Grafana на агентах Coroot, только метрики, без UI и ClickHouse (<a href="https://youtu.be/e5C6f9aSWSM">демо</a>).</li>
+<li>До eBPF обходились народными средствами. Так с коллегой появился <a href="https://github.com/kirillyu/ngraph-dashboard">ngraph-dashboard</a>, граф зависимостей сервисов по сетевым соединениям между нодами (<a href="https://youtu.be/JSCnlfjGJuo">демо</a>).</li>
+<li>Уже с блогом решил собирать бест-практисы в дашбордах. Один из первых: <a href="application-footprint.html">System Footprint</a>, метод, который по следам в метриках OS отличает проблемы приложения от проблем системы, и <a href="dashboards.html">дашборд Grafana</a> к нему.</li>
+<li>В работе с кастомерами наблюдаемость очень мощный бустер. Одна из первых вещей, которую я решил создать в VictoriaMetrics, это сборщик метрик <a href="https://github.com/VictoriaMetrics/vmgather">vmgather</a>: он собирает внутренние метрики VictoriaMetrics, скрывает чувствительные данные и готовит пакет для офлайн-изучения на стороне поддержки.</li>
+</ul>
+<h3 id="reliability">Reliability<a class="headerlink" href="#reliability" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Как лид направления SRE отвечал за гарантии доступности каждого слоя инфраструктуры и продукта. Одна из базовых гарантий: доступность ресурсов. Про это можно почитать в статье <a href="https://habr.com/ru/companies/ecom_tech/articles/735638/">Как мы боролись с овербукингом Kubernetes-кластеров</a>, она написана в соавторстве.</li>
+<li>Про 500+ инцидентов я уже писал выше, но SRE любят девятки: работа моей команды вывела доступность продукта с одной девятки до трёх.</li>
+<li>Как и все уважающие себя любители доступности, внедрял с нуля Incident Management, Error Budgets, SLO, Capacity Planning и FinOps. За это время получился классный <a href="https://github.com/kirillyu/error-budget">дашборд error budget</a> (<a href="https://youtu.be/zup78o3R_cE">демо</a>). Про SLI, SLO и SLA поговорили в подкасте AvitoTech: <a href="https://www.youtube.com/watch?v=gEd-gRjPFx8">AviCast #2</a>.</li>
+<li>Тесно работал и с инфраструктурой над паттернами проектирования баз данных, сети и балансировки, и с продуктами над едиными требованиями к межсервисному взаимодействию.</li>
+</ul>
+<h3 id="_3">Сообщество<a class="headerlink" href="#_3" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Спикер конференций: Heisenbug, HighLoad, Перфоманс Конф, Load Testing MeetUp Райффайзенбанка. Все доклады собраны в <a href="blog.html">блоге</a>.</li>
+<li>Ментор сообществ по перформансу и SRE.</li>
+<li>Приходите к нам в сообщество <a href="https://t.me/qa_load">QA Load &amp; Performance</a>, нас уже 10k+.</li>
+<li>Доклад «Почему инженеры инвестируют в сообщества» на Деврел-мастерской у Лёши Долгушева: <a href="https://devrelagency.ru/devrel-masterskaya">полная версия</a> платная, но хайлайты есть в бесплатных нарезках на YouTube: <a href="https://www.youtube.com/watch?v=wTjgHkItDAQ">что делает организатор внешнего сообщества</a>, <a href="https://www.youtube.com/watch?v=qnpzmaZuyNs">зачем инженеру быть участником внешнего ИТ-сообщества</a>.</li>
+</ul>
+<h2 id="_4">Контакты<a class="headerlink" href="#_4" title="Anchor link to this section">&para;</a></h2>
 <ul>
 <li><a href="https://t.me/r9yo11yp9e">Telegram Channel</a> (Основной контент)</li>
 <li><a href="https://github.com/kirillyu">GitHub</a></li>
@@ -804,6 +1195,7 @@
 
 
                 
+
               </article>
             </div>
           
@@ -819,7 +1211,69 @@
         
       </main>
       
-        <footer class="md-footer">
+        
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+<footer class="md-footer">
   
     
       

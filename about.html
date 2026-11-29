@@ -183,6 +183,46 @@
       }
     })();
   </script>
+  <script>
+    // Theme button: every press shows the other theme. When the chosen theme is the one the system asks for,
+    // the button goes back to "auto", so the site follows the system again. Material's own order is
+    // auto, light, dark: from "auto" on a light system the first press changed nothing.
+    (() => {
+      // inputs: 0 auto, 1 light, 2 dark (mkdocs.yml, theme.palette)
+      const flip = (e) => {
+        const inputs = Array.from(document.querySelectorAll('input[name="__palette"]'));
+        if (inputs.length !== 3) return;
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = dark === !systemDark ? 0 : dark ? 1 : 2;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        inputs[next].checked = true;
+        inputs[next].dispatchEvent(new Event("change", { bubbles: true }));
+        return inputs[next];
+      };
+      document.addEventListener("click", (e) => {
+        if (e.target instanceof Element && e.target.closest('label[for^="__palette_"]')) flip(e);
+      }, true);
+      // Material switches on Enter itself (keydown on the palette form clicks the next input): the same rule here
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || !(e.target instanceof Element) || !e.target.closest('[data-md-component="palette"]')) return;
+        const input = flip(e);
+        if (input) input.focus();
+      }, true);
+      // the hint names what the press does: the other theme
+      const titles = () => {
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const name = dark ? "Switch to light theme" : "Switch to dark theme";
+        document.querySelectorAll('label[for^="__palette_"]').forEach((l) => { l.title = name; });
+        document.querySelectorAll('input[name="__palette"]').forEach((i) => { i.setAttribute("aria-label", name); });
+      };
+      document.addEventListener("DOMContentLoaded", () => {
+        titles();
+        new MutationObserver(titles).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+      });
+    })();
+  </script>
   
   
   
@@ -450,6 +490,26 @@
   
   
   
+    
+    
+      <li class="md-tabs__item">
+        <a href="function-atomic-unit.html" class="md-tabs__link">
+          
+  
+  
+  The First Nine
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
     <li class="md-tabs__item">
       <a href="dashboards.html" class="md-tabs__link">
         
@@ -583,6 +643,207 @@
   
   
   
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The First Nine
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The First Nine
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="function-atomic-unit.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Function: the atomic unit of code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="runtime-models.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime models: running thousands of functions at once
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="inner-architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typical web-application inner architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ideal-deployment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ideal application deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="application-footprint.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application footprint in operating system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="dashboards.html" class="md-nav__link">
         
@@ -679,6 +940,56 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Briefly about me">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Performance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Observability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reliability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reliability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#community" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Community
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -735,6 +1046,56 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Briefly about me">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Performance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Observability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reliability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reliability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#community" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Community
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -761,6 +1122,8 @@
               
               <article class="md-content__inner md-typeset">
                 
+  
+  
                   
 
 
@@ -773,13 +1136,41 @@
 <li><strong>Reliability:</strong> Architecture and processes that don't crash (or crash gracefully).</li>
 </ul>
 <h2 id="briefly-about-me">Briefly about me<a class="headerlink" href="#briefly-about-me" title="Anchor link to this section">&para;</a></h2>
-<p>10+ years in the industry (Telecom, Banking, Retail, Startups). Journey from Load Testing Engineer to Tech Lead and Acting CIO.</p>
+<p>10+ years in the industry: Telecom, Banking, Retail, startups. I started in performance engineering, then came SRE, tech lead and acting CIO. My densest experience came from a startup during hypergrowth: I was responsible for building performance engineering, observability and SRE practices from scratch. Now I am Customer Reliability Technical Lead and Head of Support at VictoriaMetrics.</p>
+<p>I took part in 200+ production incidents myself. I analyzed 500+ incidents: found the root cause and worked out solutions. On the one hand, it gives me a lot of energy when I find the cause of an incident and remove it, saving users from a disaster. On the other hand, when you are on call, you want to sleep well. So I built Incident and Problem Management at one of the top 5 e-commerce companies in the CIS. It stabilized the business and cut the rate from several critical incidents a day to one non-critical incident a month.</p>
+<p>When I analyze an incident, I try to think about all aspects: is the system built right, or does it artificially create a whole class of problems, is there enough observability, is it easy to make changes, and so on. That is why I fell in love with system design and observability. My performance engineering background helps me understand how highload systems behave in production, even the ones whose metrics are not great.</p>
+<p>My special passion is problems at the boundaries between areas of responsibility, for example between the application and the OS. Such problems help find flaws in the processes of whole teams and departments. Fixing them is a special challenge that I have gone through many times and really love.</p>
+<h3 id="performance">Performance<a class="headerlink" href="#performance" title="Anchor link to this section">&para;</a></h3>
 <ul>
-<li><strong>Production Experience:</strong> Improved a major e-commerce SLA from one nine to three, personally resolving 400+ critical incidents.</li>
-<li><strong>Processes:</strong> Implemented Incident Management, Error Budgets, SLO, Capacity Planning, and FinOps from scratch.</li>
-<li><strong>Engineering:</strong> Wrote a custom load testing framework and implemented Performance Testing as a Service.</li>
-<li><strong>Education:</strong> Conference speaker, mentor for performance and SRE communities.</li>
-<li><strong>Current:</strong> Customer Reliability Technical Lead at VictoriaMetrics.</li>
+<li>This is where I grew as an engineer. As a performance engineer I was excited by every aspect of performance, and of course I wanted to go to production and see how all these performance bugs happen for real and whether they affect anyone at all. Looking for answers, I started to grow the QA Load &amp; Performance community in Russia.</li>
+<li>In performance work I actively fought two things. First: test scenarios that are too artificial and will never tell you how production will really live. Second: attempts to build performance test environments as 1 to 1 copies of production. They cost a fortune, and you still cannot get 100% identity.</li>
+<li>For some time I helped grow the community around Yandex.Tank. My first article, 2017: <a href="https://habr.com/ru/articles/339014/">load testing PostgreSQL with JMeter, Yandex.Tank and Overload</a> (in Russian).</li>
+<li>Then I switched to JMeter. My first steps to make life easier for the community were in report automation: <a href="https://github.com/kirillyu/jmeterReports">jmeterReports</a> builds a report in Confluence with Grafana dashboards after each test. There is a <a href="https://www.youtube.com/watch?v=PzsZnIxNuxA&amp;t=517s">talk about it at PerfConf #7</a> (in Russian).</li>
+<li>In the end I decided to write my own and created a performance testing framework on top of JMeter DSL, which I successfully brought into the company's processes. It is written in Kotlin. You can watch the <a href="https://www.youtube.com/watch?v=iDFBWczQVcg">talk at HighLoad 2022</a> or read the <a href="https://habr.com/ru/companies/oleg-bunin/articles/682746/">article on Habr</a> (both in Russian).</li>
+<li>As you can see, I really love open source. Here is some respect from the JMeter DSL authors: they added my PerfOps article to the <a href="https://github.com/abstracta/jmeter-java-dsl#articles--talks">list of materials in their README</a>, and my testimonial is on <a href="https://abstracta.github.io/jmeter-java-dsl/#hear-it-from-our-community">their website</a>.</li>
+<li>I am still into performance, so you can find me in the <a href="https://perfconf.ru/">PerfConf program committee</a>.</li>
+<li>Using my own growth as an example, I gave the talk <a href="https://www.youtube.com/watch?v=BN5ZOPMolBU">Load2SRE: from load to availability without losing performance</a> at Heisenbug 2022, and there is a <a href="https://habr.com/ru/companies/ecom_tech/articles/734414/">text version</a> (both in Russian).</li>
+</ul>
+<h3 id="observability">Observability<a class="headerlink" href="#observability" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>I built observability on open source tools for every corner of an infrastructure of 20,000 nodes: from racks and bare metal to frontend monitoring and distributed transaction tracing. I used eBPF a lot, for example for continuous profiling. These eBPF practices grew into the <a href="https://github.com/kirillyu/coroot-grafana-dashboards">coroot-grafana-dashboards</a> project: Grafana dashboards on top of Coroot agents, metrics only, no UI and no ClickHouse (<a href="https://youtu.be/e5C6f9aSWSM">demo</a>).</li>
+<li>Before eBPF we used home-made tools. That is how a colleague and I made <a href="https://github.com/kirillyu/ngraph-dashboard">ngraph-dashboard</a>, a service dependency graph built from network connections between nodes (<a href="https://youtu.be/JSCnlfjGJuo">demo</a>).</li>
+<li>With the blog, I decided to collect best practices into dashboards. One of the first ones: <a href="application-footprint.html">System Footprint</a>, a method that uses OS metric traces to tell application problems from system problems, and the <a href="dashboards.html">Grafana dashboard</a> for it.</li>
+<li>When working with customers, observability is a very strong booster. One of the first things I decided to build at VictoriaMetrics is the metrics collector <a href="https://github.com/VictoriaMetrics/vmgather">vmgather</a>: it collects VictoriaMetrics internal metrics, hides sensitive data and prepares a package for offline analysis by the support team.</li>
+</ul>
+<h3 id="reliability">Reliability<a class="headerlink" href="#reliability" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>As the SRE lead, I was responsible for availability guarantees of every layer of the infrastructure and the product. One of the basic guarantees is resource availability. You can read about it in the co-authored article <a href="https://habr.com/ru/companies/ecom_tech/articles/735638/">How we fought overbooking in Kubernetes clusters</a> (in Russian).</li>
+<li>I already mentioned 500+ incidents above, but SREs love nines: my team's work took product availability from one nine to three.</li>
+<li>Like every self-respecting availability lover, I implemented Incident Management, Error Budgets, SLO, Capacity Planning and FinOps from scratch. Along the way we built a nice <a href="https://github.com/kirillyu/error-budget">error budget dashboard</a> (<a href="https://youtu.be/zup78o3R_cE">demo</a>). We talked about SLI, SLO and SLA in the AvitoTech podcast: <a href="https://www.youtube.com/watch?v=gEd-gRjPFx8">AviCast #2</a> (in Russian).</li>
+<li>I worked closely with infrastructure teams on design patterns for databases, networking and load balancing, and with product teams on common requirements for service-to-service communication.</li>
+</ul>
+<h3 id="community">Community<a class="headerlink" href="#community" title="Anchor link to this section">&para;</a></h3>
+<ul>
+<li>Conference speaker: Heisenbug, HighLoad, PerfConf, Raiffeisenbank Load Testing MeetUp. All talks are collected on the <a href="https://kirillyu.github.io/The-Last-of-9s/ru/blog.html">Russian blog page</a>.</li>
+<li>Mentor in performance and SRE communities.</li>
+<li>Join us in the <a href="https://t.me/qa_load">QA Load &amp; Performance</a> community (in Russian), we are 10k+ already.</li>
+<li>The talk "Why engineers invest in communities" at Alexey Dolgushev's DevRel workshop: the <a href="https://devrelagency.ru/devrel-masterskaya">full version</a> is paid, but the highlights are in free YouTube clips: <a href="https://www.youtube.com/watch?v=wTjgHkItDAQ">what an external community organizer does</a>, <a href="https://www.youtube.com/watch?v=qnpzmaZuyNs">why an engineer should join an external IT community</a> (in Russian).</li>
 </ul>
 <h2 id="contacts">Contacts<a class="headerlink" href="#contacts" title="Anchor link to this section">&para;</a></h2>
 <ul>
@@ -804,6 +1195,7 @@
 
 
                 
+
               </article>
             </div>
           
@@ -819,7 +1211,69 @@
         
       </main>
       
-        <footer class="md-footer">
+        
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+<footer class="md-footer">
   
     
       

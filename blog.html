@@ -18,7 +18,7 @@
         <link rel="prev" href="index.html">
       
       
-        <link rel="next" href="dashboards.html">
+        <link rel="next" href="function-atomic-unit.html">
       
       
         
@@ -185,8 +185,46 @@
       }
     })();
   </script>
-  
-    <meta name="robots" content="noindex, nofollow">
+  <script>
+    // Theme button: every press shows the other theme. When the chosen theme is the one the system asks for,
+    // the button goes back to "auto", so the site follows the system again. Material's own order is
+    // auto, light, dark: from "auto" on a light system the first press changed nothing.
+    (() => {
+      // inputs: 0 auto, 1 light, 2 dark (mkdocs.yml, theme.palette)
+      const flip = (e) => {
+        const inputs = Array.from(document.querySelectorAll('input[name="__palette"]'));
+        if (inputs.length !== 3) return;
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = dark === !systemDark ? 0 : dark ? 1 : 2;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        inputs[next].checked = true;
+        inputs[next].dispatchEvent(new Event("change", { bubbles: true }));
+        return inputs[next];
+      };
+      document.addEventListener("click", (e) => {
+        if (e.target instanceof Element && e.target.closest('label[for^="__palette_"]')) flip(e);
+      }, true);
+      // Material switches on Enter itself (keydown on the palette form clicks the next input): the same rule here
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || !(e.target instanceof Element) || !e.target.closest('[data-md-component="palette"]')) return;
+        const input = flip(e);
+        if (input) input.focus();
+      }, true);
+      // the hint names what the press does: the other theme
+      const titles = () => {
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const name = dark ? "Switch to light theme" : "Switch to dark theme";
+        document.querySelectorAll('label[for^="__palette_"]').forEach((l) => { l.title = name; });
+        document.querySelectorAll('input[name="__palette"]').forEach((i) => { i.setAttribute("aria-label", name); });
+      };
+      document.addEventListener("DOMContentLoaded", () => {
+        titles();
+        new MutationObserver(titles).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+      });
+    })();
+  </script>
   
   
   
@@ -456,6 +494,26 @@
   
   
   
+    
+    
+      <li class="md-tabs__item">
+        <a href="function-atomic-unit.html" class="md-tabs__link">
+          
+  
+  
+  The First Nine
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
     <li class="md-tabs__item">
       <a href="dashboards.html" class="md-tabs__link">
         
@@ -680,6 +738,207 @@
   
   
   
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The First Nine
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The First Nine
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="function-atomic-unit.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Function: the atomic unit of code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="runtime-models.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime models: running thousands of functions at once
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="inner-architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typical web-application inner architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ideal-deployment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ideal application deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="application-footprint.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application footprint in operating system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="dashboards.html" class="md-nav__link">
         
@@ -813,6 +1072,8 @@
               
               <article class="md-content__inner md-typeset">
                 
+  
+  
                   
   
 
@@ -916,6 +1177,7 @@
 
 
                 
+
               </article>
             </div>
           
@@ -931,7 +1193,69 @@
         
       </main>
       
-        <footer class="md-footer">
+        
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+<footer class="md-footer">
   
     
       

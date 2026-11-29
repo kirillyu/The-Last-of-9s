@@ -15,6 +15,10 @@
         <link rel="canonical" href="https://kirillyu.github.io/The-Last-of-9s/ru/inner-architecture.html">
       
       
+        <link rel="prev" href="runtime-models.html">
+      
+      
+        <link rel="next" href="ideal-deployment.html">
       
       
         
@@ -179,6 +183,46 @@
         run();
         watch();
       }
+    })();
+  </script>
+  <script>
+    // Theme button: every press shows the other theme. When the chosen theme is the one the system asks for,
+    // the button goes back to "auto", so the site follows the system again. Material's own order is
+    // auto, light, dark: from "auto" on a light system the first press changed nothing.
+    (() => {
+      // inputs: 0 auto, 1 light, 2 dark (mkdocs.yml, theme.palette)
+      const flip = (e) => {
+        const inputs = Array.from(document.querySelectorAll('input[name="__palette"]'));
+        if (inputs.length !== 3) return;
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = dark === !systemDark ? 0 : dark ? 1 : 2;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        inputs[next].checked = true;
+        inputs[next].dispatchEvent(new Event("change", { bubbles: true }));
+        return inputs[next];
+      };
+      document.addEventListener("click", (e) => {
+        if (e.target instanceof Element && e.target.closest('label[for^="__palette_"]')) flip(e);
+      }, true);
+      // Material switches on Enter itself (keydown on the palette form clicks the next input): the same rule here
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || !(e.target instanceof Element) || !e.target.closest('[data-md-component="palette"]')) return;
+        const input = flip(e);
+        if (input) input.focus();
+      }, true);
+      // the hint names what the press does: the other theme
+      const titles = () => {
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const name = dark ? "Switch to light theme" : "Switch to dark theme";
+        document.querySelectorAll('label[for^="__palette_"]').forEach((l) => { l.title = name; });
+        document.querySelectorAll('input[name="__palette"]').forEach((i) => { i.setAttribute("aria-label", name); });
+      };
+      document.addEventListener("DOMContentLoaded", () => {
+        titles();
+        new MutationObserver(titles).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+      });
     })();
   </script>
   
@@ -447,6 +491,28 @@
   
   
   
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="function-atomic-unit.html" class="md-tabs__link">
+          
+  
+  
+  The First Nine
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
   
     <li class="md-tabs__item">
       <a href="dashboards.html" class="md-tabs__link">
@@ -569,6 +635,357 @@
   
 
       </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The First Nine
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The First Nine
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="function-atomic-unit.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Function: the atomic unit of code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="runtime-models.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime models: как запускать тысячи функций одновременно
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typical web-application inner architecture
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="inner-architecture.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typical web-application inner architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#http-" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Слои HTTP-запроса
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Слои HTTP-запроса">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#network-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NETWORK LAYER
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#request-processing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQUEST PROCESSING
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#business-logic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BUSINESS LOGIC
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#response-formation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RESPONSE FORMATION
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Полная картина
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Внутренняя архитектура
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Внутренняя архитектура">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Мешочек с советами
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ideal-deployment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ideal application deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="application-footprint.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application footprint in operating system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -766,26 +1183,30 @@
               
               <article class="md-content__inner md-typeset">
                 
+  
+    
+    <p class="tl9-series">The First Nine Guide · Блок 3 из 9</p>
+  
+  
                   
 
 
 
 <h1 id="typical-web-application-inner-architecture">Typical web-application inner architecture<a class="headerlink" href="#typical-web-application-inner-architecture" title="Anchor link to this section">&para;</a></h1>
-<p><strong>The First Nine Guide. Блок 3</strong></p>
 <hr />
 <p><img alt="Illustration" src="../assets/first-nine/heroes/v3/03-architecture.webp" /></p>
 <p><strong>Дисклеймер</strong> - в реальном мире архитектуры приложений крайне разнообразны, но есть универсальные слои, которые встречаются почти везде. О них и поговорим.</p>
 <hr />
 <p>В предыдущей серии мы говорили о том, как устроены рантаймы. Но рантайм сам по себе на хлеб не намажешь. Сегодня попробуем понять, что нужно реализовать в выбранном рантайме, чтобы заслужить звание веб-приложения.</p>
-<p>Я пытался найти готовую литературу, которая бы объясняла веб-приложения независимо от рантайма и языка, но не нашел. Поэтому собрал свою интерпретацию, чтобы решить две проблемы:</p>
+<p>Я пытался найти готовую литературу, которая бы объясняла веб-приложения независимо от рантайма и языка, но не нашёл. Поэтому собрал свою интерпретацию, чтобы решить две проблемы:</p>
 <ol>
 <li>Многие инженеры не хотят погружаться в глубины работы приложения: кажется, что это невероятно сложно или непонятно с чего начать.</li>
-<li>Встречается и обратное - слишком упрощенный взгляд: "есть коробочка, вход, выход и бизнес-логика посередине". Это размывает понимание того, какой ресурс потребляет та или иная функция.</li>
+<li>Встречается и обратное - слишком упрощённый взгляд: "есть коробочка, вход, выход и бизнес-логика посередине". Это размывает понимание того, какой ресурс потребляет та или иная функция.</li>
 </ol>
 <p>Поехали - посмотрим и ресурсы, и кишки.</p>
 <hr />
 <h2 id="http-">Слои HTTP-запроса<a class="headerlink" href="#http-" title="Anchor link to this section">&para;</a></h2>
-<p>Начнем с понимания того, через какие слои проходит HTTP-запрос. Для простоты выделим 4 слоя внутри приложения.</p>
+<p>Начнём с понимания того, через какие слои проходит HTTP-запрос. Для простоты выделим 4 слоя внутри приложения.</p>
 <h3 id="network-layer">NETWORK LAYER<a class="headerlink" href="#network-layer" title="Anchor link to this section">&para;</a></h3>
 <p><strong>Суть:</strong> превращает HTTP-запрос в структурированные данные для бизнес-логики.</p>
 <div class="exc-scene" data-scene="inner-architecture_02"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
@@ -794,7 +1215,7 @@
 <ul>
 <li>socket listen на порту (8080, 443)</li>
 <li>accept connections - принимаем новые подключения</li>
-<li>TLS handshake - установка защищенного соединения: обмен ключами и подпись. На коротких соединениях это самая дорогая по CPU часть: шифрование самих данных стоит намного дешевле</li>
+<li>TLS handshake - установка защищённого соединения: обмен ключами и подпись. На коротких соединениях это самая дорогая по CPU часть: шифрование самих данных стоит намного дешевле</li>
 <li>HTTP parsing - разбор заголовков и тела запроса</li>
 </ul>
 <p>Часто тут думают, что это только IO-bound. При большом числе новых HTTPS-соединений CPU тоже начинает болеть.</p>
@@ -809,7 +1230,7 @@
 <li>rate limiting - контроль частоты запросов</li>
 <li>request routing - определение handler по URL</li>
 </ul>
-<p>Про рейты важно сказать: memory-bound - это чаще локальные лимиты. Распределенные лимиты обычно в Redis и это уже IO.</p>
+<p>Про рейты важно сказать: memory-bound - это чаще локальные лимиты. Распределённые лимиты обычно в Redis и это уже IO.</p>
 <h3 id="business-logic">BUSINESS LOGIC<a class="headerlink" href="#business-logic" title="Anchor link to this section">&para;</a></h3>
 <p><strong>Суть:</strong> выполняет основную логику приложения - то, ради чего существует сервис.</p>
 <div class="exc-scene" data-scene="inner-architecture_04"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
@@ -822,7 +1243,7 @@
 <li>database queries - запросы к PostgreSQL/MySQL/MongoDB</li>
 <li>cache operations - локальный кеш в памяти или Redis/Memcached по сети</li>
 </ul>
-<p>Этот слой получает приз SRE симпатий как самый проблемный. Тут и медленные SQL, и блокировки, и внешние API без таймаутов, и тяжелые вычисления O(n!).</p>
+<p>Этот слой получает приз SRE симпатий как самый проблемный. Тут и медленные SQL, и блокировки, и внешние API без таймаутов, и тяжёлые вычисления O(n!).</p>
 <h3 id="response-formation">RESPONSE FORMATION<a class="headerlink" href="#response-formation" title="Anchor link to this section">&para;</a></h3>
 <p><strong>Суть:</strong> упаковывает результат обратно в HTTP-ответ и отправляет клиенту.</p>
 <div class="exc-scene" data-scene="inner-architecture_05"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
@@ -845,13 +1266,13 @@
 <p>Теперь, когда у нас есть представление о слоях, попробуем нарисовать это как абстрактную архитектуру, будто у нас микросервисы.</p>
 <div class="exc-scene" data-scene="inner-architecture_07"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
-<p>Знакомимся с объектами. Их может быть больше или меньше в реальности. Тут главное подход: выносим в отдельную сущность все, что имеет независимый пул воркеров или любую работу за пределами приложения.</p>
+<p>Знакомимся с объектами. Их может быть больше или меньше в реальности. Тут главное подход: выносим в отдельную сущность всё, что имеет независимый пул воркеров или любую работу за пределами приложения.</p>
 <p>Список:</p>
 <ul>
 <li><strong>HTTP Ingress</strong> - входная точка, первичная маршрутизация, load balancing между инстансами.</li>
 <li><strong>Dispatcher</strong> - распределяет запросы между воркерами, управляет очередями и приоритетами.</li>
 <li><strong>Worker Execution</strong> - место выполнения бизнес-логики, контроллеры и сервисы.</li>
-<li><strong>Runtime Overhead</strong> - GC, планировщики, thread scheduling. Название нарочито жесткое, чтобы подчеркнуть цену рантайма.</li>
+<li><strong>Runtime Overhead</strong> - GC, планировщики, thread scheduling. Название нарочито жёсткое, чтобы подчеркнуть цену рантайма.</li>
 <li><strong>Cache Access</strong> - in-memory кеши и внешние кеши (Redis/Memcached).</li>
 <li><strong>Scripting &amp; Serialization</strong> - JSON/XML/Protobuf сериализация, template engines, трансформации данных.</li>
 <li><strong>Logging &amp; Instrumentation</strong> - структурированное логирование и трейсинг.</li>
@@ -860,7 +1281,7 @@
 <p>Почему это важно? Простой пример с таймаутами:</p>
 <ul>
 <li>В бизнес-логике делаем SQL-запрос в БД. У приложения свой пул соединений к базе, например HikariCP.</li>
-<li>Пулы к БД заняты, воркер висит и ждет, когда освободится подключение.</li>
+<li>Пулы к БД заняты, воркер висит и ждёт, когда освободится подключение.</li>
 <li>В итоге копятся горутины или забивается пул воркеров.</li>
 </ul>
 <p>Да, это решается таймаутом в пуле, но чем более реактивный рантайм, тем чаще это упускают.</p>
@@ -873,9 +1294,9 @@
 </ul>
 <p>Про паттерны будет много отдельных статей.</p>
 <hr />
-<p>На этом пока все.</p>
+<p>На этом пока всё.</p>
 <blockquote>
-<p>В следующем выпуске мы закончим проектировать идеальное приложение и пойдем его деплоить.</p>
+<p>В следующем выпуске мы закончим проектировать идеальное приложение и <strong><a href="ideal-deployment.html">пойдём его деплоить</a></strong>.</p>
 <p>В предыдущей серии - <strong><a href="runtime-models.html">разбирались с тем, какие есть модели рантайма</a></strong>.</p>
 </blockquote>
 <p>Подписывайся на канал <a href="https://t.me/r9yo11yp9e">@r9yo11yp9e</a> - будем искать девятки вместе.</p>
@@ -895,6 +1316,7 @@
 
 
                 
+
               </article>
             </div>
           
@@ -910,8 +1332,108 @@
         
       </main>
       
-        <footer class="md-footer">
+        
+
   
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+<footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Нижний колонтитул" >
+        
+          
+          <a href="runtime-models.html" class="md-footer__link md-footer__link--prev" aria-label="Назад: Runtime models: как запускать тысячи функций одновременно">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Назад
+              </span>
+              <div class="md-ellipsis">
+                Runtime models: как запускать тысячи функций одновременно
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="ideal-deployment.html" class="md-footer__link md-footer__link--next" aria-label="Вперед: Ideal application deployment">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Вперед
+              </span>
+              <div class="md-ellipsis">
+                Ideal application deployment
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
     
   
   <div class="md-footer-meta md-typeset">

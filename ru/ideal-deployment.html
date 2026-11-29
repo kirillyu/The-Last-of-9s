@@ -15,6 +15,10 @@
         <link rel="canonical" href="https://kirillyu.github.io/The-Last-of-9s/ru/ideal-deployment.html">
       
       
+        <link rel="prev" href="inner-architecture.html">
+      
+      
+        <link rel="next" href="application-footprint.html">
       
       
         
@@ -179,6 +183,46 @@
         run();
         watch();
       }
+    })();
+  </script>
+  <script>
+    // Theme button: every press shows the other theme. When the chosen theme is the one the system asks for,
+    // the button goes back to "auto", so the site follows the system again. Material's own order is
+    // auto, light, dark: from "auto" on a light system the first press changed nothing.
+    (() => {
+      // inputs: 0 auto, 1 light, 2 dark (mkdocs.yml, theme.palette)
+      const flip = (e) => {
+        const inputs = Array.from(document.querySelectorAll('input[name="__palette"]'));
+        if (inputs.length !== 3) return;
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = dark === !systemDark ? 0 : dark ? 1 : 2;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        inputs[next].checked = true;
+        inputs[next].dispatchEvent(new Event("change", { bubbles: true }));
+        return inputs[next];
+      };
+      document.addEventListener("click", (e) => {
+        if (e.target instanceof Element && e.target.closest('label[for^="__palette_"]')) flip(e);
+      }, true);
+      // Material switches on Enter itself (keydown on the palette form clicks the next input): the same rule here
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || !(e.target instanceof Element) || !e.target.closest('[data-md-component="palette"]')) return;
+        const input = flip(e);
+        if (input) input.focus();
+      }, true);
+      // the hint names what the press does: the other theme
+      const titles = () => {
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const name = dark ? "Switch to light theme" : "Switch to dark theme";
+        document.querySelectorAll('label[for^="__palette_"]').forEach((l) => { l.title = name; });
+        document.querySelectorAll('input[name="__palette"]').forEach((i) => { i.setAttribute("aria-label", name); });
+      };
+      document.addEventListener("DOMContentLoaded", () => {
+        titles();
+        new MutationObserver(titles).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+      });
     })();
   </script>
   
@@ -447,6 +491,28 @@
   
   
   
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="function-atomic-unit.html" class="md-tabs__link">
+          
+  
+  
+  The First Nine
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
   
     <li class="md-tabs__item">
       <a href="dashboards.html" class="md-tabs__link">
@@ -569,6 +635,345 @@
   
 
       </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The First Nine
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The First Nine
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="function-atomic-unit.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Function: the atomic unit of code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="runtime-models.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime models: как запускать тысячи функций одновременно
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="inner-architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typical web-application inner architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ideal application deployment
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="ideal-deployment.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ideal application deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#java-virtual-machine-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Java Virtual Machine 11+
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#java-virtual-machine-21-virtual-threads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Java Virtual Machine 21+ (Virtual Threads)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Go
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nodejs-1820" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Node.js 18+/20+
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-38-gunicorn-uvicorn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python 3.8+ (Gunicorn / Uvicorn)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ruby-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ruby 3+
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#php-fpm-74" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PHP-FPM 7.4+
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#net-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .NET 6+
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="application-footprint.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application footprint in operating system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -754,33 +1159,37 @@
               
               <article class="md-content__inner md-typeset">
                 
+  
+    
+    <p class="tl9-series">The First Nine Guide · Блок 4 из 9</p>
+  
+  
                   
 
 
 
 <h1 id="ideal-application-deployment">Ideal application deployment<a class="headerlink" href="#ideal-application-deployment" title="Anchor link to this section">&para;</a></h1>
-<p><strong>The First Nine Guide. Блок 4</strong></p>
 <hr />
 <p><img alt="Illustration" src="../assets/first-nine/heroes/v3/04-deployment.webp" /></p>
 <p>Итак, наконец-то - мы написали идеальное веб-приложение:</p>
 <ol>
-<li>В нем проработана и снижена комплексность каждого метода и функции, как это мы разбирали в блоке 1.</li>
+<li>В нём проработана и снижена комплексность каждого метода и функции, как это мы разбирали в блоке 1.</li>
 <li>Мы выбрали лучший рантайм под задачу, опираясь на модели из блока 2.</li>
 <li>При написании кода мы понимали внутреннюю архитектуру, от этого приложение получилось устойчивым.</li>
 </ol>
-<p>И подошли вплотную к моменту, когда нам надо запускать его в проде. Ну и конечно в контейнере. Разберемся, что может пойти не так. Попутно оценим языки и фреймворки за то, насколько они позволяют пройти этот путь без ловушек и боли.</p>
+<p>И подошли вплотную к моменту, когда нам надо запускать его в проде. Ну и конечно в контейнере. Разберёмся, что может пойти не так. Попутно оценим языки и фреймворки за то, насколько они позволяют пройти этот путь без ловушек и боли.</p>
 <p><strong>Как будем разбираться?</strong> Всем сделаем схему в ключевых вариантах упаковки в контейнер.</p>
 <p>В каждой схеме три контейнера сверху вниз:</p>
 <p>1) Наивный - запускаем "как есть", без тюнинга: проявляются типовые проблемы.</p>
 <p>2) Подкрученный - снимаем CPU limits (квоты нет: cpu.max = max) и фиксируем базовые ресурсы: убираем CFS throttling и непредсказуемость.</p>
 <p>3) Идеальный - согласованные ресурсы (requests/параллелизм) и лимиты памяти.</p>
-<p>Справа от контейнеров подсвечиваю работу с тредами, параллелизм и их маппинг на тяжелые потоки ОС.</p>
+<p>Справа от контейнеров подсвечиваю работу с тредами, параллелизм и их маппинг на тяжёлые потоки ОС.</p>
 <p><strong>Почему рекомендую снимать CPU limits?</strong></p>
 <ul>
-<li>Максимально упрощенно: ядро начинает искусственно притормаживать процесс (CFS throttling). Время ответа скачет, при коротких пиках не хватает CPU.</li>
+<li>Максимально упрощённо: ядро начинает искусственно притормаживать процесс (CFS throttling). Время ответа скачет, при коротких пиках не хватает CPU.</li>
 <li>Что оставляем: cpu.requests - целевая доля CPU для планировщика Kubernetes, и обязательно memory.limits + memory.requests.</li>
 </ul>
-<p>(в целом на это будет отдельный пост в канале, но ради холивара - залетайте в комменты)</p>
+<p>(в целом на это будет отдельный пост в канале, но ради холивара - залетайте в <a href="https://t.me/r9yo11yp9e/29">комменты в телеге</a>)</p>
 <p><strong>Когда лимиты нужно оставить?</strong></p>
 <p>Когда у вас неконтролируемое потребление CPU, например если контейнер хочет съесть все ядра ноды. Лимиты оправданы при недоверенном коде или шаренном кластере. Подход без cpu.limits требует завышать cpu.requests относительно реального потребления, за этим надо следить. Тестируйте перед тем как снимать лимиты.</p>
 <hr />
@@ -791,22 +1200,22 @@
 <p><strong>Наивный деплой</strong></p>
 <p>JVM видит лимит в 2 CPU и настраивает параллелизм под него: GC и ForkJoinPool. Проблема: троттлинг на старте, скачки латенси, off-heap утечки.</p>
 <p><strong>Снимаем троттлинг</strong></p>
-<p>В контейнере B убираем лимиты. Ловушка: JVM, не видя лимита, смотрит на всю ноду и решает, что ей доступны все 128 ядер. availableProcessors() возвращает 128, рантайм создает огромное число потоков. Итог: контекстные переключения, борьба за ресурсы, деградация. Приложение пытается использовать 128 ядер, имея гарантию только на одно.</p>
+<p>В контейнере B убираем лимиты. Ловушка: JVM, не видя лимита, смотрит на всю ноду и решает, что ей доступны все 128 ядер. availableProcessors() возвращает 128, рантайм создаёт огромное число потоков. Итог: контекстные переключения, борьба за ресурсы, деградация. Приложение пытается использовать 128 ядер, имея гарантию только на одно.</p>
 <p><strong>Идеальный деплой</strong></p>
-<p>Убираем лимиты, но даем JVM понять, сколько ресурсов реально гарантировано. Выставляем -XX:ActiveProcessorCount=1 (равно requests). JVM корректно настраивает параллелизм, избегает троттлинга и не взрывает количество потоков. Дополнительно настраиваем память (-XX:MaxRAMPercentage, -XX:MaxMetaspaceSize), чтобы избежать OOM Killer.</p>
+<p>Убираем лимиты, но даём JVM понять, сколько ресурсов реально гарантировано. Выставляем -XX:ActiveProcessorCount=1 (равно requests). JVM корректно настраивает параллелизм, избегает троттлинга и не взрывает количество потоков. Дополнительно настраиваем память (-XX:MaxRAMPercentage, -XX:MaxMetaspaceSize), чтобы избежать OOM Killer.</p>
 <hr />
 <h2 id="java-virtual-machine-21-virtual-threads">Java Virtual Machine 21+ (Virtual Threads)<a class="headerlink" href="#java-virtual-machine-21-virtual-threads" title="Anchor link to this section">&para;</a></h2>
 <p>Добавим про JVM с virtual threads.</p>
 <div class="rt-sheet" data-sheet="jvm21"><noscript>Схема: что видит рантайм в вариантах деплоя. Для просмотра нужен JavaScript.</noscript></div>
 
 <p><strong>Наивный деплой</strong></p>
-<p>Все как в JVM 11+: реквесты/лимиты, троттлинг. Плюс планировщик virtual threads тоже ориентируется на лимиты.</p>
+<p>Всё как в JVM 11+: реквесты/лимиты, троттлинг. Плюс планировщик virtual threads тоже ориентируется на лимиты.</p>
 <p><strong>Снимаем троттлинг</strong></p>
-<p>Убираем лимиты - планировщик берет столько тяжелых тредов, сколько ядер на ноде, например 128, при гарантии в 1 CPU. Они дерутся за CPU, как пулы в JVM 11+.</p>
+<p>Убираем лимиты - планировщик берёт столько тяжёлых тредов, сколько ядер на ноде, например 128, при гарантии в 1 CPU. Они дерутся за CPU, как пулы в JVM 11+.</p>
 <p><strong>Идеальный деплой</strong></p>
 <p>Убираем лимиты и делаем как в JVM 11+:</p>
 <ol>
-<li>-XX:ActiveProcessorCount=1 - управление параллелизмом GC, ForkJoinPool и пула тяжелых потоков для виртуальных тредов.</li>
+<li>-XX:ActiveProcessorCount=1 - управление параллелизмом GC, ForkJoinPool и пула тяжёлых потоков для виртуальных тредов.</li>
 </ol>
 <p>Так мы согласовываем параллелизм рантайма с выделенными ресурсами и получаем предсказуемое поведение.</p>
 <hr />
@@ -814,7 +1223,7 @@
 <div class="rt-sheet" data-sheet="go"><noscript>Схема: что видит рантайм в вариантах деплоя. Для просмотра нужен JavaScript.</noscript></div>
 
 <p><strong>Наивный деплой</strong></p>
-<p>Запускаем с реквестами и лимитами. До Go 1.25 рантайм лимитов не видит: GOMAXPROCS равен числу ядер ноды, например 128, и Go упирается в квоту. С Go 1.25 GOMAXPROCS по умолчанию берется из CPU limit, здесь будет 2. Проблемы: CPU throttling и GC не знает границы контейнера - возможен OOMKill.</p>
+<p>Запускаем с реквестами и лимитами. До Go 1.25 рантайм лимитов не видит: GOMAXPROCS равен числу ядер ноды, например 128, и Go упирается в квоту. С Go 1.25 GOMAXPROCS по умолчанию берётся из CPU limit, здесь будет 2. Проблемы: CPU throttling и GC не знает границы контейнера - возможен OOMKill.</p>
 <p><strong>Снимаем троттлинг</strong></p>
 <p>Убираем лимиты. Ловушка: без лимита GOMAXPROCS равен числу ядер ноды, 128, на любой версии Go. Go может одновременно занять до 128 системных потоков при гарантии в 1 CPU. Итог - деградация.</p>
 <p><strong>Идеальный деплой</strong></p>
@@ -826,9 +1235,9 @@
 <p><strong>Наивный деплой</strong></p>
 <p>Реквесты 1, лимиты 2. Основной поток Node.js однопоточный, libuv pool по умолчанию 4. Проблем минимум, кроме CPU throttling при CPU-bound задачах.</p>
 <p><strong>Снимаем троттлинг</strong></p>
-<p>Тут почти ничего не случится. Node.js не взорвется и не попытается использовать все ядра. Но и эффективного параллелизма не появится.</p>
+<p>Тут почти ничего не случится. Node.js не взорвётся и не попытается использовать все ядра. Но и эффективного параллелизма не появится.</p>
 <p><strong>Идеальный деплой</strong></p>
-<p>Правильный деплой для Node.js - масштабирование. Рекомендую держать количество процессов равным requests. Это дает прозрачность и утилизацию.</p>
+<p>Правильный деплой для Node.js - масштабирование. Рекомендую держать количество процессов равным requests. Это даёт прозрачность и утилизацию.</p>
 <hr />
 <h2 id="python-38-gunicorn-uvicorn">Python 3.8+ (Gunicorn / Uvicorn)<a class="headerlink" href="#python-38-gunicorn-uvicorn" title="Anchor link to this section">&para;</a></h2>
 <div class="rt-sheet" data-sheet="python"><noscript>Схема: что видит рантайм в вариантах деплоя. Для просмотра нужен JavaScript.</noscript></div>
@@ -850,13 +1259,13 @@
 <p><strong>Наивный деплой</strong></p>
 <p>Однопоточный рантайм MRI: даже если потоков несколько, Ruby-код в каждый момент выполняет только один из них, а рантайм переключается между ними. Проблемы троттлинга те же, но в целом наивный деплой чаще всего терпим.</p>
 <p><strong>Снимаем троттлинг</strong></p>
-<p>Убираем лимиты. Ловушка в автонастройке: WEB_CONCURRENCY=auto без лимита берет число воркеров по всем ядрам ноды, и Puma создаст слишком много процессов.</p>
+<p>Убираем лимиты. Ловушка в автонастройке: WEB_CONCURRENCY=auto без лимита берёт число воркеров по всем ядрам ноды, и Puma создаст слишком много процессов.</p>
 <p><strong>Идеальный деплой</strong></p>
 <p>Настраиваем явно:</p>
 <ul>
 <li>WEB_CONCURRENCY=1 (по requests) - количество процессов-воркеров.</li>
 <li>RAILS_MAX_THREADS=5 - размер пула потоков внутри воркера: больше для I/O-bound, меньше для CPU-bound.</li>
-<li>Для Unicorn и Sidekiq аналогично задаем воркеры/конкурентность явно.</li>
+<li>Для Unicorn и Sidekiq аналогично задаём воркеры/конкурентность явно.</li>
 </ul>
 <hr />
 <h2 id="php-fpm-74">PHP-FPM 7.4+<a class="headerlink" href="#php-fpm-74" title="Anchor link to this section">&para;</a></h2>
@@ -871,27 +1280,27 @@
 <li>Режим управления процессами: pm = static.</li>
 <li>Количество процессов: pm.max_children = 1 (равно cpu.requests).</li>
 </ul>
-<p>Такое распределение дает стабильное и предсказуемое поведение. Из-за отсутствия постоянного рантайма PHP-FPM сложнее профилировать, но это решают Roadrunner и FrankenPHP.</p>
+<p>Такое распределение даёт стабильное и предсказуемое поведение. Из-за отсутствия постоянного рантайма PHP-FPM сложнее профилировать, но это решают Roadrunner и FrankenPHP.</p>
 <hr />
 <h2 id="net-6">.NET 6+<a class="headerlink" href="#net-6" title="Anchor link to this section">&para;</a></h2>
 <div class="rt-sheet" data-sheet="dotnet"><noscript>Схема: что видит рантайм в вариантах деплоя. Для просмотра нужен JavaScript.</noscript></div>
 
 <p><strong>Наивный деплой</strong></p>
-<p>Рантайм .NET хорошо container-aware: видит лимит в 2 CPU, настраивает ThreadPool и GC. Но троттлинг все равно возможен.</p>
+<p>Рантайм .NET хорошо container-aware: видит лимит в 2 CPU, настраивает ThreadPool и GC. Но троттлинг всё равно возможен.</p>
 <p><strong>Снимаем троттлинг</strong></p>
 <p>Убираем лимиты. Ловушка: рантайм видит все ядра ноды и раздувает ThreadPool. Приложение получает гарантию 1 CPU, но планирует на 128.</p>
 <p><strong>Идеальный деплой</strong></p>
 <p>Настраиваем рантайм под requests:</p>
 <ul>
 <li>DOTNET_PROCESSOR_COUNT=1 - наследуется во все пулы.</li>
-<li>DOTNET_gcServer=1 - серверный GC для предсказуемости (иногда не нужен, но уменьшает неопределенность).</li>
+<li>DOTNET_gcServer=1 - серверный GC для предсказуемости (иногда не нужен, но уменьшает неопределённость).</li>
 </ul>
 <hr />
-<p>Ранее я пытался приводить сводную таблицу с субъективной оценкой рантаймов. Сейчас считаю, что объективно ее провести нельзя. Поэтому оставил эту затею и сфокусировался на ловушках и рекомендациях.</p>
+<p>Ранее я пытался приводить сводную таблицу с субъективной оценкой рантаймов. Сейчас считаю, что объективно её провести нельзя. Поэтому оставил эту затею и сфокусировался на ловушках и рекомендациях.</p>
 <hr />
-<p>Статью буду дополнять, чтобы она служила актуальной шпаргалкой. Буду фиксить найденные узкие места и неточности - велкам в комменты.</p>
+<p>Статью буду дополнять, чтобы она служила актуальной шпаргалкой. Буду фиксить найденные узкие места и неточности - велкам в <a href="https://t.me/r9yo11yp9e/29">комменты в телеге</a>.</p>
 <blockquote>
-<p>В следующем выпуске мы наконец-то поймем кто такой "тяжелый поток" и как с ним поладить.</p>
+<p>В следующем выпуске мы наконец-то поймём <strong><a href="application-footprint.html">кто такой "тяжёлый поток" и как с ним поладить</a></strong>.</p>
 <p>В предыдущей серии - <strong><a href="inner-architecture.html">разбирались с тем, как устроен веб-сервер внутри</a></strong>.</p>
 </blockquote>
 <p>Подписывайся на канал <a href="https://t.me/r9yo11yp9e">@r9yo11yp9e</a> - будем искать девятки вместе.</p>
@@ -911,6 +1320,7 @@
 
 
                 
+
               </article>
             </div>
           
@@ -926,8 +1336,108 @@
         
       </main>
       
-        <footer class="md-footer">
+        
+
   
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+<footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Нижний колонтитул" >
+        
+          
+          <a href="inner-architecture.html" class="md-footer__link md-footer__link--prev" aria-label="Назад: Typical web-application inner architecture">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Назад
+              </span>
+              <div class="md-ellipsis">
+                Typical web-application inner architecture
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="application-footprint.html" class="md-footer__link md-footer__link--next" aria-label="Вперед: Application footprint in operating system">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Вперед
+              </span>
+              <div class="md-ellipsis">
+                Application footprint in operating system
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
     
   
   <div class="md-footer-meta md-typeset">

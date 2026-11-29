@@ -15,6 +15,10 @@
         <link rel="canonical" href="https://kirillyu.github.io/The-Last-of-9s/ru/runtime-models.html">
       
       
+        <link rel="prev" href="function-atomic-unit.html">
+      
+      
+        <link rel="next" href="inner-architecture.html">
       
       
         
@@ -181,6 +185,46 @@
       }
     })();
   </script>
+  <script>
+    // Theme button: every press shows the other theme. When the chosen theme is the one the system asks for,
+    // the button goes back to "auto", so the site follows the system again. Material's own order is
+    // auto, light, dark: from "auto" on a light system the first press changed nothing.
+    (() => {
+      // inputs: 0 auto, 1 light, 2 dark (mkdocs.yml, theme.palette)
+      const flip = (e) => {
+        const inputs = Array.from(document.querySelectorAll('input[name="__palette"]'));
+        if (inputs.length !== 3) return;
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = dark === !systemDark ? 0 : dark ? 1 : 2;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        inputs[next].checked = true;
+        inputs[next].dispatchEvent(new Event("change", { bubbles: true }));
+        return inputs[next];
+      };
+      document.addEventListener("click", (e) => {
+        if (e.target instanceof Element && e.target.closest('label[for^="__palette_"]')) flip(e);
+      }, true);
+      // Material switches on Enter itself (keydown on the palette form clicks the next input): the same rule here
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || !(e.target instanceof Element) || !e.target.closest('[data-md-component="palette"]')) return;
+        const input = flip(e);
+        if (input) input.focus();
+      }, true);
+      // the hint names what the press does: the other theme
+      const titles = () => {
+        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        const name = dark ? "Switch to light theme" : "Switch to dark theme";
+        document.querySelectorAll('label[for^="__palette_"]').forEach((l) => { l.title = name; });
+        document.querySelectorAll('input[name="__palette"]').forEach((i) => { i.setAttribute("aria-label", name); });
+      };
+      document.addEventListener("DOMContentLoaded", () => {
+        titles();
+        new MutationObserver(titles).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+      });
+    })();
+  </script>
   
   
   
@@ -227,7 +271,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#runtime-models-" class="md-skip">
+        <a href="#runtime-models" class="md-skip">
           Перейти к содержанию
         </a>
       
@@ -447,6 +491,28 @@
   
   
   
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="function-atomic-unit.html" class="md-tabs__link">
+          
+  
+  
+  The First Nine
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
   
     <li class="md-tabs__item">
       <a href="dashboards.html" class="md-tabs__link">
@@ -569,6 +635,356 @@
   
 
       </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The First Nine
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The First Nine
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="function-atomic-unit.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Function: the atomic unit of code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime models: как запускать тысячи функций одновременно
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="runtime-models.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime models: как запускать тысячи функций одновременно
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-thread-per-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Thread-per-request
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-thread-pool" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Thread pool
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-event-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Event loop
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-fibers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Fibers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-green-threads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Green threads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-virtual-threads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Virtual threads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-actor-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Actor model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сводная таблица
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Гибридные модели и где они обитают
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="inner-architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typical web-application inner architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ideal-deployment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ideal application deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="application-footprint.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application footprint in operating system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -765,17 +1181,21 @@
               
               <article class="md-content__inner md-typeset">
                 
+  
+    
+    <p class="tl9-series">The First Nine Guide · Блок 2 из 9</p>
+  
+  
                   
 
 
 
-<h1 id="runtime-models-">Runtime models - как запускать тысячи функций одновременно<a class="headerlink" href="#runtime-models-" title="Anchor link to this section">&para;</a></h1>
-<p><strong>The First Nine Guide. Блок 2</strong></p>
+<h1 id="runtime-models">Runtime models: как запускать тысячи функций одновременно<a class="headerlink" href="#runtime-models" title="Anchor link to this section">&para;</a></h1>
 <hr />
 <p><img alt="Illustration" src="../assets/first-nine/heroes/v3/02-runtime.webp" /></p>
 <p><strong>Дисклеймер</strong> - в реальном мире системы и бэкенды сочетают несколько моделей, в чистом виде их почти нигде не существует.</p>
 <hr />
-<p>В прошлой части мы разобрали атом кода - функцию. Поняли, как ее сложность и характеристики влияют на производительность.</p>
+<p>В прошлой части мы разобрали атом кода - функцию. Поняли, как её сложность и характеристики влияют на производительность.</p>
 <p>Но в реальном мире приложения обрабатывают не одну, а тысячи и десятки тысяч функций одновременно. Кто управляет этим хаосом? Ответ - <strong>модель исполнения (runtime model)</strong>. Выбор этой модели - фундамент софтварной архитектуры.</p>
 <p>Каждая модель отвечает на два вопроса:</p>
 <ol>
@@ -789,7 +1209,7 @@
 <blockquote>
 <p>один запрос - один поток - запрос завершился - поток умер.</p>
 </blockquote>
-<p><strong>Кто рулит:</strong> сам код создает тяжелые потоки и сразу забывает</p>
+<p><strong>Кто рулит:</strong> сам код создаёт тяжёлые потоки и сразу забывает</p>
 <p><strong>Вес:</strong> 1-8 МБ адресов на стек, а в RAM обычно единицы или десятки КБ; создание ~100 мкс</p>
 <p><strong>Если блокируется:</strong> поток спит и держит память, другие потоки работают</p>
 <div class="exc-scene" data-scene="runtime-models_02"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
@@ -797,24 +1217,24 @@
 <p><strong>Брать, если:</strong> унаследованный монолит и 3 RPS - иначе нет.</p>
 <hr />
 <h2 id="2-thread-pool">2. Thread pool<a class="headerlink" href="#2-thread-pool" title="Anchor link to this section">&para;</a></h2>
-<p>Логичная эволюция предыдущей модели. Убираем оверхэд на создание и смерть, держим фиксированный пул тяжелых потоков и очередь задач. Сейчас в мире полно таких приложений, хотя модель олдскульная.</p>
-<p><strong>Кто рулит:</strong> пул раздает задачи готовым потокам</p>
+<p>Логичная эволюция предыдущей модели. Убираем оверхэд на создание и смерть, держим фиксированный пул тяжёлых потоков и очередь задач. Сейчас в мире полно таких приложений, хотя модель олдскульная.</p>
+<p><strong>Кто рулит:</strong> пул раздаёт задачи готовым потокам</p>
 <p><strong>Если блокируется:</strong> поток висит, очередь пухнет</p>
 <div class="exc-scene" data-scene="runtime-models_03"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
-<p><strong>Можно брать, если:</strong> нагрузка смешанная (CPU + I/O), хотите прозрачности, тошнит от модного и молодежного.</p>
+<p><strong>Можно брать, если:</strong> нагрузка смешанная (CPU + I/O), хотите прозрачности, тошнит от модного и молодёжного.</p>
 <hr />
 <blockquote>
-<p>Следующие модели - попытка решить главную проблему пулов: простой тяжелых потоков во время ожидания I/O.</p>
+<p>Следующие модели - попытка решить главную проблему пулов: простой тяжёлых потоков во время ожидания I/O.</p>
 </blockquote>
 <hr />
 <h2 id="3-event-loop">3. Event loop<a class="headerlink" href="#3-event-loop" title="Anchor link to this section">&para;</a></h2>
-<p>Радикально иной подход. Вместо армии воркеров у нас есть один, но шустрый <strong>диспетчер (event loop)</strong>, работающий на одном тяжелом потоке. Он инициирует асинхронную операцию (например, запрос в БД) и тут же переключается на другие события. Когда результат готов, обрабатывает его.</p>
+<p>Радикально иной подход. Вместо армии воркеров у нас есть один, но шустрый <strong>диспетчер (event loop)</strong>, работающий на одном тяжёлом потоке. Он инициирует асинхронную операцию (например, запрос в БД) и тут же переключается на другие события. Когда результат готов, обрабатывает его.</p>
 <blockquote>
 <p>опрос I/O - колбэки - таймеры - ...</p>
 </blockquote>
-<p><strong>Кто рулит:</strong> сам loop; тяжелый поток всего один</p>
-<p><strong>Если блокируется:</strong> замирает все приложение</p>
+<p><strong>Кто рулит:</strong> сам loop; тяжёлый поток всего один</p>
+<p><strong>Если блокируется:</strong> замирает всё приложение</p>
 <div class="exc-scene exc-scene--desk" data-scene="runtime-models_eventloop-desk"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 <div class="exc-scene exc-scene--phone" data-scene="runtime-models_eventloop-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
@@ -822,7 +1242,7 @@
 <p><strong>Брать, если:</strong> чистый I/O и минимум CPU.</p>
 <hr />
 <h2 id="4-fibers">4. Fibers<a class="headerlink" href="#4-fibers" title="Anchor link to this section">&para;</a></h2>
-<p>Это не отдельная модель, а подход, который прокачивает event loop (и не только), частично решая проблему callback hell. Логика пишется внутри легких потоков (файберов). Event loop по-прежнему управляет всем, но теперь он не вызывает колбэки, а возобновляет (resume) нужный файбер. Сам файбер, дойдя до I/O, добровольно отдает управление (yield), позволяя коду выглядеть линейным. Файберы могут вызывать друг друга по логике, которую диктует не рантайм, а сам разработчик.</p>
+<p>Это не отдельная модель, а подход, который прокачивает event loop (и не только), частично решая проблему callback hell. Логика пишется внутри лёгких потоков (файберов). Event loop по-прежнему управляет всем, но теперь он не вызывает колбэки, а возобновляет (resume) нужный файбер. Сам файбер, дойдя до I/O, добровольно отдаёт управление (yield), позволяя коду выглядеть линейным. Файберы могут вызывать друг друга по логике, которую диктует не рантайм, а сам разработчик.</p>
 <p><strong>Кто рулит:</strong> больше контроля у разработчика, но руль у рантайма</p>
 <p><strong>Если блокируется:</strong> блокирует loop так же</p>
 <div class="exc-scene" data-scene="runtime-models_05"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
@@ -830,21 +1250,21 @@
 <p><strong>Брать, если:</strong> хочется чистый асинхрон в I/O-сервисе.</p>
 <hr />
 <h2 id="5-green-threads">5. Green threads<a class="headerlink" href="#5-green-threads" title="Anchor link to this section">&para;</a></h2>
-<p>Это старая модель, прототип многих новых. В ней много легких потоков внутри одного тяжелого. Рантайм сам решает, когда их переключать: на I/O, на явном yield или по таймеру.</p>
-<p><strong>Кто рулит:</strong> рантайм, все живут в одном тяжелом потоке</p>
-<p><strong>Если блокируется:</strong> если любой из легких потоков делает блокирующий системный вызов, он блокирует тот единственный тяжелый поток. Вся работа останавливается.</p>
+<p>Это старая модель, прототип многих новых. В ней много лёгких потоков внутри одного тяжёлого. Рантайм сам решает, когда их переключать: на I/O, на явном yield или по таймеру.</p>
+<p><strong>Кто рулит:</strong> рантайм, все живут в одном тяжёлом потоке</p>
+<p><strong>Если блокируется:</strong> если любой из лёгких потоков делает блокирующий системный вызов, он блокирует тот единственный тяжёлый поток. Вся работа останавливается.</p>
 <div class="exc-scene" data-scene="runtime-models_06"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 <p><strong>Брать, если:</strong> прототип, маленький скрипт, лабораторка.</p>
 <hr />
 <h2 id="6-virtual-threads">6. Virtual threads<a class="headerlink" href="#6-virtual-threads" title="Anchor link to this section">&para;</a></h2>
-<p>Это геймченджер. Эволюция green threads. Миллионы легких потоков, управляемых планировщиком рантайма и исполняемых на небольшом пуле тяжелых потоков. Реальная крутость - в блокировках.</p>
-<p><strong>Кто рулит:</strong> рантайм создает легкие потоки, планировщик распределяет их по пулу тяжелых</p>
-<p><strong>Если блокируется:</strong> легкий поток инициирует I/O, планировщик не дает ему заблокировать тяжелый поток. Он "паркует" легкий поток и ставит на его место другой. Тяжелый поток не простаивает.</p>
-<p>Не любая блокировка отпускает тяжелый поток: native-код и чтение файла держат его.</p>
+<p>Это геймченджер. Эволюция green threads. Миллионы лёгких потоков, управляемых планировщиком рантайма и исполняемых на небольшом пуле тяжёлых потоков. Реальная крутость - в блокировках.</p>
+<p><strong>Кто рулит:</strong> рантайм создаёт лёгкие потоки, планировщик распределяет их по пулу тяжёлых</p>
+<p><strong>Если блокируется:</strong> лёгкий поток инициирует I/O, планировщик не даёт ему заблокировать тяжёлый поток. Он "паркует" лёгкий поток и ставит на его место другой. Тяжёлый поток не простаивает.</p>
+<p>Не любая блокировка отпускает тяжёлый поток: native-код и чтение файла держат его.</p>
 <div class="exc-scene" data-scene="runtime-models_07"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
-<p><strong>Брать, если:</strong> современный high-load и море сетевых вызовов. Но не забывайте про mutex, таймауты и fail-fast, чтобы не накапливать миллионы легких потоков в ожидании.</p>
+<p><strong>Брать, если:</strong> современный high-load и море сетевых вызовов. Но не забывайте про mutex, таймауты и fail-fast, чтобы не накапливать миллионы лёгких потоков в ожидании.</p>
 <hr />
 <h2 id="7-actor-model">7. Actor model<a class="headerlink" href="#7-actor-model" title="Anchor link to this section">&para;</a></h2>
 <p>Это не совсем модель рантайма, а модель конкурентности, но сильно влияет на архитектуру. В ней нет общей памяти: акторы общаются сообщениями. Планировщик разбрасывает акторов по потокам-исполнителям.</p>
@@ -870,7 +1290,7 @@
 <p>Шортлист:</p>
 <ol>
 <li>Worker threads + event loop. Видим в Node.js (c Worker Threads). Основной event loop для I/O + пул воркеров для CPU-задач.</li>
-<li>Multi-loop architecture. Встречается в Vert.x. Несколько event loop'ов работают параллельно, каждый на своем тяжелом потоке. Балансировщик распределяет входящие соединения.</li>
+<li>Multi-loop architecture. Встречается в Vert.x. Несколько event loop'ов работают параллельно, каждый на своём тяжёлом потоке. Балансировщик распределяет входящие соединения.</li>
 <li>Actor model + thread pools. Типичный подход Akka с настраиваемыми диспетчерами. Разные типы акторов на разных пулах: I/O-акторы на большом пуле, CPU-акторы на маленьком, критичные на выделенных потоках.</li>
 </ol>
 <hr />
@@ -895,6 +1315,7 @@
 
 
                 
+
               </article>
             </div>
           
@@ -910,8 +1331,108 @@
         
       </main>
       
-        <footer class="md-footer">
+        
+
   
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+<footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Нижний колонтитул" >
+        
+          
+          <a href="function-atomic-unit.html" class="md-footer__link md-footer__link--prev" aria-label="Назад: Function: the atomic unit of code">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Назад
+              </span>
+              <div class="md-ellipsis">
+                Function: the atomic unit of code
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="inner-architecture.html" class="md-footer__link md-footer__link--next" aria-label="Вперед: Typical web-application inner architecture">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Вперед
+              </span>
+              <div class="md-ellipsis">
+                Typical web-application inner architecture
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
     
   
   <div class="md-footer-meta md-typeset">

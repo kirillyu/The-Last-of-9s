@@ -40,3 +40,12 @@
 /* dark theme: the same trick as Excalidraw's own dark mode */
 [data-md-color-scheme="slate"] .exc-scene__chart svg { filter: invert(93%) hue-rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .exc-el, .exc-el.exc-pop, .exc-el.exc-pulse > g { animation: none; transition: none; } }
+
+/* the panel sits on the page paper, in the dashed frame that sketch.js draws */
+.md-typeset .exc-scene { padding: 14px 14px 10px; border-radius: 10px; }
+@media screen and (max-width: 720px) { .md-typeset .exc-scene { padding: 10px 8px 8px; } }
+.exc-scene .exc-bg { fill: transparent; }
+/* the halo behind labels that cross lines: the page color (body, brand.css --tl9-backdrop); the dark theme inverts
+   the whole scheme, there white stays */
+.exc-scene .exc-halo { stroke: var(--tl9-backdrop); }
+[data-md-color-scheme="slate"] .exc-scene .exc-halo { stroke: #ffffff; }

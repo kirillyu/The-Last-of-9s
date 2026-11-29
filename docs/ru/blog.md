@@ -106,9 +106,9 @@ hide:
     <a class="post-link" href="https://www.youtube.com/watch?v=PzsZnIxNuxA&t=517s">Смотреть -></a>
   </article>
   <article class="post-card">
-    <div class="post-meta">Видео · 2021</div>
-    <h3><a href="https://www.youtube.com/watch?v=7H3ImV4LaSY">НТ с нуля — Heisenbug 2021</a></h3>
-    <p class="post-desc">Как строить нагрузочное тестирование с нуля в продуктовой команде.</p>
+    <div class="post-meta">Видео · 2020</div>
+    <h3><a href="https://www.youtube.com/watch?v=7H3ImV4LaSY">НТ с нуля — Heisenbug 2020</a></h3>
+    <p class="post-desc">Сообщество QA Load: как сделать нагрузочное тестирование с нуля и выбрать для него инструмент.</p>
     <div class="post-tags"><span class="tag">talk</span><span class="tag">performance-testing</span></div>
     <a class="post-link" href="https://www.youtube.com/watch?v=7H3ImV4LaSY">Смотреть -></a>
   </article>

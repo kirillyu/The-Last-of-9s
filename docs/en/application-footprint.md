@@ -21,7 +21,9 @@ This is the bridge between the app/runtime world and the OS world.
 
 Most people know that any code works in some thread/worker (often the same word). In the last article about ideal deployment I marked how runtime thread models map to OS threads. This mapping became my research area. When we ask "app vs OS", it is really a choice between user space and kernel space.
 
-![Illustration](../assets/first-nine/en/application-footprint_02.png)
+<div class="exc-scene exc-scene--desk" data-scene="application-footprint_threads-desk"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="application-footprint_threads-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 Any code slowdown is first of all a slowdown of "work". Work is very different. But almost always, when our app needs something from the OS, it makes a syscall (system call). There are many of them: reading disk is `read()`, opening a file is `open()`. A syscall is done only by an OS thread. As an analogy, the OS is like a web server with a thread pool, and syscalls are API calls. But to be honest, the OS has another "interface" too: virtual memory. It is harder. We write to memory directly, without syscalls. But if we touch a virtual address that has no physical RAM page yet (or it was swapped out), a CPU block called [MMU](https://docs.kernel.org/admin-guide/mm/concepts.html) raises a CPU exception ([Page Fault](https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html)). Control goes to the kernel, it brings the page, and returns control to the program. For code it is transparent, but for latency it is a real stop of the thread.
 

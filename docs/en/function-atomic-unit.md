@@ -31,13 +31,17 @@ Before you roll your eyes: no heavy math here. To analyze slow code you only nee
 - understand that O(n log n) is the boundary; beyond it there is only pain
 - notice when an algorithm suddenly becomes O(n!)
 
-![Illustration](../assets/first-nine/en/function-atomic-unit_02.png)
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_02"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_02-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 Above the yellow line performance starts degrading as data volume grows.
 
 Here are examples and thresholds for n:
 
-![Illustration](../assets/first-nine/en/function-atomic-unit_03.png)
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_03"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_03-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 ***
 
@@ -56,7 +60,9 @@ Classify functions early (ideally while writing them):
 
 This tells you where the bottleneck hides: CPU, memory, socket, or the algorithm itself.
 
-![Illustration](../assets/first-nine/en/function-atomic-unit_04.png)
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_04"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_04-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 ***
 
@@ -100,7 +106,9 @@ Every function call, if the compiler did not inline the function, allocates its 
 
 Each call creates a new frame at the top of the stack; when the function completes, the frame is removed. Frame size depends on local variables: from zero bytes to kilobytes.
 
-![Illustration](../assets/first-nine/en/function-atomic-unit_05.png)
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_stack-desk"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_stack-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 **Why should you care?**
 

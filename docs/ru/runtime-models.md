@@ -40,7 +40,9 @@ block: 2
 
 **Если блокируется:** поток спит и держит память, другие потоки работают
 
-<div class="exc-scene" data-scene="runtime-models_02"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_02"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_02-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 **Брать, если:** унаследованный монолит и 3 RPS - иначе нет.
 
@@ -54,7 +56,9 @@ block: 2
 
 **Если блокируется:** поток висит, очередь пухнет
 
-<div class="exc-scene" data-scene="runtime-models_03"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_03"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_03-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 **Можно брать, если:** нагрузка смешанная (CPU + I/O), хотите прозрачности, тошнит от модного и молодёжного.
 
@@ -90,7 +94,9 @@ block: 2
 
 **Если блокируется:** блокирует loop так же
 
-<div class="exc-scene" data-scene="runtime-models_05"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_05"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_05-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 **Брать, если:** хочется чистый асинхрон в I/O-сервисе.
 
@@ -104,7 +110,9 @@ block: 2
 
 **Если блокируется:** если любой из лёгких потоков делает блокирующий системный вызов, он блокирует тот единственный тяжёлый поток. Вся работа останавливается.
 
-<div class="exc-scene" data-scene="runtime-models_06"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_06"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_06-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 **Брать, если:** прототип, маленький скрипт, лабораторка.
 
@@ -120,7 +128,9 @@ block: 2
 
 Не любая блокировка отпускает тяжёлый поток: native-код и чтение файла держат его.
 
-<div class="exc-scene" data-scene="runtime-models_07"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_07"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_07-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 **Брать, если:** современный high-load и море сетевых вызовов. Но не забывайте про mutex, таймауты и fail-fast, чтобы не накапливать миллионы лёгких потоков в ожидании.
 
@@ -141,7 +151,9 @@ block: 2
 
 **Если блокируется:** блокирует себя и поток-исполнитель под собой. Если таких акторов больше, чем потоков в пуле, встанет весь пул
 
-<div class="exc-scene" data-scene="runtime-models_08"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_08"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_08-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 **Брать, если:** нужна высокая отказоустойчивость и готовый фреймворк. Можно применять и к микросервисам, и к внутренней архитектуре сервиса.
 
@@ -149,7 +161,9 @@ block: 2
 
 ## Сводная таблица
 
-<div class="exc-scene" data-scene="runtime-models_09"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_09"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_09-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 ***
 

@@ -37,3 +37,13 @@ func TestLatestPostsShowTheNewestBlocks(t *testing.T) {
 		}
 	}
 }
+
+func TestReadMinutesSkipPhoneSchemes(t *testing.T) {
+	text := strings.Repeat("word ", 660)
+	desk := "<div class=\"exc-scene exc-scene--desk\" data-scene=\"x-desk\"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>\n"
+	phone := "<div class=\"exc-scene exc-scene--phone\" data-scene=\"x-phone\"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>\n"
+	base := estimateReadMinutes(text + "\n" + desk)
+	if got := estimateReadMinutes(text + "\n" + desk + phone + phone + phone); got != base {
+		t.Errorf("phone twins changed the reading time: %d, want %d", got, base)
+	}
+}

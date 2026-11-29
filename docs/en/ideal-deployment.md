@@ -46,7 +46,7 @@ When CPU usage is uncontrolled and can eat the whole node. Limits are justified 
 
 I wrote a [post](https://t.me/r9yo11yp9e/14) (in Russian) about JVM tuning before; here is the short version.
 
-![Illustration](../assets/first-nine/en/ideal-deployment_02.png)
+<div class="rt-sheet" data-sheet="jvm11"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
@@ -66,7 +66,7 @@ Remove limits, but tell JVM the real budget. Set -XX:ActiveProcessorCount=1 (equ
 
 Add a note on JVM with virtual threads.
 
-![Illustration](../assets/first-nine/en/ideal-deployment_03.png)
+<div class="rt-sheet" data-sheet="jvm21"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
@@ -88,7 +88,7 @@ This aligns runtime parallelism with guaranteed resources.
 
 ## Go
 
-![Illustration](../assets/first-nine/en/ideal-deployment_04.png)
+<div class="rt-sheet" data-sheet="go"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
@@ -106,7 +106,7 @@ Set GOMAXPROCS=1 (from requests). Set GOMEMLIMIT to 70-90% of memory limit becau
 
 ## Node.js 18+/20+
 
-![Illustration](../assets/first-nine/en/ideal-deployment_05.png)
+<div class="rt-sheet" data-sheet="node"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
@@ -124,7 +124,7 @@ The right answer is scale-out. Keep process count aligned with requests. This yi
 
 ## Python 3.8+ (Gunicorn / Uvicorn)
 
-![Illustration](../assets/first-nine/en/ideal-deployment_06.png)
+<div class="rt-sheet" data-sheet="python"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
@@ -144,7 +144,7 @@ Remove limits. Trap: C libraries (NumPy, Pandas, OpenCV) may see 128 cores and p
 
 ## Ruby 3+
 
-![Illustration](../assets/first-nine/en/ideal-deployment_07.png)
+<div class="rt-sheet" data-sheet="ruby"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
@@ -166,7 +166,7 @@ Set it explicitly:
 
 ## PHP-FPM 7.4+
 
-![Illustration](../assets/first-nine/en/ideal-deployment_08.png)
+<div class="rt-sheet" data-sheet="php"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
@@ -187,7 +187,7 @@ This yields stable and predictable behavior. PHP-FPM is harder to instrument due
 
 ## .NET 6+
 
-![Illustration](../assets/first-nine/en/ideal-deployment_09.png)
+<div class="rt-sheet" data-sheet="dotnet"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 

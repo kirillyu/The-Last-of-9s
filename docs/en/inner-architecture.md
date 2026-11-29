@@ -34,7 +34,9 @@ Start with the layers a request passes through. We'll separate four internal lay
 
 **Goal:** turn an HTTP request into structured data for business logic.
 
-![Illustration](../assets/first-nine/en/inner-architecture_02.png)
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_02"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_02-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 **What happens here:**
 
@@ -49,7 +51,9 @@ Many assume this is IO-only. With many new HTTPS connections it can become CPU-b
 
 **Goal:** turn an HTTP request into a function call and route it to the correct handler.
 
-![Illustration](../assets/first-nine/en/inner-architecture_03.png)
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_03"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_03-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 **What happens here:**
 
@@ -64,7 +68,9 @@ Rate limits are usually memory-bound if local. Distributed limits live in Redis 
 
 **Goal:** execute the core logic of the service.
 
-![Illustration](../assets/first-nine/en/inner-architecture_04.png)
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_04"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_04-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 **What happens here:**
 
@@ -80,7 +86,9 @@ This is the SRE favorite for incidents. Slow SQL, locks, external APIs without t
 
 **Goal:** package the result into an HTTP response and send it back.
 
-![Illustration](../assets/first-nine/en/inner-architecture_05.png)
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_05"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_05-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 **What happens here:**
 
@@ -93,7 +101,9 @@ The same problems as the first layer.
 
 ### Full picture
 
-![Illustration](../assets/first-nine/en/inner-architecture_06.png)
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_layers-desk"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_layers-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 ***
 
@@ -101,7 +111,9 @@ The same problems as the first layer.
 
 Now that we have layers, let's draw an abstract architecture as if this were a microservice system.
 
-![Illustration](../assets/first-nine/en/inner-architecture_07.png)
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_07"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_07-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 Meet the components. The real system may have more or fewer. The idea is what matters: isolate anything that has its own worker pool or executes outside the application.
 

@@ -31,13 +31,17 @@ block: 1
 - понимать, что O(n log n) - граница, за ней только вечная боль
 - замечать, когда алгоритм внезапно становится O(n!)
 
-<div class="exc-scene" data-scene="function-atomic-unit_02"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_02"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_02-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 Выше жёлтой линии начинает деградировать производительность при росте объёма данных.
 
 Вот примеры и пороги для n:
 
-<div class="exc-scene" data-scene="function-atomic-unit_03"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_03"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_03-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 ***
 
@@ -56,7 +60,9 @@ block: 1
 
 Это важно, чтобы понимать, где может быть зарыт ботлнек: в ядре, памяти, сокете или в алгоритме.
 
-<div class="exc-scene" data-scene="function-atomic-unit_04"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_04"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_04-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 ***
 

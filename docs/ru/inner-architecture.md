@@ -34,7 +34,9 @@ block: 3
 
 **Суть:** превращает HTTP-запрос в структурированные данные для бизнес-логики.
 
-<div class="exc-scene" data-scene="inner-architecture_02"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_02"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_02-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 **Что тут происходит:**
 
@@ -49,7 +51,9 @@ block: 3
 
 **Суть:** превращает HTTP-запрос в вызов функции и маршрутизирует к нужному обработчику.
 
-<div class="exc-scene" data-scene="inner-architecture_03"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_03"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_03-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 **Что тут происходит:**
 
@@ -64,7 +68,9 @@ block: 3
 
 **Суть:** выполняет основную логику приложения - то, ради чего существует сервис.
 
-<div class="exc-scene" data-scene="inner-architecture_04"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_04"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_04-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 **Что тут происходит:**
 
@@ -80,7 +86,9 @@ block: 3
 
 **Суть:** упаковывает результат обратно в HTTP-ответ и отправляет клиенту.
 
-<div class="exc-scene" data-scene="inner-architecture_05"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_05"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_05-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 **Что тут происходит:**
 
@@ -103,7 +111,9 @@ block: 3
 
 Теперь, когда у нас есть представление о слоях, попробуем нарисовать это как абстрактную архитектуру, будто у нас микросервисы.
 
-<div class="exc-scene" data-scene="inner-architecture_07"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="inner-architecture_07"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="inner-architecture_07-phone"><noscript>Схема. Для просмотра нужен JavaScript.</noscript></div>
 
 Знакомимся с объектами. Их может быть больше или меньше в реальности. Тут главное подход: выносим в отдельную сущность всё, что имеет независимый пул воркеров или любую работу за пределами приложения.
 

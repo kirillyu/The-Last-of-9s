@@ -137,3 +137,9 @@ html:root :is(.tl9-lang-toggle, .tl9-social-btn)[data-sk]:hover > svg.sk-layer p
 @media screen and (max-width: 24em) {
   html:root .tl9-header-social .tl9-social-btn { width: 1.9rem; height: 1.9rem; margin-left: .1rem; margin-right: .1rem; }
 }
+/* Under 360 px (320 px phones) they still stuck out by 27 px: smaller again, without gaps. */
+@media screen and (max-width: 22.4375em) {
+  html:root .tl9-header-social { gap: 0; margin-left: .2rem; }
+  html:root .tl9-header-social .tl9-social-btn { width: 1.6rem; height: 1.6rem; margin-left: .05rem; margin-right: .05rem; }
+  html:root .tl9-header-social .tl9-social-btn svg { width: .95rem; height: .95rem; }
+}

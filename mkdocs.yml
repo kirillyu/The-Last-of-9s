@@ -138,8 +138,8 @@ extra_javascript:
   - assets/scripts/lang-setup.js
   - assets/scripts/post-slider.js
   - assets/scripts/image-zoom.js
-  - assets/scripts/excalidraw-scenes.js
-  - assets/scripts/excalidraw-scenes-redrawn.js
+  # the scene data (excalidraw-scenes*.js) and runtime-sheet-en.js are loaded by the engines themselves, only on
+  # pages that have schemes and only in the page language
   - assets/scripts/excalidraw-scene.js
   - assets/scripts/runtime-sheet.js
   - assets/scripts/sketch.js

@@ -12,6 +12,12 @@
  * схема и по очереди тексты вокруг нее. Мини-карта над схемой показывает, где сейчас камера.
  *
  * Разметка: <div class="exc-scene" data-scene="runtime-models_02"></div>, данные в window.EXC_SCENES.
+ *
+ * Language: the page language (<html lang>) picks the data. A Russian page loads excalidraw-scenes.js and
+ * excalidraw-scenes-redrawn.js, an English page their -en copies, where each scene is registered as "<name>@en"
+ * (the same markup on both pages). Data files load only on pages that have schemes; data that is already on the
+ * page (for example from extra_javascript) is used as it is. An English page without English data for a scheme
+ * shows the Russian one rather than nothing.
  */
 (function () {
   'use strict';
@@ -27,6 +33,14 @@
   ];
   var FONT = 'Excalifont, Xiaolai, "Segoe UI Emoji", cursive';
   var ROUGH_URL = HERE + 'rough.js';
+
+  var EN = /^en/i.test(document.documentElement.getAttribute('lang') || '');
+  var UI = EN ? { scheme: 'scheme', full: 'expand', close: 'close' } : { scheme: 'схема', full: 'развернуть', close: 'закрыть' };
+  var DATA_FILES = { ru: ['excalidraw-scenes.js', 'excalidraw-scenes-redrawn.js'], en: ['excalidraw-scenes-en.js', 'excalidraw-scenes-redrawn-en.js'] };
+  function sceneData(id) {
+    var all = window.EXC_SCENES || {};
+    return (EN && all[id + '@en']) || all[id];
+  }
 
   var fontsReady = null;
   function loadFonts() {
@@ -257,7 +271,7 @@
 
   Scene.prototype.build = function () {
     var data = this.data, self = this;
-    var svg = el('svg', { xmlns: NS, viewBox: '0 0 ' + data.w + ' ' + data.h, role: 'img', 'aria-label': data.title || 'схема',
+    var svg = el('svg', { xmlns: NS, viewBox: '0 0 ' + data.w + ' ' + data.h, role: 'img', 'aria-label': data.title || UI.scheme,
       style: '--exc-glow:' + Math.max(6, Math.round(data.w / 140)) + 'px' });
     this.svg = svg;
     var defs = el('defs', {}, svg);
@@ -571,7 +585,7 @@
   // ------------------------------------------------------------------ full size view for big schemes
   function openFull(data) {
     var ov = document.createElement('div'); ov.className = 'exc-overlay'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-    var close = document.createElement('button'); close.type = 'button'; close.className = 'exc-overlay__close'; close.textContent = 'закрыть';
+    var close = document.createElement('button'); close.type = 'button'; close.className = 'exc-overlay__close'; close.textContent = UI.close;
     var host = document.createElement('div'); host.className = 'exc-scene__chart exc-overlay__chart';
     ov.appendChild(close); ov.appendChild(host); document.body.appendChild(ov);
     var s = new Scene(host, data); s.finalState();
@@ -585,7 +599,7 @@
   }
 
   function mount(root) {
-    var id = root.getAttribute('data-scene'), data = (window.EXC_SCENES || {})[id];
+    var id = root.getAttribute('data-scene'), data = sceneData(id);
     if (!data || root.__exc) return;
     root.__exc = true;
     var ns = root.querySelector('noscript'); if (ns) ns.remove();
@@ -606,7 +620,7 @@
     bar.appendChild(mini);
     // a scheme drawn for a phone (data.fit) fits the screen: no full view needed
     if (!data.fit && (data.w > 1400 || narrow.matches)) {
-      var big = document.createElement('button'); big.type = 'button'; big.className = 'exc-scene__full'; big.textContent = 'развернуть';
+      var big = document.createElement('button'); big.type = 'button'; big.className = 'exc-scene__full'; big.textContent = UI.full;
       big.addEventListener('click', function () { openFull(data); });
       bar.appendChild(big);
     }
@@ -638,13 +652,38 @@
   function startAll() {
     loadFonts().then(function () { Array.prototype.forEach.call(document.querySelectorAll('.exc-scene[data-scene]'), mount); });
   }
+  function loadScript(src, attr) {
+    return new Promise(function (done) {
+      var s = document.createElement('script'); s.src = src; if (attr) s.setAttribute(attr, '1');
+      s.onload = s.onerror = function () { done(); };
+      document.head.appendChild(s);
+    });
+  }
+  // schemes of the page whose data is not here yet: lang 'en' asks for "<name>@en", 'ru' for "<name>", null for either
+  function lacking(lang) {
+    var all = window.EXC_SCENES || {};
+    return Array.prototype.some.call(document.querySelectorAll('.exc-scene[data-scene]'), function (r) {
+      var id = r.getAttribute('data-scene');
+      return lang === 'en' ? !all[id + '@en'] : lang === 'ru' ? !all[id] : !sceneData(id);
+    });
+  }
+  function loadData() {
+    var lang = EN ? 'en' : 'ru';
+    if (!lacking(lang)) return Promise.resolve();
+    return Promise.all(DATA_FILES[lang].map(function (f) { return loadScript(HERE + f); })).then(function () {
+      // an English page and a scheme without English data yet: the Russian scheme is better than an empty frame
+      if (EN && lacking(null)) return Promise.all(DATA_FILES.ru.map(function (f) { return loadScript(HERE + f); }));
+    });
+  }
+  function loadRough() {
+    if (window.rough) return Promise.resolve();
+    var prev = document.querySelector('script[data-rough]');
+    if (prev) return new Promise(function (done) { prev.addEventListener('load', done); prev.addEventListener('error', done); });
+    return loadScript(ROUGH_URL, 'data-rough');
+  }
   function boot() {
     if (!document.querySelector('.exc-scene[data-scene]')) return;
-    if (window.rough) { startAll(); return; }
-    var prev = document.querySelector('script[data-rough]');
-    if (prev) { prev.addEventListener('load', startAll); prev.addEventListener('error', startAll); return; }
-    var s = document.createElement('script'); s.src = ROUGH_URL; s.setAttribute('data-rough', '1'); s.onload = startAll; s.onerror = startAll;
-    document.head.appendChild(s);
+    Promise.all([loadData(), loadRough()]).then(startAll);
   }
   window.ExcScene = { mount: mount, Scene: Scene };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

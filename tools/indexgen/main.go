@@ -89,7 +89,14 @@ func ensureTrailingSlash(value string) string {
 }
 
 func estimateReadMinutes(content string) int {
-	words := len(strings.Fields(content))
+	// A scheme drawn for phones repeats its desktop twin: its markup must not add reading time.
+	var kept []string
+	for _, line := range strings.Split(content, "\n") {
+		if !strings.Contains(line, "exc-scene--phone") {
+			kept = append(kept, line)
+		}
+	}
+	words := len(strings.Fields(strings.Join(kept, "\n")))
 	if words == 0 {
 		return 1
 	}
@@ -424,10 +431,10 @@ func renderIndex(lang string, articles []Article) []string {
 				Cta:         "Смотреть ->",
 			},
 			{
-				Title:       "НТ с нуля — Heisenbug 2021",
-				Description: "Как строить нагрузочное тестирование с нуля в продуктовой команде.",
+				Title:       "НТ с нуля — Heisenbug 2020",
+				Description: "Сообщество QA Load: как сделать нагрузочное тестирование с нуля и выбрать для него инструмент.",
 				URL:         "https://www.youtube.com/watch?v=7H3ImV4LaSY",
-				Meta:        "Видео · 2021",
+				Meta:        "Видео · 2020",
 				Tags:        []string{"talk", "performance-testing"},
 				Cta:         "Смотреть ->",
 			},

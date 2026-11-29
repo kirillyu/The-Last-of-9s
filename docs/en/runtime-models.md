@@ -40,7 +40,9 @@ One of the oldest models:
 
 **If it blocks:** the thread sleeps and holds its memory, other threads keep working
 
-![Illustration](../assets/first-nine/en/runtime-models_02.png)
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_02"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_02-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 **Use it if:** legacy monolith at 3 RPS - otherwise no.
 
@@ -54,7 +56,9 @@ A logical evolution. We remove creation/destruction overhead, keep a fixed pool 
 
 **If it blocks:** the thread hangs, the queue grows
 
-![Illustration](../assets/first-nine/en/runtime-models_03.png)
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_03"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_03-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 **Use it if:** mixed load (CPU + I/O), you want transparency, and you hate "modern" trends.
 
@@ -74,7 +78,9 @@ A radical shift. Instead of an army of workers you have one fast **event loop** 
 
 **If it blocks:** the whole application freezes
 
-![Illustration](../assets/first-nine/en/runtime-models_04.png)
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_eventloop-desk"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_eventloop-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 **Use it if:** mostly I/O with minimal CPU.
 
@@ -88,7 +94,9 @@ Not a separate model but an approach that upgrades the event loop (and beyond), 
 
 **If it blocks:** it blocks the loop as well
 
-![Illustration](../assets/first-nine/en/runtime-models_05.png)
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_05"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_05-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 **Use it if:** you want clean async in an I/O service.
 
@@ -102,7 +110,9 @@ An older model and the ancestor of many new ones. Many lightweight threads live 
 
 **If it blocks:** any blocking sys-call in a lightweight thread blocks the heavy thread. Everything stops.
 
-![Illustration](../assets/first-nine/en/runtime-models_06.png)
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_06"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_06-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 **Use it if:** a prototype, small script, lab project.
 
@@ -118,7 +128,9 @@ A game changer. The evolution of green threads. Millions of lightweight threads 
 
 Not every blocking call releases the heavy thread: native code and reading a file hold it.
 
-![Illustration](../assets/first-nine/en/runtime-models_07.png)
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_07"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_07-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 **Use it if:** modern high-load systems with many network calls. But still use mutexes, timeouts, and fail-fast to avoid millions of parked threads.
 
@@ -139,7 +151,9 @@ Principles:
 
 **If it blocks:** it blocks itself and the worker thread under it. If there are more such actors than threads in the pool, the whole pool stops
 
-![Illustration](../assets/first-nine/en/runtime-models_08.png)
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_08"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_08-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 **Use it if:** you need high resilience and a ready-made framework. Works for microservices and internal service architecture.
 
@@ -147,7 +161,9 @@ Principles:
 
 ## Summary table
 
-![Illustration](../assets/first-nine/en/runtime-models_09.png)
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_09"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_09-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 ***
 

@@ -11,6 +11,9 @@
  *
  * Разметка: <div class="rt-sheet" data-sheet="go"></div>, листы: jvm11, jvm21, go, node, python, ruby, php, dotnet.
  * rough.js (window.rough) для рисованного вида, без него обычный SVG.
+ *
+ * English pages (<html lang="en">): the same sheets, every label through the RU-to-EN table in runtime-sheet-en.js,
+ * which loads only there. A label without an entry stays Russian and gets a console warning.
  */
 (function () {
   'use strict';
@@ -18,6 +21,17 @@
   var HERE = ((document.currentScript && document.currentScript.src) || '').replace(/[^\/]*$/, '');
 
   var NS = 'http://www.w3.org/2000/svg';
+
+  var EN = /^en/i.test(document.documentElement.getAttribute('lang') || '');
+  var missed = {};
+  // a label in the page language: English from window.RT_SHEET_EN (runtime-sheet-en.js), Russian as written
+  function L(s) {
+    if (!EN || typeof s !== 'string') return s;
+    var d = window.RT_SHEET_EN || {};
+    if (d[s] != null) return d[s];
+    if (/[\u0400-\u04FF]/.test(s) && !missed[s]) { missed[s] = true; if (window.console) console.warn('runtime-sheet: no English for "' + s + '"'); }
+    return s;
+  }
 
   // ------------------------------------------------------------------ данные
   /*
@@ -497,8 +511,26 @@
   };
   Object.keys(EFFECTS).forEach(function (k) { if (SHEETS[k]) SHEETS[k].effects = EFFECTS[k]; });
   function effectOf(sheet, c, state) {
-    var e = sheet.effects && sheet.effects[c.mode];
-    return typeof e === 'function' ? e(state) : e || { t: '', tone: c.mode === 'идеальный' ? 'ok' : 'bad' };
+    var m = c.key || c.mode, e = sheet.effects && sheet.effects[m];
+    return typeof e === 'function' ? e(state) : e || { t: '', tone: m === 'идеальный' ? 'ok' : 'bad' };
+  }
+  // an English page: the same sheet with every label through L(); the RU mode name stays the key of the effects
+  function localize(sh) {
+    if (!EN) return sh;
+    function lines(list) { return list.map(function (v) { var o = {}; for (var k in v) o[k] = v[k]; o.t = L(v.t); return o; }); }
+    function cont(c) { return { name: L(c.name), mode: L(c.mode), key: c.mode, app: L(c.app), values: lines(c.values), spec: lines(c.spec) }; }
+    function note(n) { if (typeof n === 'string') return L(n); var o = {}; for (var k in n) o[k] = L(n[k]); return o; }
+    function eff(e) { return typeof e === 'function' ? function (s) { var r = e(s); return { t: L(r.t), tone: r.tone }; } : { t: L(e.t), tone: e.tone }; }
+    var effects = {};
+    Object.keys(sh.effects || {}).forEach(function (m) { effects[m] = eff(sh.effects[m]); });
+    return {
+      title: L(sh.title), model: L(sh.model), effects: effects,
+      toggles: sh.toggles.map(function (t) {
+        return { key: t.key, label: L(t.label), value: t.value, options: t.options.map(function (o) { return [o[0], L(o[1])]; }) };
+      }),
+      containers: function (s) { return sh.containers(s).map(cont); },
+      notes: typeof sh.notes === 'function' ? function (s) { return sh.notes(s).map(note); } : sh.notes.map(note)
+    };
   }
   function toneColor(t, col) { return t === 'ok' ? col.greenLine : t === 'meh' ? col.amber : col.red; }
   function toneFill(t) { return t === 'ok' ? 'rgba(47, 158, 68, .22)' : t === 'meh' ? 'rgba(240, 140, 0, .24)' : 'rgba(224, 49, 49, .2)'; }
@@ -612,7 +644,7 @@
    */
   function draw(sheet, state, col, layout, only, hl) {
     var wide = layout !== 'narrow';
-    var svg = el('svg', { xmlns: NS, viewBox: '0 0 1000 1000', role: 'img', 'aria-label': sheet.title + ': что видит рантайм в вариантах деплоя' });
+    var svg = el('svg', { xmlns: NS, viewBox: '0 0 1000 1000', role: 'img', 'aria-label': sheet.title + L(': что видит рантайм в вариантах деплоя') });
     var pen = new Pen(svg), root = el('g', {}, svg);
     HALO = /^#|^rgb/.test(col.bg) ? col.bg : null;
     var conts = sheet.containers(state), groups = [], story = only != null, shown = null;
@@ -835,11 +867,11 @@
       if (!list) { list = document.createElement('ul'); body.appendChild(list); }
       var li = document.createElement('li'); li.textContent = n; list.appendChild(li);
     });
-    var label = document.createElement('span'); label.textContent = heads.join(' · ') || 'Заметки';
-    var act = document.createElement('span'); act.className = 'rt-notes__act'; act.textContent = 'показать';
+    var label = document.createElement('span'); label.textContent = heads.join(' · ') || L('Заметки');
+    var act = document.createElement('span'); act.className = 'rt-notes__act'; act.textContent = L('показать');
     sum.appendChild(label); sum.appendChild(act);
     sum.addEventListener('click', function () {
-      var open = body.hidden; body.hidden = !open; sum.setAttribute('aria-expanded', String(open)); act.textContent = open ? 'свернуть' : 'показать';
+      var open = body.hidden; body.hidden = !open; sum.setAttribute('aria-expanded', String(open)); act.textContent = open ? L('свернуть') : L('показать');
     });
     box.appendChild(sum); box.appendChild(body);
   }
@@ -870,7 +902,7 @@
     var ov = document.createElement('div'); ov.className = 'rt-overlay'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-label', sheet.title);
     var inner = document.createElement('div'); inner.className = 'rt-overlay__inner';
-    var close = document.createElement('button'); close.type = 'button'; close.className = 'rt-overlay__close'; close.textContent = 'закрыть';
+    var close = document.createElement('button'); close.type = 'button'; close.className = 'rt-overlay__close'; close.textContent = L('закрыть');
     var host = document.createElement('div'); host.className = 'rt-sheet__chart rt-in';
     inner.appendChild(close); inner.appendChild(host); ov.appendChild(inner); document.body.appendChild(ov);
     var d = draw(sheet, state, palette(root, false), 'full', null, true);
@@ -884,7 +916,7 @@
   }
 
   function mount(root) {
-    var id = root.getAttribute('data-sheet'), sheet = SHEETS[id];
+    var id = root.getAttribute('data-sheet'), sheet = SHEETS[id] && localize(SHEETS[id]);
     if (!sheet || root.__sheet) return;
     root.__sheet = true;
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -922,15 +954,15 @@
       if (seen) host.classList.add('rt-in');
       hover(host, d.groups);
       pickBox.innerHTML = '';
-      if (ph) radio(pickBox, { label: 'шаг', options: conts.map(function (c, i) { return [String(i), (i + 1) + '. ' + c.mode]; }), value: String(sel) },
+      if (ph) radio(pickBox, { label: L('шаг'), options: conts.map(function (c, i) { return [String(i), (i + 1) + '. ' + c.mode]; }), value: String(sel) },
         function (v) { touched = true; stopAuto(); sel = +v; render(); });
       if (ph) fillNotes(notesBox, sheet, state); else notesBox.innerHTML = '';
     }
     sheet.toggles.forEach(function (t) { radio(ctl, t, function (v) { state[t.key] = v; render(); }); });
-    var big = document.createElement('button'); big.type = 'button'; big.className = 'rt-sheet__save'; big.textContent = 'развернуть';
+    var big = document.createElement('button'); big.type = 'button'; big.className = 'rt-sheet__save'; big.textContent = L('развернуть');
     big.addEventListener('click', function () { openFull(sheet, state, root); });
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rt-sheet__save rt-sheet__png'; btn.textContent = 'PNG';
-    btn.setAttribute('aria-label', 'Сохранить шпаргалку как PNG');
+    btn.setAttribute('aria-label', L('Сохранить шпаргалку как PNG'));
     btn.addEventListener('click', function () {
       var col = palette(root, true);
       var parts = [id].concat(sheet.toggles.map(function (t) { return t.key + state[t.key]; }));
@@ -958,11 +990,18 @@
     loadFonts().then(function () { Array.prototype.forEach.call(document.querySelectorAll('.rt-sheet[data-sheet]'), mount); });
   }
   var ROUGH_URL = HERE + 'rough.js';
+  function loadScript(src) {
+    return new Promise(function (done) {
+      var s = document.createElement('script'); s.src = src; s.onload = s.onerror = function () { done(); };
+      document.head.appendChild(s);
+    });
+  }
   function boot() {
     if (!document.querySelector('.rt-sheet[data-sheet]')) return;
-    if (window.rough) { start(); return; }
-    var s = document.createElement('script'); s.src = ROUGH_URL; s.onload = start; s.onerror = start;
-    document.head.appendChild(s);
+    var wait = [];
+    if (!window.rough) wait.push(loadScript(ROUGH_URL));
+    if (EN && !window.RT_SHEET_EN) wait.push(loadScript(HERE + 'runtime-sheet-en.js'));
+    Promise.all(wait).then(start);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

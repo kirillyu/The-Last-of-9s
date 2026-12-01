@@ -31,7 +31,7 @@ serve: build
 	@set -e; \
 	site_dir="site"; \
 	if [ ! -d "$$site_dir" ]; then \
-		echo "Missing $$site_dir. Run 'make site' first."; \
+		echo "Missing $$site_dir. Run 'make build' first."; \
 		exit 1; \
 	fi; \
 	serve_root="$(SERVE_ROOT)"; \
@@ -44,7 +44,7 @@ smoke:
 	@set -e; \
 	site_dir="site"; \
 	if [ ! -d "$$site_dir" ]; then \
-		echo "Missing $$site_dir. Run 'make site' first."; \
+		echo "Missing $$site_dir. Run 'make build' first."; \
 		exit 1; \
 	fi; \
 	tmp_dir=$$(mktemp -d); \

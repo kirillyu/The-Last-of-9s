@@ -390,7 +390,7 @@ func renderIndex(lang string, articles []Article) []string {
 			},
 			{
 				Title:       "Нагрузочное тестирование PostgreSQL, используя JMeter, Yandex.Tank и Overload",
-				Description: "Самая ранняя статья (2017) — практика НТ PostgreSQL и инструменты для нагрузочных экспериментов.",
+				Description: "Самая ранняя статья (2017). Практика НТ PostgreSQL и инструменты для нагрузочных экспериментов.",
 				URL:         "https://habr.com/ru/articles/339014/",
 				Meta:        "Habr · 2017",
 				Tags:        []string{"performance-testing", "postgresql"},
@@ -411,7 +411,7 @@ func renderIndex(lang string, articles []Article) []string {
 
 		talks := []ExternalCard{
 			{
-				Title:       "Load2SRE — Heisenbug 2022",
+				Title:       "Load2SRE - Heisenbug 2022",
 				Description: "Доклад о Load2SRE: как связывать нагрузочное тестирование и доступность.",
 				URL:         "https://www.youtube.com/watch?v=BN5ZOPMolBU",
 				Meta:        "Видео · 2022",
@@ -419,7 +419,7 @@ func renderIndex(lang string, articles []Article) []string {
 				Cta:         "Смотреть ->",
 			},
 			{
-				Title:       "PerfOps — HighLoad 2022",
+				Title:       "PerfOps - HighLoad 2022",
 				Description: "Операционный подход к производительности: PerfOps как системная практика.",
 				URL:         "https://www.youtube.com/watch?v=iDFBWczQVcg",
 				Meta:        "Видео · 2022",
@@ -427,7 +427,7 @@ func renderIndex(lang string, articles []Article) []string {
 				Cta:         "Смотреть ->",
 			},
 			{
-				Title:       "Автоматическая генерация отчётов — PerfConf #7",
+				Title:       "Автоматическая генерация отчётов - PerfConf #7",
 				Description: "Как автоматизировать отчёты по нагрузке и превратить это в стабильный процесс.",
 				URL:         "https://www.youtube.com/watch?v=PzsZnIxNuxA&t=517s",
 				Meta:        "Видео · PerfConf",
@@ -435,7 +435,7 @@ func renderIndex(lang string, articles []Article) []string {
 				Cta:         "Смотреть ->",
 			},
 			{
-				Title:       "НТ с нуля — Heisenbug 2020",
+				Title:       "НТ с нуля - Heisenbug 2020",
 				Description: "Сообщество QA Load: как сделать нагрузочное тестирование с нуля и выбрать для него инструмент.",
 				URL:         "https://www.youtube.com/watch?v=7H3ImV4LaSY",
 				Meta:        "Видео · 2020",
@@ -443,7 +443,7 @@ func renderIndex(lang string, articles []Article) []string {
 				Cta:         "Смотреть ->",
 			},
 			{
-				Title:       "Автоматизация НТ — Raiffeisen Meetup 2020",
+				Title:       "Автоматизация НТ - Raiffeisen Meetup 2020",
 				Description: "Сообщество QA Load: автоматизация нагрузочного тестирования в продукте.",
 				URL:         "https://www.youtube.com/watch?v=sEcudxQB62M",
 				Meta:        "Видео · 2020",

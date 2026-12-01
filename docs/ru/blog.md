@@ -77,7 +77,7 @@ hide:
   <article class="post-card">
     <div class="post-meta">Habr · 2017</div>
     <h3><a href="https://habr.com/ru/articles/339014/">Нагрузочное тестирование PostgreSQL, используя JMeter, Yandex.Tank и Overload</a></h3>
-    <p class="post-desc">Самая ранняя статья (2017) — практика НТ PostgreSQL и инструменты для нагрузочных экспериментов.</p>
+    <p class="post-desc">Самая ранняя статья (2017). Практика НТ PostgreSQL и инструменты для нагрузочных экспериментов.</p>
     <div class="post-tags"><span class="tag">performance-testing</span><span class="tag">postgresql</span></div>
     <a class="post-link" href="https://habr.com/ru/articles/339014/">Читать -></a>
   </article>
@@ -88,35 +88,35 @@ hide:
 <div class="post-grid">
   <article class="post-card">
     <div class="post-meta">Видео · 2022</div>
-    <h3><a href="https://www.youtube.com/watch?v=BN5ZOPMolBU">Load2SRE — Heisenbug 2022</a></h3>
+    <h3><a href="https://www.youtube.com/watch?v=BN5ZOPMolBU">Load2SRE - Heisenbug 2022</a></h3>
     <p class="post-desc">Доклад о Load2SRE: как связывать нагрузочное тестирование и доступность.</p>
     <div class="post-tags"><span class="tag">talk</span><span class="tag">performance-engineering</span></div>
     <a class="post-link" href="https://www.youtube.com/watch?v=BN5ZOPMolBU">Смотреть -></a>
   </article>
   <article class="post-card">
     <div class="post-meta">Видео · 2022</div>
-    <h3><a href="https://www.youtube.com/watch?v=iDFBWczQVcg">PerfOps — HighLoad 2022</a></h3>
+    <h3><a href="https://www.youtube.com/watch?v=iDFBWczQVcg">PerfOps - HighLoad 2022</a></h3>
     <p class="post-desc">Операционный подход к производительности: PerfOps как системная практика.</p>
     <div class="post-tags"><span class="tag">talk</span><span class="tag">perfops</span></div>
     <a class="post-link" href="https://www.youtube.com/watch?v=iDFBWczQVcg">Смотреть -></a>
   </article>
   <article class="post-card">
     <div class="post-meta">Видео · PerfConf</div>
-    <h3><a href="https://www.youtube.com/watch?v=PzsZnIxNuxA&t=517s">Автоматическая генерация отчётов — PerfConf #7</a></h3>
+    <h3><a href="https://www.youtube.com/watch?v=PzsZnIxNuxA&t=517s">Автоматическая генерация отчётов - PerfConf #7</a></h3>
     <p class="post-desc">Как автоматизировать отчёты по нагрузке и превратить это в стабильный процесс.</p>
     <div class="post-tags"><span class="tag">talk</span><span class="tag">automation</span></div>
     <a class="post-link" href="https://www.youtube.com/watch?v=PzsZnIxNuxA&t=517s">Смотреть -></a>
   </article>
   <article class="post-card">
     <div class="post-meta">Видео · 2020</div>
-    <h3><a href="https://www.youtube.com/watch?v=7H3ImV4LaSY">НТ с нуля — Heisenbug 2020</a></h3>
+    <h3><a href="https://www.youtube.com/watch?v=7H3ImV4LaSY">НТ с нуля - Heisenbug 2020</a></h3>
     <p class="post-desc">Сообщество QA Load: как сделать нагрузочное тестирование с нуля и выбрать для него инструмент.</p>
     <div class="post-tags"><span class="tag">talk</span><span class="tag">performance-testing</span></div>
     <a class="post-link" href="https://www.youtube.com/watch?v=7H3ImV4LaSY">Смотреть -></a>
   </article>
   <article class="post-card">
     <div class="post-meta">Видео · 2020</div>
-    <h3><a href="https://www.youtube.com/watch?v=sEcudxQB62M">Автоматизация НТ — Raiffeisen Meetup 2020</a></h3>
+    <h3><a href="https://www.youtube.com/watch?v=sEcudxQB62M">Автоматизация НТ - Raiffeisen Meetup 2020</a></h3>
     <p class="post-desc">Сообщество QA Load: автоматизация нагрузочного тестирования в продукте.</p>
     <div class="post-tags"><span class="tag">talk</span><span class="tag">performance-testing</span></div>
     <a class="post-link" href="https://www.youtube.com/watch?v=sEcudxQB62M">Смотреть -></a>

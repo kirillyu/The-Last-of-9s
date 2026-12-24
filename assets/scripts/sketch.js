@@ -24,7 +24,7 @@
     // the name band under the photo: the same faint hachure, no outline (the photo frame is around it),
     // its own dashed line to the photo stays (keep)
     { sel: '.tl9-caption', style: 'none', faint: true, r: 0, keep: true },
-    { sel: '.rt-sheet, .cpu-sim, .exc-scene', style: 'dashed', ink: '--sk-ink-soft' },
+    { sel: '.rt-sheet, .cpu-sim, .mem-sim, .exc-scene', style: 'dashed', ink: '--sk-ink-soft' },
     { sel: '.md-typeset .admonition, .md-typeset details', style: 'dashed', ink: '--sk-ink-soft' },
     { sel: '.md-header', style: 'baseline', ink: '--sk-ink-soft' },
     // pictures in a sketchy solid frame, drawn over the picture
@@ -65,15 +65,16 @@
     var w = el.offsetWidth, h = el.offsetHeight;
     if (!w || !h) return;
     var key = w + 'x' + h + ':' + document.body.getAttribute('data-md-color-scheme');
-    if (key === it.key) return;
+    // a scheme that rebuilds itself throws the layer away: draw it again
+    if (key === it.key && it.svg && it.svg.parentNode === el) return;
     it.key = key;
     var svg = it.svg;
     if (!svg) {
       svg = it.svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('class', 'sk-layer');
       svg.setAttribute('aria-hidden', 'true');
-      el.insertBefore(svg, el.firstChild);
     }
+    if (svg.parentNode !== el) el.insertBefore(svg, el.firstChild);
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     // room for the wobble outside the box; none where the box touches the page edge (header) or clips (pictures)
     // tables: none either, the wobble room made their scroll box 3 px wider than the page column

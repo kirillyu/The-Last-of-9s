@@ -1364,7 +1364,7 @@
 <h2 id="5-green-threads">5. Green threads<a class="headerlink" href="#5-green-threads" title="Anchor link to this section">&para;</a></h2>
 <p>An older model and the ancestor of many new ones. Many lightweight threads live inside one heavy thread. The runtime decides when to switch them: on I/O, on an explicit yield, or on a timer.</p>
 <p><strong>Who owns it:</strong> the runtime; everyone lives on one heavy thread</p>
-<p><strong>If it blocks:</strong> any blocking sys-call in a lightweight thread blocks the heavy thread. Everything stops.</p>
+<p><strong>If it blocks:</strong> any blocking syscall in a lightweight thread blocks the heavy thread. Everything stops.</p>
 <div class="exc-scene exc-scene--desk" data-scene="runtime-models_06"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 
 <div class="exc-scene exc-scene--phone" data-scene="runtime-models_06-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>

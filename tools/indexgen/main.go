@@ -720,7 +720,7 @@ func main() {
 				return nil
 			}
 			// Skip generated and navigation pages (non-articles).
-			if info.Name() == "index.md" || info.Name() == "blog.md" || info.Name() == "home.md" || info.Name() == "about.md" || info.Name() == "dashboards.md" || info.Name() == "first-nine.md" {
+			if info.Name() == "index.md" || info.Name() == "blog.md" || info.Name() == "home.md" || info.Name() == "about.md" || info.Name() == "dashboards.md" || info.Name() == "city.md" || info.Name() == "first-nine.md" {
 				return nil
 			}
 

@@ -168,6 +168,50 @@
 .tl9-floors .floor.is-hl .tint { fill: var(--t2); }
 .tl9-floors .floor.is-locked.is-hl .fill { opacity: 0; }
 
+/* the other articles of the section */
+.tl9-plan { margin: 1.4rem 0 1rem; padding: 0 .1rem 0 .5rem; }
+.tl9-plan p { margin: 0; }
+.tl9-plan__head { font-size: .75rem; font-weight: 600; margin-bottom: .4rem !important; }
+.tl9-plan__floor { position: relative; display: grid; gap: 10px; padding: 12px 12px 19px; }
+.tl9-plan svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tl9-plan .hatch { opacity: .35; }
+.md-typeset a.tl9-room, .tl9-room { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 60px; padding: 8px 9px; text-align: center; color: var(--ink); outline: none; }
+.tl9-room > * { position: relative; }
+.tl9-room > svg { position: absolute; }
+.tl9-room b { font-family: var(--md-code-font, "TL9 Plex Mono"), monospace; font-weight: 600; font-size: 14px; line-height: 1.3; overflow-wrap: break-word; hyphens: manual; }
+.tl9-room small { font-size: 13px; line-height: 1.35; color: var(--mute); }
+.tl9-room .fill { opacity: 0; transition: opacity .25s ease; }
+.tl9-room .tint { opacity: 0; transition: opacity .25s ease; }
+.tl9-room.is-near .tint { opacity: 1; fill: var(--side); }
+.tl9-room .near, .tl9-room.is-near small:not(.near) { display: none; }
+.tl9-room.is-near .near { display: block; color: var(--ink); }
+a.tl9-room:is(:hover, :focus-visible) .fill { opacity: .55; }
+a.tl9-room:is(:hover, :focus-visible) .tint { opacity: 1; }
+.tl9-room.is-soon { cursor: default; min-height: 44px; }
+/* the menu drawer on a narrow screen */
+.tl9-floors-level .tl9-plan { margin: .8rem .6rem .4rem; padding: 0; }
+/* the contents give way first: the box stays in view */
+@media screen and (min-width: 60em) {
+  .md-sidebar--secondary .tl9-plan { position: sticky; bottom: 0; z-index: 1; margin-bottom: 0; padding-top: .3rem; background: var(--paper); box-shadow: 0 -.4rem .4rem var(--paper); }
+}
+/* the title of the drawer keeps its height when the box stands under it */
+.tl9-floors-level > .md-nav__title { flex-shrink: 0; }
+a.tl9-room:focus-visible { outline: 2px solid var(--md-accent-fg-color, currentColor); outline-offset: 2px; border-radius: 6px; }
+
+/* an orbit around a plate: one dot is one article. The page about the series shows all orbits, the chosen section has its articles on the right */
+.orb .orbit { fill: none; stroke: var(--c); stroke-width: 1.2; stroke-dasharray: 2 4; stroke-linecap: round; opacity: .75; transition: opacity .25s ease; }
+.orb.is-here .orbit { opacity: 1; stroke-width: 1.6; }
+.orb .hit { fill: transparent; }
+.tl9-floors .orb a { cursor: pointer; outline: none; }
+.tl9-floors-page .orb { transition: opacity .35s ease .35s; }
+.tl9-floors-page[data-state="closed"] .orb { opacity: 0; pointer-events: none; transition: none; }
+.orb .dot { fill: var(--c); stroke: var(--cd); stroke-width: 1.3; transition: r .15s ease; }
+.orb .is-soon .dot { fill: var(--paper); stroke: var(--c); stroke-width: 1.6; }
+.orb .is-hl .dot, .orb a:hover .dot { r: 7.4px; stroke: var(--ink); }
+a.tl9-room.is-hl .tint { opacity: 1; }
+.tl9-floors-page .tl9-plan { position: absolute; left: calc(var(--w, 236px) + 14px); right: 0; margin: 0; padding: 0; }
+.tl9-plan__x { position: absolute; right: -6px; top: -10px; width: 40px; height: 40px; border: 0; background: none; font-size: 20px; line-height: 40px; color: var(--ink); cursor: pointer; }
+
 @media print { .tl9-floors, .tl9-floors-tab { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .tl9-floors *, .tl9-floors, .tl9-floors-tab, .tl9-floors-tab * { animation: none !important; transition: none !important; }

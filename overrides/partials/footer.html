@@ -1,9 +1,11 @@
 {#- Material 9.7.0 partials/footer.html. Change: previous and next stay inside one section of the nav, so the series
-    pages lead to each other and the top pages (home, blog, dashboards, about) to each other. -#}
+    pages lead to each other and the top pages (home, blog, dashboards, about) to each other. The other articles of a
+    section (front matter "section: N") are not in this chain: they lead back to the article of the block. -#}
+{% set own = page.meta.section if page.meta %}
 {% set nb = namespace(prev=page.previous_page, next=page.next_page) %}
-{% for i in range(20) %}
-  {% if nb.prev and nb.prev.parent != page.parent %}{% set nb.prev = nb.prev.previous_page %}{% endif %}
-  {% if nb.next and nb.next.parent != page.parent %}{% set nb.next = nb.next.next_page %}{% endif %}
+{% for i in range(nav.pages | length) %}
+  {% if nb.prev and (nb.prev.parent != page.parent or nb.prev.meta.section or (own and nb.prev.meta.block != own)) %}{% set nb.prev = nb.prev.previous_page %}{% endif %}
+  {% if nb.next and (nb.next.parent != page.parent or nb.next.meta.section or own) %}{% set nb.next = nb.next.next_page %}{% endif %}
 {% endfor %}
 <footer class="md-footer">
   {% if "navigation.footer" in features %}

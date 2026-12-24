@@ -24,6 +24,19 @@ Edit the generated files.
 - **Content**: Write your article. Translate the `ru` file if you want a Russian version.
     - *Note: If you delete the `ru` file, the language switcher will just disappear for that page.*
 
+### Another article of a section
+An article that grows from a block of The First Nine Guide is not a new block. Replace `block` in its frontmatter:
+
+```yaml
+section: 5
+grows_from: 2-off-cpu
+```
+
+- `section` is the number of the block. The article gets a dot on the blog map and on the page of the series, and a box next to the article of the block. There is nothing else to register.
+- `grows_from` is optional: the id of the heading in the article of the block. The box is lit while the reader is there. The id can differ between `en` and `ru`.
+- Publish both languages together, and only after the block itself.
+- `more_articles` in `mkdocs.yml` lists the sections with more articles to come. They get one box with a lock. Remove the number when the section is complete.
+
 ## 3. Build
 Run the build. It also regenerates the blog lists (`docs/en/blog.md`, `docs/ru/blog.md`) and the latest posts block from the article metadata. Commit those files together with your article.
 

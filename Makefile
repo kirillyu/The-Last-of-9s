@@ -15,6 +15,7 @@ all: build
 build:
 	cd tools/indexgen && go run main.go
 	$(MKDOCS) build
+	$(PYTHON) -B tools/check_release.py
 	@# Material pages in /ru/ may request /ru/sitemap.xml; provide a copy to avoid 404 spam.
 	@if [ -f site/sitemap.xml ]; then mkdir -p site/ru && cp -f site/sitemap.xml site/ru/sitemap.xml; fi
 

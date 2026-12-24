@@ -1,0 +1,21 @@
+{% set ru = i18n_page_locale == "ru" %}
+<template id="series-list">{% include "partials/series-floors.html" %}</template>
+<div class="city-view">
+  <a class="sky" href="index.html" data-icon="home" data-zone="meta">{{ "Главная" if ru else "Home" }}</a>
+  <a class="sky" href="first-nine.html" data-icon="nine">The First Nine</a>
+  {#- A building without a name is not announced yet. -#}
+  {% for slug, icon, height, teaser in [
+    ('second-nine', 'next', 9, 'The Second Nine'),
+    ('', 'radar', 9, ''),
+    ('', 'pulse', 9, '')
+  ] %}
+    {% if slug in config.extra.released_houses %}
+      {% set landing = nav.pages | selectattr('file.name', 'equalto', slug) | first %}
+      <a class="sky" href="{{ slug }}.html" data-icon="{{ icon }}" data-height="{{ landing.meta.series_floors | default(height) | e }}">{{ landing.title | e }}</a>
+    {% else %}
+      <span class="sky" aria-disabled="true" data-icon="{{ icon }}" data-height="{{ height }}">{{ teaser }}</span>
+    {% endif %}
+  {% endfor %}
+  <a class="sky" href="dashboards.html" data-icon="dash" data-zone="bridge">{{ "Дашборды" if ru else "Dashboards" }}</a>
+  <a class="sky" href="about.html" data-icon="about" data-zone="meta">{{ "Обо мне" if ru else "About" }}</a>
+</div>

@@ -75,9 +75,13 @@ markdown_extensions:
       permalink_title: Anchor link to this section
       toc_depth: 3
 
+hooks:
+  - overrides/release_hooks.py
+
 nav:
   - Home: index.md
   - Blog: blog.md
+  - Blog map: city.md
   - The First Nine:
     - Start here: first-nine.md
     - function-atomic-unit.md
@@ -108,10 +112,13 @@ plugins:
             Home: Главная
             Start here: Что это за серия
             Blog: Блог
+            Blog map: Карта блога
             Dashboards: Дашборды
             About: Обо мне
 
 extra:
+  # sections with more articles to come: one box with a lock, only next to an article that is already out
+  more_articles: [1, 2, 3, 4, 5, 6, 7, 8, 9]
   alternate:
     - name: English
       link: /The-Last-of-9s/
@@ -147,3 +154,4 @@ extra_javascript:
   - assets/scripts/runtime-sheet.js
   - assets/scripts/sketch.js
   - assets/scripts/series-floors.js
+  - assets/scripts/section-articles.js

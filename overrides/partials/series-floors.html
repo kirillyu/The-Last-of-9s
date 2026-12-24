@@ -1,12 +1,12 @@
 {#- The map of The First Nine Guide as a bookmark that opens into a stack of floors.
-    Code: assets/scripts/series-floors.js, assets/styles/series-floors.css. All texts of the map are here, one set per
+    Code: assets/scripts/series-floors.js, section-articles.js, assets/styles/series-floors.css. All texts of the map are here, one set per
     language. The nav stays hidden until the script has drawn it; without the script the usual list is the map. -#}
 {% set ru = i18n_page_locale == "ru" %}
 {#- A block is live when a page with its number (front matter "block: N") is in the navigation: the first script
     below lists such pages with their titles. So a locked plate comes alive by itself on the day the article joins
     the site. -#}
 <div class="tl9-floors-slot">
-<nav class="tl9-floors" data-state="closed" data-current="{{ page.meta.block | default(0) }}" aria-label="The First Nine Guide" hidden>
+<nav class="tl9-floors" data-state="closed" data-current="{{ page.meta.block | default(page.meta.section) | default(0) }}"{% if page.meta.section %} data-article="{{ page.file.name }}"{% endif %} aria-label="The First Nine Guide" hidden>
 <script type="application/json" class="tl9-floors__pages">{ {%- for p in nav.pages if p.meta and p.meta.block -%}"{{ p.meta.block }}": {{ p.title | tojson }}{{ "," if not loop.last }}{%- endfor -%} }</script>
 {% if ru %}{% raw %}
 <script type="application/json">{
@@ -17,6 +17,7 @@
     "motto": "Путь приложения от создания до первого инцидента в проде.",
     "here": "Вы здесь", "block": "Блок", "of": "из", "nine": "Девять блоков", "aboutHint": "страница о серии", "soon": "скоро",
     "open": "Открыть карту серии", "close": "Свернуть карту серии",
+    "articles": { "head": "Статьи раздела", "section": "Раздел «{}»", "main": "основная статья", "here": "вы здесь", "back": "вернуться к месту «{}»", "toArticle": "вернуться в статью", "read": "читать", "near": "в тему", "soon": "Скоро ещё статьи", "close": "Закрыть" },
     "zones": { "app": "разработка", "deploy": "деплой", "bridge": "мост в ОС", "os": "ОС" }
   },
   "blocks": [
@@ -40,6 +41,7 @@
     "motto": "The path of an application from its creation to its first incident in production.",
     "here": "You are here", "block": "Block", "of": "of", "nine": "Nine blocks", "aboutHint": "the page about the series", "soon": "soon",
     "open": "Open the map of the series", "close": "Fold the map of the series",
+    "articles": { "head": "In this section", "section": "Section: {}", "main": "main article", "here": "you are here", "back": "back to “{}”", "toArticle": "back to the article", "read": "read", "near": "on this topic", "soon": "More articles soon", "close": "Close" },
     "zones": { "app": "development", "deploy": "deploy", "bridge": "bridge", "os": "OS" }
   },
   "blocks": [
@@ -55,5 +57,14 @@
   ]
 }</script>
 {% endraw %}{% endif %}
+{#- The other articles of the sections: pages with "section: N" in the front matter. A section from more_articles
+    (mkdocs.yml) gets one box with a lock next to them. The names of planned articles are never on the site. -#}
+{%- set others = nav.pages | selectattr('meta.section') | list %}
+{%- if others %}
+<script type="application/json" class="tl9-floors__articles">{ {%- for n, posts in others | groupby('meta.section') -%}
+"{{ n }}": { "more": {{ (n in config.extra.more_articles) | tojson }}, "posts": [
+{%- for p in posts %}{ "slug": {{ p.file.name | tojson }}, "title": {{ p.title | tojson }}, "from": {{ p.meta.grows_from | default('') | tojson }} }{{ ", " if not loop.last }}{% endfor -%}
+] }{{ ", " if not loop.last }}{%- endfor -%} }</script>
+{%- endif %}
 </nav>
 </div>

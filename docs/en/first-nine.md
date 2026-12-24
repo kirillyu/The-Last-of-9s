@@ -20,7 +20,7 @@ Nine blocks about the path of one application: from its creation to its first in
 
 ## What the first nine is
 
-The First Nine is the first step. It gives confidence at the local level: one application, one container, one node. After the series you know where to look and what to check it with.
+The First Nine is the first step. It gives confidence at the local level: one application, one container, one node. After the series you know where to look and how to check it.
 
 The series is written for two sides at once: for developers and for systems engineers. Performance and availability live on both sides.
 

@@ -25,13 +25,13 @@ Now it's time to ship to production. And of course, into a container. Let's see 
 
 2) Tuned - remove CPU limits (no quota: cpu.max = max) and keep base resources: no CFS throttling, less jitter.
 
-3) Ideal - aligned requests/parallelism with memory limits.
+3) Ideal - requests aligned with parallelism, plus memory limits.
 
 On the right of each diagram I show thread behavior, parallelism, and mapping to heavy OS threads.
 
 **Why remove CPU limits?**
 
-- Simplified: the kernel artificially slows the process (CFS throttling). Latency spikes and short bursts starve for CPU.
+- Put simply: the kernel artificially slows the process (CFS throttling). Latency spikes, and short bursts starve for CPU.
 - What stays: cpu.requests (Kubernetes target share) plus memory.requests and memory.limits.
 
 (There will be a dedicated post, but feel free to argue in the comments.)
@@ -46,27 +46,27 @@ When CPU usage is uncontrolled and can eat the whole node. Limits are justified 
 
 I wrote a [post](https://t.me/r9yo11yp9e/14) (in Russian) about JVM tuning before; here is the short version.
 
-<div class="rt-sheet" data-sheet="jvm11"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
+<div class="rt-sheet" data-sheet="jvm11"><noscript>Diagram: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
-JVM sees a 2 CPU limit and sizes its parallelism accordingly: GC and ForkJoinPool. The problem may look like this: throttling during warm-up, latency spikes, off-heap leaks.
+The JVM sees a 2 CPU limit and sizes its parallelism accordingly: GC and ForkJoinPool. The problems look like this: throttling during warm-up, latency spikes, off-heap leaks.
 
 **Remove throttling**
 
-In container B we remove limits. Trap: without limits JVM assumes the whole node. availableProcessors() becomes 128 and the runtime spawns a massive number of threads. Context switching explodes and performance degrades. The app tries to use 128 cores with a 1 CPU guarantee.
+In container B we remove limits. Trap: without limits the JVM assumes it has the whole node. availableProcessors() becomes 128 and the runtime spawns a massive number of threads. Context switching explodes and performance degrades. The app tries to use 128 cores with a 1 CPU guarantee.
 
 **Ideal deployment**
 
-Remove limits, but tell JVM the real budget. Set -XX:ActiveProcessorCount=1 (equals requests). JVM aligns its internal parallelism and avoids thread explosion. Also tune memory (-XX:MaxRAMPercentage, -XX:MaxMetaspaceSize) to avoid OOM killer.
+Remove limits, but tell the JVM the real budget. Set -XX:ActiveProcessorCount=1 (equals requests). The JVM aligns its internal parallelism and avoids a thread explosion. Also tune memory (-XX:MaxRAMPercentage, -XX:MaxMetaspaceSize) to avoid the OOM killer.
 
 ***
 
 ## Java Virtual Machine 21+ (Virtual Threads)
 
-Add a note on JVM with virtual threads.
+Let's add a note on the JVM with virtual threads.
 
-<div class="rt-sheet" data-sheet="jvm21"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
+<div class="rt-sheet" data-sheet="jvm21"><noscript>Diagram: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
@@ -88,7 +88,7 @@ This aligns runtime parallelism with guaranteed resources.
 
 ## Go
 
-<div class="rt-sheet" data-sheet="go"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
+<div class="rt-sheet" data-sheet="go"><noscript>Diagram: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
@@ -100,13 +100,13 @@ Remove limits. Trap: without limits GOMAXPROCS equals the number of node cores, 
 
 **Ideal deployment**
 
-Set GOMAXPROCS=1 (from requests). Set GOMEMLIMIT to 70-90% of memory limit because Go ignores memory.limit. It is a soft limit, it does not protect from OOM. For automation, use automemlimit. The runtime respects container boundaries and behaves predictably.
+Set GOMAXPROCS=1 (from requests). Set GOMEMLIMIT to 70-90% of memory limit because Go ignores memory.limit. GOMEMLIMIT is a soft limit, it does not protect from OOM. For automation, use automemlimit. The runtime respects container boundaries and behaves predictably.
 
 ***
 
 ## Node.js 18+/20+
 
-<div class="rt-sheet" data-sheet="node"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
+<div class="rt-sheet" data-sheet="node"><noscript>Diagram: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
@@ -124,7 +124,7 @@ The right answer is scale-out. Keep process count aligned with requests. This yi
 
 ## Python 3.8+ (Gunicorn / Uvicorn)
 
-<div class="rt-sheet" data-sheet="python"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
+<div class="rt-sheet" data-sheet="python"><noscript>Diagram: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
@@ -144,7 +144,7 @@ Remove limits. Trap: C libraries (NumPy, Pandas, OpenCV) may see 128 cores and p
 
 ## Ruby 3+
 
-<div class="rt-sheet" data-sheet="ruby"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
+<div class="rt-sheet" data-sheet="ruby"><noscript>Diagram: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
@@ -160,13 +160,13 @@ Set it explicitly:
 
 - WEB_CONCURRENCY=1 (from requests) - worker processes.
 - RAILS_MAX_THREADS=5 - thread pool size per worker: more for I/O-bound, fewer for CPU-bound.
-- For Unicorn and Sidekiq, set worker/worker concurrency explicitly as well.
+- For Unicorn and Sidekiq, set workers/concurrency explicitly as well.
 
 ***
 
 ## PHP-FPM 7.4+
 
-<div class="rt-sheet" data-sheet="php"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
+<div class="rt-sheet" data-sheet="php"><noscript>Diagram: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
@@ -174,7 +174,7 @@ PHP-FPM runs in dynamic mode by default, creating and removing child processes a
 
 **Remove throttling**
 
-Remove limits. PHP-FPM itself does not explode. Trap: if a library queries CPU via getconf _NPROCESSORS_ONLN, it will see all 128 cores.
+Remove limits. PHP-FPM itself does not explode. Trap: if a library asks for the CPU count via getconf _NPROCESSORS_ONLN, it will see all 128 cores.
 
 **Ideal deployment**
 
@@ -187,7 +187,7 @@ This yields stable and predictable behavior. PHP-FPM is harder to instrument due
 
 ## .NET 6+
 
-<div class="rt-sheet" data-sheet="dotnet"><noscript>Scheme: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
+<div class="rt-sheet" data-sheet="dotnet"><noscript>Diagram: what the runtime sees in each deploy option. JavaScript is needed to view it.</noscript></div>
 
 **Naive deployment**
 
@@ -195,7 +195,7 @@ This yields stable and predictable behavior. PHP-FPM is harder to instrument due
 
 **Remove throttling**
 
-Remove limits. Trap: .NET sees all host cores and inflates ThreadPool. You get a 1 CPU guarantee but plan for 128.
+Remove limits. Trap: .NET sees all host cores and inflates ThreadPool. The app gets a 1 CPU guarantee but plans for 128.
 
 **Ideal deployment**
 
@@ -210,7 +210,7 @@ I once tried to build a subjective runtime score table. Now I believe it is impo
 
 ***
 
-I will keep updating this article as a living cheat sheet. If you spot issues or gaps, leave comments.
+I will keep updating this article as a living cheat sheet. If you spot issues or gaps, leave a comment.
 
 > Next: we finally define **[what a "heavy thread" is and how to live with it](application-footprint.md)**.
 >

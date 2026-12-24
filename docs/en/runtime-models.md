@@ -17,7 +17,7 @@ block: 2
 
 In the previous part we discussed the atom of code - the function. We saw how complexity and characteristics affect performance.
 
-But real systems execute not one, but thousands and tens of thousands of functions at the same time. Who manages that chaos? The answer is the **runtime model**. The choice of model is a foundation of software architecture.
+But real systems run not one function but thousands, even tens of thousands, at the same time. Who manages that chaos? The answer is the **runtime model**. The choice of model is the foundation of software architecture.
 
 Each model answers two questions:
 
@@ -34,17 +34,17 @@ One of the oldest models:
 
 > one request - one thread - request completes - thread dies.
 
-**Who owns it:** application code creates heavy threads and forgets them
+**Who owns it:** application code creates heavy threads and forgets about them
 
 **Weight:** 1-8 MB of address space per stack, but usually only a few KB or tens of KB in RAM; creation ~100 microseconds
 
 **If it blocks:** the thread sleeps and holds its memory, other threads keep working
 
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_02"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_02"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_02-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_02-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-**Use it if:** legacy monolith at 3 RPS - otherwise no.
+**Use it if:** legacy monolith at 3 RPS - otherwise don't.
 
 ***
 
@@ -56,9 +56,9 @@ A logical evolution. We remove creation/destruction overhead, keep a fixed pool 
 
 **If it blocks:** the thread hangs, the queue grows
 
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_03"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_03"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_03-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_03-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 **Use it if:** mixed load (CPU + I/O), you want transparency, and you hate "modern" trends.
 
@@ -78,9 +78,9 @@ A radical shift. Instead of an army of workers you have one fast **event loop** 
 
 **If it blocks:** the whole application freezes
 
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_eventloop-desk"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_eventloop-desk"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_eventloop-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_eventloop-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 **Use it if:** mostly I/O with minimal CPU.
 
@@ -88,15 +88,15 @@ A radical shift. Instead of an army of workers you have one fast **event loop** 
 
 ## 4. Fibers
 
-Not a separate model but an approach that upgrades the event loop (and beyond), partially solving callback hell. Logic is written inside lightweight fibers. The loop still orchestrates everything, but instead of callbacks it resumes the right fiber. When a fiber hits I/O it yields, keeping the code linear. Fibers can call each other following business logic rather than runtime logic.
+Not a separate model but an approach that upgrades the event loop (among other things), partially solving callback hell. Logic is written inside lightweight fibers. The loop still orchestrates everything, but instead of callbacks it resumes the right fiber. When a fiber hits I/O it yields, keeping the code linear. Fibers can call each other following business logic rather than runtime logic.
 
 **Who owns it:** more control for the developer, but the runtime still drives
 
 **If it blocks:** it blocks the loop as well
 
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_05"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_05"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_05-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_05-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 **Use it if:** you want clean async in an I/O service.
 
@@ -110,9 +110,9 @@ An older model and the ancestor of many new ones. Many lightweight threads live 
 
 **If it blocks:** any blocking syscall in a lightweight thread blocks the heavy thread. Everything stops.
 
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_06"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_06"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_06-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_06-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 **Use it if:** a prototype, small script, lab project.
 
@@ -120,17 +120,17 @@ An older model and the ancestor of many new ones. Many lightweight threads live 
 
 ## 6. Virtual threads
 
-A game changer. The evolution of green threads. Millions of lightweight threads managed by the runtime scheduler and executed on a small pool of heavy threads. The key win is blocking behavior.
+A game changer. The evolution of green threads. Millions of lightweight threads managed by the runtime scheduler and executed on a small pool of heavy threads. The key win is how it handles blocking.
 
-**Who owns it:** the runtime creates lightweight threads and schedules them onto a heavy pool
+**Who owns it:** the runtime creates lightweight threads and schedules them onto a pool of heavy threads
 
 **If it blocks:** when a lightweight thread initiates I/O, the scheduler parks it and runs another. Heavy threads do not idle.
 
 Not every blocking call releases the heavy thread: native code and reading a file hold it.
 
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_07"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_07"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_07-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_07-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 **Use it if:** modern high-load systems with many network calls. But still use mutexes, timeouts, and fail-fast to avoid millions of parked threads.
 
@@ -151,9 +151,9 @@ Principles:
 
 **If it blocks:** it blocks itself and the worker thread under it. If there are more such actors than threads in the pool, the whole pool stops
 
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_08"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_08"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_08-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_08-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 **Use it if:** you need high resilience and a ready-made framework. Works for microservices and internal service architecture.
 
@@ -161,9 +161,9 @@ Principles:
 
 ## Summary table
 
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_09"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_09"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_09-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_09-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 ***
 

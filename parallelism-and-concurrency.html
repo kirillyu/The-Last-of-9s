@@ -1,0 +1,1678 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The First Nine Guide, block 6: where concurrency turns into a CPU queue and throttling">
+      
+      
+        <meta name="author" content="Kirill Yu">
+      
+      
+        <link rel="canonical" href="https://kirillyu.github.io/The-Last-of-9s/parallelism-and-concurrency.html">
+      
+      
+        <link rel="prev" href="application-footprint.html">
+      
+      
+        <link rel="next" href="dashboards.html">
+      
+      
+        
+          <link rel="alternate" href="parallelism-and-concurrency.html" hreflang="en">
+        
+          <link rel="alternate" href="ru/parallelism-and-concurrency.html" hreflang="ru">
+        
+      
+      
+      <link rel="icon" href="assets/brand/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
+    
+    
+      
+        <title>Concurrency and parallelism: CPU - The Last of 9s</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.618322db.min.css">
+      
+        
+        <link rel="stylesheet" href="assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="assets/styles/series-floors.css">
+    
+      <link rel="stylesheet" href="assets/styles/sketch.css">
+    
+      <link rel="stylesheet" href="assets/styles/fonts.css">
+    
+      <link rel="stylesheet" href="assets/styles/brand.css">
+    
+      <link rel="stylesheet" href="assets/styles/layout.css">
+    
+      <link rel="stylesheet" href="assets/styles/components.css">
+    
+      <link rel="stylesheet" href="assets/styles/excalidraw-scene.css">
+    
+      <link rel="stylesheet" href="assets/styles/runtime-sheet.css">
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "955384267f14438aaadefe23ce262610"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+  <script>
+    // Ensure language selector links always navigate (base-path safe).
+    // Registered early (in <head>) so it can win against later event handlers.
+    (() => {
+      window.addEventListener(
+        "click",
+        (e) => {
+          const target = e.target;
+          if (!(target instanceof Element)) return;
+          const link = target.closest("a.md-select__link");
+          if (!link) return;
+          const href = link.getAttribute("href");
+          if (!href || href.startsWith("javascript:")) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          window.location.href = link.href;
+        },
+        true
+      );
+    })();
+  </script>
+  <script>
+    // TL9: add static social icons to header (GitHub / LinkedIn / Telegram).
+    // URLs are taken from the About page "Contacts" section.
+    (() => {
+      const SOCIAL = [
+        { name: "GitHub", href: "https://github.com/kirillyu", svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>' },
+        { name: "LinkedIn", href: "https://www.linkedin.com/in/kirillyu/", svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14Zm-11.75 7H5.5v9h1.75v-9ZM6.38 7.25A1.13 1.13 0 0 0 7.5 6.12 1.12 1.12 0 0 0 6.38 5 1.12 1.12 0 0 0 5.25 6.12c0 .62.5 1.13 1.13 1.13ZM19 13.75c0-2.02-1.08-3.25-2.82-3.25-1.25 0-1.97.69-2.32 1.18V10H12.1v9h1.75v-4.72c0-1.24.63-1.99 1.7-1.99 1.05 0 1.45.74 1.45 1.99V19H19v-5.25Z"/></svg>' },
+        { name: "Telegram", href: "https://t.me/r9yo11yp9e", svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.04 15.55 8.9 19.2c.55 0 .8-.24 1.1-.53l2.64-2.52 5.47 4c1 .55 1.72.26 1.98-.93l3.6-16.9c.35-1.64-.6-2.28-1.64-1.9L1.9 9.3c-1.58.62-1.56 1.5-.28 1.9l5.46 1.7 12.67-7.98c.6-.36 1.15-.16.7.2L9.04 15.55Z"/></svg>' },
+      ];
+
+      const buildWrap = () => {
+        const wrap = document.createElement("div");
+        wrap.className = "md-header__option tl9-header-social";
+        wrap.setAttribute("aria-label", "Social links");
+
+        for (const item of SOCIAL) {
+          const a = document.createElement("a");
+          a.className = "md-header__button tl9-social-btn";
+          a.href = item.href;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.setAttribute("aria-label", item.name);
+          a.title = item.name;
+          a.innerHTML = item.svg;
+          wrap.appendChild(a);
+        }
+        return wrap;
+      };
+
+      const findAnchor = (header) => {
+        if (!header) return null;
+        return (
+          header.querySelector('label[for="__search"]') ||
+          header.querySelector('[data-md-component="header-search"]') ||
+          header.querySelector('.md-search') ||
+          header.querySelector('.md-header__option')
+        );
+      };
+
+      const ensure = () => {
+        const header = document.querySelector(".md-header__inner");
+        if (!header) return false;
+        if (header.querySelector(".tl9-header-social")) return true;
+
+        const wrap = buildWrap();
+        const anchor = findAnchor(header);
+        if (anchor && anchor.parentElement) {
+          anchor.parentElement.insertBefore(wrap, anchor);
+        } else {
+          header.appendChild(wrap);
+        }
+        return true;
+      };
+
+      const run = () => {
+        if (ensure()) return;
+        // Retry a few times: Material builds header async on some pages.
+        let tries = 0;
+        const t = setInterval(() => {
+          tries += 1;
+          if (ensure() || tries > 20) clearInterval(t);
+        }, 100);
+      };
+
+      const watch = () => {
+        const root = document.body;
+        if (!root) return;
+        const observer = new MutationObserver(() => {
+          if (!document.querySelector(".tl9-header-social")) {
+            run();
+          }
+        });
+        observer.observe(root, { childList: true, subtree: true });
+      };
+
+      document.addEventListener("DOMContentLoaded", () => {
+        run();
+        watch();
+      }, { once: true });
+      document.addEventListener("navigation.instant", run);
+      window.addEventListener("pageshow", run);
+      if (document.readyState !== "loading") {
+        run();
+        watch();
+      }
+    })();
+  </script>
+  <script>
+    // The site opens in the dark theme. Earlier the theme button had three options: auto, light, dark.
+    // A saved light theme stays light, other old values are dropped, so those readers get the default.
+    (() => {
+      try {
+        const saved = __md_get("__palette");
+        if (!saved || !saved.color || !saved.color.media) return;
+        if (saved.color.media === "(prefers-color-scheme: light)") {
+          __md_set("__palette", { index: 1, color: { media: "", scheme: "default", primary: "blue-grey", accent: "green" } });
+        } else {
+          localStorage.removeItem(__md_scope.pathname + ".__palette");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  
+  
+  
+  
+  
+  
+    
+  
+  
+    <meta property="og:title" content="Concurrency and parallelism: CPU">
+    <meta name="twitter:title" content="Concurrency and parallelism: CPU">
+  
+  
+    <meta property="og:description" content="The First Nine Guide, block 6: where concurrency turns into a CPU queue and throttling">
+    <meta name="twitter:description" content="The First Nine Guide, block 6: where concurrency turns into a CPU queue and throttling">
+  
+  
+    <meta property="og:url" content="https://kirillyu.github.io/The-Last-of-9s/parallelism-and-concurrency.html">
+  
+  <meta property="og:site_name" content="The Last of 9s">
+  <meta property="og:type" content="website">
+  
+    <meta property="og:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/brand/og-image.png">
+    <meta name="twitter:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/brand/og-image.png">
+  
+  <meta name="twitter:card" content="summary">
+
+  <link rel="stylesheet" href="assets/styles/parallelism-and-concurrency_scenes.css"></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="green">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#concurrency-and-parallelism-cpu" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="index.html" title="The Last of 9s" class="md-header__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
+      
+  <img src="assets/brand/logo-header.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            The Last of 9s
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Concurrency and parallelism: CPU
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="green"  aria-label="Switch to light theme"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light theme" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="green"  aria-label="Switch to dark theme"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark theme" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="parallelism-and-concurrency.html" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="ru/parallelism-and-concurrency.html" hreflang="ru" class="md-select__link">
+              Русский
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+
+    <div class="md-header__option tl9-header-social" aria-label="Social links">
+      <a class="md-header__button tl9-social-btn" href="https://github.com/kirillyu" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+      <a class="md-header__button tl9-social-btn" href="https://www.linkedin.com/in/kirillyu/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14Zm-11.75 7H5.5v9h1.75v-9ZM6.38 7.25A1.13 1.13 0 0 0 7.5 6.12 1.12 1.12 0 0 0 6.38 5 1.12 1.12 0 0 0 5.25 6.12c0 .62.5 1.13 1.13 1.13ZM19 13.75c0-2.02-1.08-3.25-2.82-3.25-1.25 0-1.97.69-2.32 1.18V10H12.1v9h1.75v-4.72c0-1.24.63-1.99 1.7-1.99 1.05 0 1.45.74 1.45 1.99V19H19v-5.25Z"/></svg>
+      </a>
+      <a class="md-header__button tl9-social-btn" href="https://t.me/r9yo11yp9e" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.04 15.55 8.9 19.2c.55 0 .8-.24 1.1-.53l2.64-2.52 5.47 4c1 .55 1.72.26 1.98-.93l3.6-16.9c.35-1.64-.6-2.28-1.64-1.9L1.9 9.3c-1.58.62-1.56 1.5-.28 1.9l5.46 1.7 12.67-7.98c.6-.36 1.15-.16.7.2L9.04 15.55Z"/></svg>
+      </a>
+    </div>
+
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="index.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="blog.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Blog
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="city.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Blog map
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="first-nine.html" class="md-tabs__link">
+          
+  
+  
+  The First Nine
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="dashboards.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Dashboards
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="about.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  About
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="index.html" title="The Last of 9s" class="md-nav__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
+      
+  <img src="assets/brand/logo-header.svg" alt="logo">
+
+    </a>
+    The Last of 9s
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="blog.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Blog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="city.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Blog map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The First Nine
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The First Nine
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="first-nine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="function-atomic-unit.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Function: the atomic unit of code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="runtime-models.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime models: running thousands of functions at once
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="inner-architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typical web-application inner architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ideal-deployment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ideal application deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="application-footprint.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application footprint in operating system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concurrency and parallelism: CPU
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="parallelism-and-concurrency.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concurrency and parallelism: CPU
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#concurrency-and-parallelism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concurrency and parallelism
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#meet-cfs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Meet CFS
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Meet CFS">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cgroup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cgroup and limit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kinds-of-waiting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kinds of waiting
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#limit-throttling-and-psi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limit, throttling and PSI
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#concurrency-above-or-below-parallelism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concurrency above or below parallelism
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-the-queue-lives-runtimes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where the queue lives: runtimes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#micro-bursts-and-storms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Micro-bursts and storms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-to-watch-in-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What to watch in metrics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#so-where-did-the-900-ms-come-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        So, where did the 900 ms come from
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next: memory
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="dashboards.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="about.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#concurrency-and-parallelism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concurrency and parallelism
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#meet-cfs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Meet CFS
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Meet CFS">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cgroup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cgroup and limit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kinds-of-waiting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kinds of waiting
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#limit-throttling-and-psi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limit, throttling and PSI
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#concurrency-above-or-below-parallelism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concurrency above or below parallelism
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-the-queue-lives-runtimes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where the queue lives: runtimes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#micro-bursts-and-storms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Micro-bursts and storms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-to-watch-in-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What to watch in metrics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#so-where-did-the-900-ms-come-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        So, where did the 900 ms come from
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next: memory
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  <div class="tl9-floors-slot">
+<nav class="tl9-floors" data-state="closed" data-current="6" aria-label="The First Nine Guide" hidden>
+<script type="application/json" class="tl9-floors__pages">{"1": "Function: the atomic unit of code","2": "Runtime models: running thousands of functions at once","3": "Typical web-application inner architecture","4": "Ideal application deployment","5": "Application footprint in operating system","6": "Concurrency and parallelism: CPU"}</script>
+
+<script type="application/json">{
+  "home": "first-nine.html",
+  "t": {
+    "series": "The First Nine",
+    "about": "The series",
+    "motto": "The path of an application from its creation to its first incident in production.",
+    "here": "You are here", "block": "Block", "of": "of", "nine": "Nine blocks", "aboutHint": "the page about the series", "soon": "soon",
+    "open": "Open the map of the series", "close": "Fold the map of the series",
+    "articles": { "head": "In this section", "section": "Section: {}", "main": "main article", "here": "you are here", "back": "back to “{}”", "toArticle": "back to the article", "read": "read", "near": "on this topic", "soon": "More articles soon", "close": "Close" },
+    "zones": { "app": "development", "deploy": "deploy", "bridge": "bridge", "os": "OS" }
+  },
+  "blocks": [
+    { "n": 1, "zone": "app", "name": "Function", "note": "computes or waits for I/O", "text": "A request calls functions. We look at how much a function computes, what it waits for (disk, network, database) and whether it is safe to run in parallel.", "href": "function-atomic-unit.html" },
+    { "n": 2, "zone": "app", "name": "Runtime", "note": "what if a thread blocks?", "text": "There are thousands of functions, and something runs them. We look at who drives the threads and what happens to the other requests when one thread blocks.", "href": "runtime-models.html" },
+    { "n": 3, "zone": "app", "name": "Architecture", "note": "layers and pools inside a service", "text": "A request goes through the layers of the application. We look at the parts a service is made of inside and where it has its own pools.", "href": "inner-architecture.html" },
+    { "n": 4, "zone": "deploy", "name": "Deployment", "note": "limits and throttling", "text": "The application goes into a container. We look at how many cores the runtime sees, what it knows about the limits and where throttling comes from.", "href": "ideal-deployment.html" },
+    { "n": 5, "zone": "bridge", "name": "Footprint", "note": "on-CPU or off-CPU", "text": "The bridge from the application to the OS. We learn to tell from metrics where work waits: in the application or in the system.", "href": "application-footprint.html" },
+    { "n": 6, "zone": "os", "name": "CPU", "note": "the run queue", "text": "A request waits for CPU: in the run queue or under throttling.", "href": "parallelism-and-concurrency.html" },
+    { "n": 7, "zone": "os", "name": "Memory", "note": "reclaim or OOM kill", "text": "A request waits while the kernel frees memory. If there is nothing to free, the kernel kills the process.", "href": "memory.html" },
+    { "n": 8, "zone": "os", "name": "Disk", "note": "readahead and fsync", "text": "A request waits for the disk: while it reads an extra readahead window and while it confirms fsync().", "href": "disk.html" },
+    { "n": 9, "zone": "os", "name": "Network", "note": "queues and retransmits", "text": "A request and its response wait in kernel queues on the packet path. A full queue silently drops the packet.", "href": "network.html" }
+  ]
+}</script>
+
+</nav>
+</div>
+  
+    
+    <p class="tl9-series">The First Nine Guide · Block 6 of 9</p>
+  
+  
+                  
+
+
+
+<h1 id="concurrency-and-parallelism-cpu">Concurrency and parallelism: CPU<a class="headerlink" href="#concurrency-and-parallelism-cpu" title="Anchor link to this section">&para;</a></h1>
+<hr />
+<p><img alt="Illustration" src="assets/first-nine/heroes/v3/parallelism-and-concurrency_cover.webp" /></p>
+<p>We start a new section with a puzzle. An application runs on the CPU in one thread: it does 10 operations per second, and each one needs 100 ms of CPU. We give the application 10 threads and expect 100 operations per second. But we get the same 10 operations per second, and each one now takes a full second instead of 100 ms. Concurrency grew 10 times, and parallelism did not grow at all. Where did the 900 ms come from?</p>
+<p>Even if the answer looks obvious, read to the end. By the end of the article we will have not just the answer to one puzzle, but a way to find these 900 ms in any service.</p>
+<hr />
+<p>In the previous article, <a href="application-footprint.html">Application footprint in operating system</a>, we looked at how an application talks to the kernel: syscalls, thread states, WCHAN and PSI. It was a view of all resources at once.</p>
+<p>Now let's talk about specific resources. And first in line is my favorite resource: CPU.</p>
+<p>We know that work comes in different kinds, <a href="application-footprint.html#anatomy-of-work-on-cpu-and-off-cpu">On-CPU and Off-CPU</a>, but the work that uses CPU always lives inside an OS thread. A goroutine, a virtual thread or a callback in an event loop gets the CPU only through some OS thread.</p>
+<hr />
+<h2 id="concurrency-and-parallelism">Concurrency and parallelism<a class="headerlink" href="#concurrency-and-parallelism" title="Anchor link to this section">&para;</a></h2>
+<p>Let me set a few definitions first, so that everyone knows what I mean.</p>
+<p><strong>Concurrency</strong> is how much work the application tries to run at the same time. We will look at it from the kernel side: these are OS threads that want CPU right now. Concurrency also exists on higher levels, inside the application itself: requests in a queue, goroutines, virtual threads. It does not always reach the kernel, and below we will see where it gets stuck.</p>
+<p><strong>Parallelism</strong> is how many cores you have: things can really happen in parallel only on different cores. You can get cores as a compute resource in different ways, with restrictions or with delays. But as long as the cores are there, you have this parallelism. From here on we count cores in CPU, like Kubernetes does: 1 CPU is one core.</p>
+<p>When concurrency is bigger than parallelism, the extra work waits. Below are some addictive little diagrams. They show it all by themselves with a clear example.</p>
+<hr />
+<h2 id="meet-cfs">Meet CFS<a class="headerlink" href="#meet-cfs" title="Anchor link to this section">&para;</a></h2>
+<p>But before we start, let's get to know who we are dealing with. First in line is the Linux scheduler: it decides which thread runs, when, and on which core. It is called <a href="https://docs.kernel.org/scheduler/sched-design-CFS.html">CFS</a> (Completely Fair Scheduler). Since Linux 6.6 the selection algorithm is called <a href="https://docs.kernel.org/scheduler/sched-eevdf.html">EEVDF</a>, but the limits still work the old way, so below I just call it CFS.</p>
+<p>OS threads that want to do something on a CPU (state <code>R</code>, we covered <a href="application-footprint.html#0-process-states-running-vs-blocked">thread states</a> in the previous article) wait in a queue called the runqueue. Every core has its own runqueue. And here is what CFS does with these threads:</p>
+<ul>
+<li><strong>Routing.</strong> A thread wakes up and wants CPU. CFS picks a core for it and puts it into the runqueue of that core.</li>
+<li><strong>Time slicing.</strong> If the runqueue of one core has several threads, CFS does not wait until the current one finishes. It lets each of them run for a short slice and tries to pick the one that got less CPU than the others so far. This is where the Fair in the name comes from.</li>
+</ul>
+<h3 id="cgroup">cgroup and limit<a class="headerlink" href="#cgroup" title="Anchor link to this section">&para;</a></h3>
+<p>Linux can put processes into a group and limit the resources of that group. Such a group is called a <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">cgroup</a>. Every container in Kubernetes lives in a cgroup, but a cgroup can exist without a container too: for example, this is how systemd limits its services.</p>
+<p>For CPU, a cgroup has a <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html#cpu-interface-files">limit</a>: how much CPU time its threads can use per period. The default period is 100 ms. For example, the well-known <code>limits: 2</code> in Kubernetes becomes <code>cpu.max 200000 100000</code>, which means "please give me 200 ms of CPU time in every period (100 ms)". And <code>limits: 2</code> is not two specific physical cores, it is time on any cores.</p>
+<p>There may be no limit at all. Without <code>limits</code>, <code>cpu.max</code> says <code>max 100000</code>: this cgroup has no limit. <code>requests</code> works in a different way: it sets the weight of the group (<code>cpu.weight</code>), and this weight matters only when neighbors fight for CPU.</p>
+<p>The simplest example. A limit of half a core, <code>cpu.max 50000 100000</code>, and one thread that always wants to work. For the first 50 ms CFS lets it use the CPU, and then it makes the thread wait until the next period, even if the core stays empty. This waiting is called throttling. And finally, the first addictive diagram!</p>
+<div class="cpu-sim" data-scene="half"><noscript>Diagram: one thread with a 0.5 CPU limit, 50 ms of work and 50 ms of throttling in every period. JavaScript is required.</noscript></div>
+
+<h3 id="kinds-of-waiting">Kinds of waiting<a class="headerlink" href="#kinds-of-waiting" title="Anchor link to this section">&para;</a></h3>
+<p>You can wait for CPU for two reasons. From the outside they look alike, but they work differently.</p>
+<ul>
+<li><strong>Queue for a core (runqueue).</strong> The core is busy with another thread. Our thread is in state <code>R</code>, sits in the runqueue and waits. Meanwhile <a href="application-footprint.html#1-psi-overview">PSI</a> grows.</li>
+<li><strong>Throttling.</strong> The limit for the period is used up. The thread is also in <code>R</code>, but CFS makes all threads of this cgroup wait until the next period, even if cores are free. PSI grows too. Whether we hit the limit is shown by the <code>container_cpu_cfs_throttled_periods_total</code> metric, more on it below.</li>
+</ul>
+<p>What does the application see in both cases? Nothing. No error, no signal, no syscall that returns "wait". The code just runs slower than it should.</p>
+<p>Now let's look at four threads that always want CPU. The diagram shows three modes one after another:</p>
+<ul>
+<li><strong>no limits.</strong> A node with 8 cores and no limits.</li>
+<li><strong>2 cores.</strong> We simply have only two cores in total.</li>
+<li><strong>limits: 2.</strong> The same 8 cores, but the threads can spend no more than 200 ms of CPU in total in each period, on any cores.</li>
+</ul>
+<div class="cpu-sim" data-scene="modes"><noscript>Diagram: four CPU-bound threads on 8 cores with no limits, on a 2-core node and with limits: 2. JavaScript is required.</noscript></div>
+
+<p>With no limits all four threads run in parallel, and there is no queue. The lines are solid: each thread has its own core, and nobody waits for anything.</p>
+<p>When there are physically only two cores, or only two are really available to the process, each core has two threads, and CFS switches between them in short slices: each one runs about half of the time, and they wait in the runqueue. And the most important part: throttling here is zero.</p>
+<p>With <code>limits: 2</code> they get the same 200 ms per period, but in a different way: all four run together for the first 50 ms, and then all of them are throttled until the end of the period. This is why in the diagram <code>running</code> jumps between 4 and 0, while <code>parallelism</code> is 2: two cores are sort of available to us, but we get them in bursts.</p>
+<p>In the 2-core case, cores can be unavailable for several reasons: noisy neighbors took them with their own load, you have a <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html#cpuset">cpuset</a>, or the node really has few cores. For the thread it is all the same: the core is busy, wait in the runqueue.</p>
+<p>In CPU time, having only two cores and being throttled give the same result. But in latency, the pain is on a different level. When cores are scarce, every thread waits often, but only a little: a few milliseconds at a time. With a limit, on the other hand, every 100 ms all threads wait together for 50 ms. If an operation lands on such a pause, it takes 50 ms longer for no reason.</p>
+<h3 id="limit-throttling-and-psi">Limit, throttling and PSI<a class="headerlink" href="#limit-throttling-and-psi" title="Anchor link to this section">&para;</a></h3>
+<p>These three words go together and get mixed up all the time. The limit lives in <code>cpu.max</code>, and throttling happens only if there is a limit: on the cgroup itself or on a parent cgroup. Throttling is visible in three container metrics:</p>
+<ul>
+<li><code>container_cpu_cfs_periods_total</code>. How many periods have passed.</li>
+<li><code>container_cpu_cfs_throttled_periods_total</code>. In how many of them the limit ran out.</li>
+<li><code>container_cpu_cfs_throttled_seconds_total</code>. Throttled time adds up across cores, so you can get more than one second per second.</li>
+</ul>
+<p><a href="application-footprint.html#1-psi-overview">PSI</a> counts the time when threads wanted CPU and waited. <code>some</code> means at least one thread waited, <code>full</code> means all of them waited. And you do not need to load the CPU to 100% for this at all: it is enough that at some moment two threads needed the same core.</p>
+<p>PSI grows when threads wait for CPU for any reason, and throttling is one of these reasons too. Whether we hit the limit is shown by <code>container_cpu_cfs_throttled_periods_total</code>: it grows. An overloaded node, where threads are short of cores, does not cause throttling by itself. Take a container whose usage is above its requests but below its limits. On an overloaded node it gets about its request, and from the outside this looks like throttling down to requests. But it did not use up its limit, so <code>container_cpu_cfs_throttled_periods_total</code> does not move: its threads just wait in the runqueue while the cores are busy with neighbors. This waiting is visible in PSI.</p>
+<p>Limits are a way to restrict an application. They have some use, but not much. For example, some runtimes take their parallelism from limits: Go since 1.25 and the JVM do this. Without limits they see the cores of the whole node. This is strange, because only requests are guaranteed to us. How to set the runtime parallelism to match requests is covered in <a href="ideal-deployment.html">block 4</a>.</p>
+<p>So my advice is this:</p>
+<ul>
+<li><strong>The application is important, and it must have enough resources.</strong> Remove CPU limits. A limit throttles even when cores are free, and requests protect you from noisy neighbors: when cores are scarce, everyone gets a share by its weight.</li>
+<li><strong>The application behaves unpredictably and can disturb its neighbors.</strong> It is better to set limits, but only for a while, until it gets fixed.</li>
+</ul>
+<p>In any case, the most important thing is to make sure requests are enough for your load.</p>
+<h2 id="concurrency-above-or-below-parallelism">Concurrency above or below parallelism<a class="headerlink" href="#concurrency-above-or-below-parallelism" title="Anchor link to this section">&para;</a></h2>
+<p>A classic from Go. <code>GOMAXPROCS</code> is how many OS threads Go can use at the same time to run code (we tuned it in <a href="ideal-deployment.html#go">Ideal application deployment</a>). Before Go 1.25 by default it was equal to the number of cores the process sees. And limits do not hide cores: the process sees all cores of the node. So on a node with 4 cores and <code>limits: 2</code> we get <code>GOMAXPROCS=4</code>.</p>
+<p>The load is the same as in the puzzle: 10 goroutines, each one runs operations of 100 ms of CPU without a break, <code>limits: 2</code>. The diagram shows three values of <code>GOMAXPROCS</code> one after another, and in each one something different limits the work:</p>
+<div class="cpu-sim" data-scene="gomaxprocs"><noscript>Diagram: 10 goroutines with operations of 100 ms of CPU, limits: 2, GOMAXPROCS 1, 2 and 4. JavaScript is required.</noscript></div>
+
+<ul>
+<li><strong><code>GOMAXPROCS=1</code>: we hit the runtime.</strong> Go runs code in only one OS thread. The other 9 goroutines wait for their turn in the Go scheduler, and every operation takes a second instead of 100 ms. Half of the available cores sit idle.</li>
+<li><strong><code>GOMAXPROCS=2</code>: the limiters match.</strong> Two threads run, the available cores are fully used, an operation takes 500 ms.</li>
+<li><strong><code>GOMAXPROCS=4</code>: we hit limits.</strong> It does not get faster: on average it is the same 500 ms, only the load is uneven, and operations take from 400 to 600 ms. Four threads burn their 200 ms in about 50 ms, and sit throttled for the rest of the period.</li>
+</ul>
+<h2 id="where-the-queue-lives-runtimes">Where the queue lives: runtimes<a class="headerlink" href="#where-the-queue-lives-runtimes" title="Anchor link to this section">&para;</a></h2>
+<p>In <a href="runtime-models.html">Runtime models</a> we looked at execution models. For CPU only one thing matters: where the runtime keeps its queue of work. Here runtimes fall into two families.</p>
+<ul>
+<li><strong>They hand the queue to the kernel (1:1).</strong> JVM with Jetty or Tomcat, PHP-FPM. This is the <a href="runtime-models.html#2-thread-pool">thread pool</a> and <a href="runtime-models.html#1-thread-per-request">thread per request</a>: every piece of work lives in its own OS thread, one to one. The kernel sees all these threads, so such applications are easier to analyze by operating system metrics: while there are enough threads for all the work, the CPU queue is visible right away in PSI, and hitting the limit shows up as throttling. If there is more work than threads in the pool, the extra work waits in the queue of the pool itself, and the kernel does not see it.</li>
+<li><strong>They keep the queue to themselves (M:N).</strong> Go and JVM <a href="runtime-models.html#6-virtual-threads">virtual threads</a>. There are many jobs (M), but only a few OS threads (N): <code>GOMAXPROCS</code> in Go, a pool of heavy threads in the JVM (newer JVMs call them carrier threads). The queue builds up in the runtime, and the kernel does not see it: in Go <code>go_sched_latencies_seconds</code> grows, in the JVM <code>jvm_threads_virtual_live_threads{scheduling_status="queued"}</code> from Micrometer grows.</li>
+</ul>
+<p>Let's see where the work waits on one burst: 40 jobs at once, each one needs 10 ms of CPU, <code>limits: 2</code>, a node with 8 cores. In total the jobs need 400 ms of CPU, and <code>limits: 2</code> give 200 ms of CPU for every 100 ms, so all the work fits into two periods. We change only one thing: how many OS threads do the work.</p>
+<div class="cpu-sim" data-scene="where"><noscript>Diagram: a burst of 40 jobs of 10 ms with limits: 2 and a different number of threads: 200, 8 and 2. With 200 threads the queue is in the kernel: throttling and PSI. With 2 threads the queue is in the application, and the kernel does not see it. With 8 threads it is both. JavaScript is required.</noscript></div>
+
+<ul>
+<li><strong>200 threads.</strong> This is how a Jetty or Tomcat pool works by default. There are more threads than jobs, and for 40 jobs only 40 threads wake up. They run on all 8 cores and burn the limit very fast: in 25 ms. Then CFS throttles them until the end of the period. The whole queue is in the kernel: it shows up as throttling and in PSI.</li>
+<li><strong>8 threads.</strong> Eight jobs run on eight cores and also burn the limit in 25 ms, and the rest wait in the queue of the pool. You can see both throttling and the queue in the application.</li>
+<li><strong>2 threads.</strong> This is how Go 1.25 works by default with <code>limits: 2</code>: <code>GOMAXPROCS=2</code>. The kernel always sees two threads, there is no throttling, PSI does not grow. The other jobs wait in the queue of the application itself, and the kernel does not see it.</li>
+</ul>
+<p>In all cases the same amount of CPU is spent, 400 ms. Only the place where the work waits is different. So the difference is not in the language, but in how many OS threads do the work at the same time.</p>
+<p>Which option is better depends on who waits for the result. You can see it on the bottom strip of the diagram, where the number of finished jobs grows:</p>
+<ul>
+<li><strong>We wait for the whole batch.</strong> A report, a batch, a recalculation: what matters is when everything is done. Here 200 threads are faster: everything is done by about 125 ms, and with two threads by 200 ms.</li>
+<li><strong>Each request waits on its own.</strong> Here the picture is different. With two threads the answers come in a steady stream: the first ones after 10 ms, half of them by 100 ms. With 200 threads nothing is ready until 118 ms, and then almost all answers come at once. On the other hand, the slowest answer with two threads comes only after 200 ms.</li>
+</ul>
+<p>So choose by what you measure: the time of the whole batch or the latency of single requests.</p>
+<details class="note">
+<summary>Exceptions</summary>
+<ul>
+<li>Blocking syscalls in Go (file reads, cgo) hold an OS thread. While it is busy, the runtime may create a new one, and the kernel sees more threads than <code>GOMAXPROCS</code>.</li>
+<li>A JVM virtual thread can get pinned to its carrier thread: in native frames, and before JDK 24 also inside <code>synchronized</code>, this was fixed in <a href="https://openjdk.org/jeps/491">JEP 491</a>. If it waits while pinned, the carrier thread waits with it, and the other virtual threads have fewer carrier threads left.</li>
+<li>The carrier pool size by default is <code>availableProcessors()</code>, so it follows <code>-XX:ActiveProcessorCount</code> and the container limit.</li>
+</ul>
+</details>
+<h2 id="micro-bursts-and-storms">Micro-bursts and storms<a class="headerlink" href="#micro-bursts-and-storms" title="Anchor link to this section">&para;</a></h2>
+<p>An important note for winning arguments with developers! Imagine that from time to time our service has a CPU spike: the process eats up its limits and is throttled. Often this is a storm: many threads wake up almost at once. A burst of requests, client retries, timers, the start of garbage collection. For 1:1 runtimes this almost always means throttling, like with 200 threads in the diagram above.</p>
+<p>If metrics are scraped every 15 seconds, we will barely see this on the CPU usage graph: a short burst is averaged together with the calm seconds around it. So it is useful to know how to find throttling, and why it can happen even without visibly high utilization. Throttling counters count events, so they do not lose a burst at any scrape interval.</p>
+<div class="admonition warning">
+<p class="admonition-title">Do not look at loadavg inside a container</p>
+<ul>
+<li>loadavg counts threads in <code>R</code> and in <code>D</code> and averages them over 1, 5 and 15 minutes, this is explained in detail in <a href="https://www.brendangregg.com/blog/2017-08-08/linux-load-averages.html">Brendan Gregg's article</a>. A 100 ms burst just dissolves in it.</li>
+<li><code>/proc/loadavg</code> inside a container shows the whole host: even in an empty container we will see the load of all the neighbors.</li>
+<li>It barely sees throttled threads. Here's the funny part. Lower the CPU limit and our threads can spend longer waiting while loadavg actually drops. Throttling takes them out of the runqueue.</li>
+</ul>
+<p>Look at throttling and PSI instead of loadavg.</p>
+</div>
+<h2 id="what-to-watch-in-metrics">What to watch in metrics<a class="headerlink" href="#what-to-watch-in-metrics" title="Anchor link to this section">&para;</a></h2>
+<p>Container metrics come from cAdvisor (<a href="https://github.com/google/cadvisor/blob/master/docs/storage/prometheus.md">cAdvisor metrics list</a>, <a href="https://kubernetes.io/docs/reference/instrumentation/understand-psi-metrics/">PSI in Kubernetes</a>).</p>
+<div class="metrics-table">
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Metric</th>
+<th>What you see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Did we hit limits?</td>
+<td><code>rate(container_cpu_cfs_throttled_periods_total[5m]) / rate(container_cpu_cfs_periods_total[5m])</code></td>
+<td>The share of throttled periods. It grows during bursts, even when usage is low</td>
+</tr>
+<tr>
+<td>How long did we wait in throttling?</td>
+<td><code>rate(container_cpu_cfs_throttled_seconds_total[5m])</code></td>
+<td>Seconds of throttling per second. They add up across cores, so they can be above 1</td>
+</tr>
+<tr>
+<td>Was there a CPU shortage?</td>
+<td><code>rate(container_pressure_cpu_waiting_seconds_total[5m])</code></td>
+<td>The share of time when the threads of the container waited for CPU. For any reason, throttling counts too</td>
+</tr>
+<tr>
+<td>Is anyone on the node waiting for CPU?</td>
+<td>Node PSI (<code>rate(node_pressure_cpu_waiting_seconds_total[5m])</code>)</td>
+<td>The share of time when at least someone on the node waited for CPU: node overload, throttling of any container, or a process squeezed by a cpuset</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>So if you see throttling, but the application barely uses any CPU, there definitely was a shortage :)</p>
+<p>For containers in Kubernetes you do not have to build this by hand: the <a href="https://grafana.com/grafana/dashboards/15760">Kubernetes / Views / Pods</a> dashboard already has usage against requests and limits and throttling for every container. PSI is not in the dashboard, so it is worth adding by hand. Node metrics are in the <a href="dashboards.html">System Footprint</a> dashboard from the previous article.</p>
+<h2 id="so-where-did-the-900-ms-come-from">So, where did the 900 ms come from<a class="headerlink" href="#so-where-did-the-900-ms-come-from" title="Anchor link to this section">&para;</a></h2>
+<p>Back to the puzzle. Let's start with something smart: this is where <a href="https://en.wikipedia.org/wiki/Little%27s_law">Little's law</a> comes in handy. It is basically every perf engineer's bible. It links three numbers: how much work is in progress right now (concurrency), how much of it finishes per second (throughput) and how long each one takes (execution time):</p>
+<p><strong>concurrency = throughput × execution time</strong></p>
+<p>Let's put what we have into this formula. With one thread, one operation is in progress, and it takes 100 ms. With ten threads, 10 operations are in progress, and each one takes 1 s. After some hard math we get the throughput: 1 / 0.1 s and 10 / 1 s, in both cases 10 operations per second. This is what limits our performance: concurrency grew 10 times, but throughput did not, so execution time grew. Parallelism stayed at one: on average only one operation runs on the CPU at a time. Why? There are basically two options, and we have already covered both.</p>
+<ol>
+<li><strong>Limits.</strong> The application has <code>limits: 1</code>, so 100 ms of CPU per period. There are plenty of cores, ten threads run in parallel, burn their 100 ms in 10 ms and sit throttled for the next 90 ms.</li>
+<li><strong>There really is only one core.</strong> There are no limits, but only one core is really available to the application: a small node, a cpuset or noisy neighbors. CFS cuts the time of this core into slices and hands them to the ten threads in turn. The threads wait in the runqueue, and PSI grows. There is no throttling.</li>
+</ol>
+<p>In both cases every operation gets its 100 ms of CPU, but spread over a whole second. For the other 900 ms the thread waits: throttled in the first case, in the runqueue in the second. The diagram shows both cases one after another: the numbers are the same, but the shape of the waiting is different.</p>
+<div class="cpu-sim" data-scene="little"><noscript>Diagram: 1 to 10 threads, each runs operations of 100 ms of CPU. 1 to 10 real cores or the same number of CPUs in limits. JavaScript is required.</noscript></div>
+
+<p>At the end of the diagram the application has 10 CPUs. Execution time is 100 ms again, and 100 operations complete per second, as we expected in the puzzle. With two CPUs execution time is half of what it was with one, with four CPUs a quarter. You can check it with the CPUs slider.</p>
+<p>Metrics tell us which option we have in production:</p>
+<ul>
+<li><strong>The application is throttled.</strong> It is the limits.</li>
+<li><strong>No throttling, but PSI grows.</strong> We are short of cores.</li>
+<li><strong>No throttling or CPU pressure.</strong> Check the runtime metrics.</li>
+</ul>
+<p>So I recommend sizing CPU requests from the load: how many operations per second we expect, times the CPU time of one operation. In our case it is 100 ops/s × 0.1 s = 10 CPUs. This is the theoretical minimum with no headroom: the CPU is busy at 100%, and any burst goes to the queue again.</p>
+<h2 id="next-memory">Next: memory<a class="headerlink" href="#next-memory" title="Anchor link to this section">&para;</a></h2>
+<p>With CPU, a thread either runs or waits for a core. Memory is different: it cannot be time-shared. When a group hits its memory limit, the kernel first tries to free some memory, and if that fails, it calls the OOM killer. We'll see how it picks a victim in the memory chapter.</p>
+<hr />
+<blockquote>
+<p>Previous: <strong><a href="application-footprint.html">how an application leaves traces in the operating system</a></strong>.</p>
+<p>Next: <strong>Surviving the OOM killer: memory</strong>.</p>
+</blockquote>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+  
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        
+
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+<footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="application-footprint.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Application footprint in operating system">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Application footprint in operating system
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate"], "search": "assets/javascripts/workers/search.7a47a382.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="assets/javascripts/bundle.e71a0d61.min.js"></script>
+      
+        <script src="assets/scripts/hero-bg.js"></script>
+      
+        <script src="assets/scripts/brand-anim.js"></script>
+      
+        <script src="assets/scripts/lang-setup.js"></script>
+      
+        <script src="assets/scripts/post-slider.js"></script>
+      
+        <script src="assets/scripts/image-zoom.js"></script>
+      
+        <script src="assets/scripts/excalidraw-scene.js"></script>
+      
+        <script src="assets/scripts/runtime-sheet.js"></script>
+      
+        <script src="assets/scripts/sketch.js"></script>
+      
+        <script src="assets/scripts/series-floors.js"></script>
+      
+        <script src="assets/scripts/section-articles.js"></script>
+      
+    
+  <script src="assets/scripts/parallelism-and-concurrency_scenes.js"></script></body>
+</html>

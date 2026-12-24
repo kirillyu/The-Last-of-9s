@@ -1,0 +1,1679 @@
+
+<!doctype html>
+<html lang="ru" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The First Nine Guide, блок 6: где конкурентность превращается в очередь к CPU и троттлинг">
+      
+      
+        <meta name="author" content="Kirill Yu">
+      
+      
+        <link rel="canonical" href="https://kirillyu.github.io/The-Last-of-9s/ru/parallelism-and-concurrency.html">
+      
+      
+        <link rel="prev" href="application-footprint.html">
+      
+      
+        <link rel="next" href="dashboards.html">
+      
+      
+        
+          <link rel="alternate" href="../parallelism-and-concurrency.html" hreflang="en">
+        
+          <link rel="alternate" href="parallelism-and-concurrency.html" hreflang="ru">
+        
+      
+      
+      <link rel="icon" href="../assets/brand/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
+    
+    
+      
+        <title>Concurrency and parallelism: CPU - The Last of 9s</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.618322db.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../assets/styles/series-floors.css">
+    
+      <link rel="stylesheet" href="../assets/styles/sketch.css">
+    
+      <link rel="stylesheet" href="../assets/styles/fonts.css">
+    
+      <link rel="stylesheet" href="../assets/styles/brand.css">
+    
+      <link rel="stylesheet" href="../assets/styles/layout.css">
+    
+      <link rel="stylesheet" href="../assets/styles/components.css">
+    
+      <link rel="stylesheet" href="../assets/styles/excalidraw-scene.css">
+    
+      <link rel="stylesheet" href="../assets/styles/runtime-sheet.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "955384267f14438aaadefe23ce262610"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+  <script>
+    // Ensure language selector links always navigate (base-path safe).
+    // Registered early (in <head>) so it can win against later event handlers.
+    (() => {
+      window.addEventListener(
+        "click",
+        (e) => {
+          const target = e.target;
+          if (!(target instanceof Element)) return;
+          const link = target.closest("a.md-select__link");
+          if (!link) return;
+          const href = link.getAttribute("href");
+          if (!href || href.startsWith("javascript:")) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          window.location.href = link.href;
+        },
+        true
+      );
+    })();
+  </script>
+  <script>
+    // TL9: add static social icons to header (GitHub / LinkedIn / Telegram).
+    // URLs are taken from the About page "Contacts" section.
+    (() => {
+      const SOCIAL = [
+        { name: "GitHub", href: "https://github.com/kirillyu", svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>' },
+        { name: "LinkedIn", href: "https://www.linkedin.com/in/kirillyu/", svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14Zm-11.75 7H5.5v9h1.75v-9ZM6.38 7.25A1.13 1.13 0 0 0 7.5 6.12 1.12 1.12 0 0 0 6.38 5 1.12 1.12 0 0 0 5.25 6.12c0 .62.5 1.13 1.13 1.13ZM19 13.75c0-2.02-1.08-3.25-2.82-3.25-1.25 0-1.97.69-2.32 1.18V10H12.1v9h1.75v-4.72c0-1.24.63-1.99 1.7-1.99 1.05 0 1.45.74 1.45 1.99V19H19v-5.25Z"/></svg>' },
+        { name: "Telegram", href: "https://t.me/r9yo11yp9e", svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.04 15.55 8.9 19.2c.55 0 .8-.24 1.1-.53l2.64-2.52 5.47 4c1 .55 1.72.26 1.98-.93l3.6-16.9c.35-1.64-.6-2.28-1.64-1.9L1.9 9.3c-1.58.62-1.56 1.5-.28 1.9l5.46 1.7 12.67-7.98c.6-.36 1.15-.16.7.2L9.04 15.55Z"/></svg>' },
+      ];
+
+      const buildWrap = () => {
+        const wrap = document.createElement("div");
+        wrap.className = "md-header__option tl9-header-social";
+        wrap.setAttribute("aria-label", "Social links");
+
+        for (const item of SOCIAL) {
+          const a = document.createElement("a");
+          a.className = "md-header__button tl9-social-btn";
+          a.href = item.href;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.setAttribute("aria-label", item.name);
+          a.title = item.name;
+          a.innerHTML = item.svg;
+          wrap.appendChild(a);
+        }
+        return wrap;
+      };
+
+      const findAnchor = (header) => {
+        if (!header) return null;
+        return (
+          header.querySelector('label[for="__search"]') ||
+          header.querySelector('[data-md-component="header-search"]') ||
+          header.querySelector('.md-search') ||
+          header.querySelector('.md-header__option')
+        );
+      };
+
+      const ensure = () => {
+        const header = document.querySelector(".md-header__inner");
+        if (!header) return false;
+        if (header.querySelector(".tl9-header-social")) return true;
+
+        const wrap = buildWrap();
+        const anchor = findAnchor(header);
+        if (anchor && anchor.parentElement) {
+          anchor.parentElement.insertBefore(wrap, anchor);
+        } else {
+          header.appendChild(wrap);
+        }
+        return true;
+      };
+
+      const run = () => {
+        if (ensure()) return;
+        // Retry a few times: Material builds header async on some pages.
+        let tries = 0;
+        const t = setInterval(() => {
+          tries += 1;
+          if (ensure() || tries > 20) clearInterval(t);
+        }, 100);
+      };
+
+      const watch = () => {
+        const root = document.body;
+        if (!root) return;
+        const observer = new MutationObserver(() => {
+          if (!document.querySelector(".tl9-header-social")) {
+            run();
+          }
+        });
+        observer.observe(root, { childList: true, subtree: true });
+      };
+
+      document.addEventListener("DOMContentLoaded", () => {
+        run();
+        watch();
+      }, { once: true });
+      document.addEventListener("navigation.instant", run);
+      window.addEventListener("pageshow", run);
+      if (document.readyState !== "loading") {
+        run();
+        watch();
+      }
+    })();
+  </script>
+  <script>
+    // The site opens in the dark theme. Earlier the theme button had three options: auto, light, dark.
+    // A saved light theme stays light, other old values are dropped, so those readers get the default.
+    (() => {
+      try {
+        const saved = __md_get("__palette");
+        if (!saved || !saved.color || !saved.color.media) return;
+        if (saved.color.media === "(prefers-color-scheme: light)") {
+          __md_set("__palette", { index: 1, color: { media: "", scheme: "default", primary: "blue-grey", accent: "green" } });
+        } else {
+          localStorage.removeItem(__md_scope.pathname + ".__palette");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  
+  
+  
+  
+  
+  
+    
+  
+  
+    <meta property="og:title" content="Concurrency and parallelism: CPU">
+    <meta name="twitter:title" content="Concurrency and parallelism: CPU">
+  
+  
+    <meta property="og:description" content="The First Nine Guide, блок 6: где конкурентность превращается в очередь к CPU и троттлинг">
+    <meta name="twitter:description" content="The First Nine Guide, блок 6: где конкурентность превращается в очередь к CPU и троттлинг">
+  
+  
+    <meta property="og:url" content="https://kirillyu.github.io/The-Last-of-9s/ru/parallelism-and-concurrency.html">
+  
+  <meta property="og:site_name" content="The Last of 9s">
+  <meta property="og:type" content="website">
+  
+    <meta property="og:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/brand/og-image.png">
+    <meta name="twitter:image" content="https://kirillyu.github.io/The-Last-of-9s/assets/brand/og-image.png">
+  
+  <meta name="twitter:card" content="summary">
+
+  <link rel="stylesheet" href="../assets/styles/parallelism-and-concurrency_scenes.css"></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="green">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#concurrency-and-parallelism-cpu" class="md-skip">
+          Перейти к содержанию
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Верхний колонтитул">
+    <a href="index.html" title="The Last of 9s" class="md-header__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
+      
+  <img src="../assets/brand/logo-header.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            The Last of 9s
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Concurrency and parallelism: CPU
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="green"  aria-label="Switch to light theme"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light theme" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="green"  aria-label="Switch to dark theme"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark theme" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Выберите язык">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../parallelism-and-concurrency.html" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="parallelism-and-concurrency.html" hreflang="ru" class="md-select__link">
+              Русский
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+
+    <div class="md-header__option tl9-header-social" aria-label="Social links">
+      <a class="md-header__button tl9-social-btn" href="https://github.com/kirillyu" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+      <a class="md-header__button tl9-social-btn" href="https://www.linkedin.com/in/kirillyu/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14Zm-11.75 7H5.5v9h1.75v-9ZM6.38 7.25A1.13 1.13 0 0 0 7.5 6.12 1.12 1.12 0 0 0 6.38 5 1.12 1.12 0 0 0 5.25 6.12c0 .62.5 1.13 1.13 1.13ZM19 13.75c0-2.02-1.08-3.25-2.82-3.25-1.25 0-1.97.69-2.32 1.18V10H12.1v9h1.75v-4.72c0-1.24.63-1.99 1.7-1.99 1.05 0 1.45.74 1.45 1.99V19H19v-5.25Z"/></svg>
+      </a>
+      <a class="md-header__button tl9-social-btn" href="https://t.me/r9yo11yp9e" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.04 15.55 8.9 19.2c.55 0 .8-.24 1.1-.53l2.64-2.52 5.47 4c1 .55 1.72.26 1.98-.93l3.6-16.9c.35-1.64-.6-2.28-1.64-1.9L1.9 9.3c-1.58.62-1.56 1.5-.28 1.9l5.46 1.7 12.67-7.98c.6-.36 1.15-.16.7.2L9.04 15.55Z"/></svg>
+      </a>
+    </div>
+
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Поиск" placeholder="Поиск" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Поиск">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Поделиться" aria-label="Поделиться" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Очистить" aria-label="Очистить" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Инициализация поиска
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Вкладки" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="index.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Главная
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="blog.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Блог
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="city.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Карта блога
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="first-nine.html" class="md-tabs__link">
+          
+  
+  
+  The First Nine
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="dashboards.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Дашборды
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="about.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Обо мне
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Навигация" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="index.html" title="The Last of 9s" class="md-nav__button md-logo" aria-label="The Last of 9s" data-md-component="logo">
+      
+  <img src="../assets/brand/logo-header.svg" alt="logo">
+
+    </a>
+    The Last of 9s
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Главная
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="blog.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Блог
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="city.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Карта блога
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The First Nine
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The First Nine
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="first-nine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Что это за серия
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="function-atomic-unit.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Function: the atomic unit of code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="runtime-models.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime models: как запускать тысячи функций одновременно
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="inner-architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typical web-application inner architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ideal-deployment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ideal application deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="application-footprint.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application footprint in operating system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concurrency and parallelism: CPU
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="parallelism-and-concurrency.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concurrency and parallelism: CPU
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Конкурентность и параллелизм
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cfs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Знакомьтесь, CFS
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Знакомьтесь, CFS">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cgroup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cgroup и лимит
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Виды ожидания
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#psi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Лимит, троттлинг и PSI
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Конкурентность больше или меньше параллелизма
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Где живёт очередь: рантаймы
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Микровсплески и шторм
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Что смотреть в метриках
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#900" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Итак, откуда взялись 900 мс
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Дальше: память
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="dashboards.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Дашборды
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="about.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Обо мне
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Конкурентность и параллелизм
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cfs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Знакомьтесь, CFS
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Знакомьтесь, CFS">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cgroup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cgroup и лимит
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Виды ожидания
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#psi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Лимит, троттлинг и PSI
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Конкурентность больше или меньше параллелизма
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Где живёт очередь: рантаймы
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Микровсплески и шторм
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Что смотреть в метриках
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#900" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Итак, откуда взялись 900 мс
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Дальше: память
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  <div class="tl9-floors-slot">
+<nav class="tl9-floors" data-state="closed" data-current="6" aria-label="The First Nine Guide" hidden>
+<script type="application/json" class="tl9-floors__pages">{"1": "Function: the atomic unit of code","2": "Runtime models: \u043a\u0430\u043a \u0437\u0430\u043f\u0443\u0441\u043a\u0430\u0442\u044c \u0442\u044b\u0441\u044f\u0447\u0438 \u0444\u0443\u043d\u043a\u0446\u0438\u0439 \u043e\u0434\u043d\u043e\u0432\u0440\u0435\u043c\u0435\u043d\u043d\u043e","3": "Typical web-application inner architecture","4": "Ideal application deployment","5": "Application footprint in operating system","6": "Concurrency and parallelism: CPU"}</script>
+
+<script type="application/json">{
+  "home": "first-nine.html",
+  "t": {
+    "series": "The First Nine",
+    "about": "О чём серия",
+    "motto": "Путь приложения от создания до первого инцидента в проде.",
+    "here": "Вы здесь", "block": "Блок", "of": "из", "nine": "Девять блоков", "aboutHint": "страница о серии", "soon": "скоро",
+    "open": "Открыть карту серии", "close": "Свернуть карту серии",
+    "articles": { "head": "Статьи раздела", "section": "Раздел «{}»", "main": "основная статья", "here": "вы здесь", "back": "вернуться к месту «{}»", "toArticle": "вернуться в статью", "read": "читать", "near": "в тему", "soon": "Скоро ещё статьи", "close": "Закрыть" },
+    "zones": { "app": "разработка", "deploy": "деплой", "bridge": "мост в ОС", "os": "ОС" }
+  },
+  "blocks": [
+    { "n": 1, "zone": "app", "name": "Функция", "note": "считает или ждёт I/O", "text": "Запрос вызывает функции. Смотрим, сколько функция считает, чего ждёт (диск, сеть, БД) и можно ли запускать её параллельно.", "href": "function-atomic-unit.html" },
+    { "n": 2, "zone": "app", "name": "Рантайм", "note": "а если поток блокируется?", "text": "Функций тысячи, и их кто-то запускает. Смотрим, кто управляет потоками и что будет с остальными запросами, если один поток блокируется.", "href": "runtime-models.html" },
+    { "n": 3, "zone": "app", "name": "Архитектура", "note": "слои и пулы внутри сервиса", "text": "Запрос идёт через слои приложения. Смотрим, из каких частей сервис состоит внутри и где у него свои пулы.", "href": "inner-architecture.html" },
+    { "n": 4, "zone": "deploy", "name": "Деплой", "note": "лимиты и троттлинг", "text": "Приложение садится в контейнер. Смотрим, сколько ядер видит рантайм, что он знает про лимиты и откуда берётся троттлинг.", "href": "ideal-deployment.html" },
+    { "n": 5, "zone": "bridge", "name": "Отпечаток", "note": "on-CPU или off-CPU", "text": "Мост от приложения к ОС. Учимся по метрикам понимать, где работа ждёт: в приложении или в системе.", "href": "application-footprint.html" },
+    { "n": 6, "zone": "os", "name": "CPU", "note": "очередь к ядру", "text": "Запрос ждёт CPU: в очереди к ядру или под троттлингом.", "href": "parallelism-and-concurrency.html" },
+    { "n": 7, "zone": "os", "name": "Память", "note": "reclaim или OOM kill", "text": "Запрос ждёт, пока kernel освобождает память. А если освободить нечего, kernel убивает процесс.", "href": "memory.html" },
+    { "n": 8, "zone": "os", "name": "Диск", "note": "readahead и fsync", "text": "Запрос ждёт диск: пока тот прочитает лишнее окно readahead и пока подтвердит fsync().", "href": "disk.html" },
+    { "n": 9, "zone": "os", "name": "Сеть", "note": "очереди и ретрансмиты", "text": "Запрос и ответ ждут в очередях kernel по пути пакета. Полная очередь молча выбрасывает пакет.", "href": "network.html" }
+  ]
+}</script>
+
+</nav>
+</div>
+  
+    
+    <p class="tl9-series">The First Nine Guide · Блок 6 из 9</p>
+  
+  
+                  
+
+
+
+<h1 id="concurrency-and-parallelism-cpu">Concurrency and parallelism: CPU<a class="headerlink" href="#concurrency-and-parallelism-cpu" title="Anchor link to this section">&para;</a></h1>
+<hr />
+<p><img alt="Illustration" src="../assets/first-nine/heroes/v3/parallelism-and-concurrency_cover.webp" /></p>
+<p>Начинаем новый раздел с задачки. Приложение работает на CPU в одном потоке: делает 10 операций в секунду, и каждой нужно 100 мс CPU. Мы даём приложению 10 потоков и ждём 100 операций в секунду. А получаем те же 10 операций в секунду, и каждая теперь идёт целую секунду вместо 100 мс. Конкурентность выросла в 10 раз, а параллелизм не вырос совсем. Откуда взялись 900 мс?</p>
+<p>Даже если ответ кажется очевидным, дочитайте. К концу статьи у нас будет не ответ на одну задачку, а способ искать такие 900 мс в любом сервисе.</p>
+<hr />
+<p>В прошлой статье, <a href="application-footprint.html">Application footprint in operating system</a>, мы разобрали, как приложение общается с kernel: syscalls, состояния потоков, WCHAN и PSI. Это был взгляд на все ресурсы сразу.</p>
+<p>Теперь поговорим о частном. И первый на очереди мой самый любимый ресурс - CPU.</p>
+<p>Мы знаем, что работа бывает разная, <a href="application-footprint.html#on-cpu-off-cpu">On-CPU и Off-CPU</a>, но та работа, что тратит CPU, всегда живёт внутри OS-треда. Горутина, виртуальный поток или колбэк в event loop получают процессор только через какой-то OS-тред.</p>
+<hr />
+<h2 id="_1">Конкурентность и параллелизм<a class="headerlink" href="#_1" title="Anchor link to this section">&para;</a></h2>
+<p>Чуть-чуть введём определения, чтобы все понимали, что я имею в виду.</p>
+<p><strong>Конкурентность (concurrency)</strong> - это сколько работы приложение пытается выполнять одновременно. Мы будем смотреть на неё со стороны kernel: это OS-треды, которые хотят CPU прямо сейчас. Конкурентность существует и на уровнях выше, внутри самого приложения: запросы в очереди, горутины, виртуальные потоки. До kernel она доходит не всегда, и дальше мы увидим, где она застревает.</p>
+<p><strong>Параллелизм (parallelism)</strong> - это сколько ядер у вас есть: реально параллельно что-то может происходить только на разных ядрах. Ядра как ресурс для вычислений можно получать по-разному, с ограничениями или с задержками. Но раз ядра есть, этот параллелизм у вас есть. Дальше ядра считаем в CPU, как Kubernetes: 1 CPU это одно ядро.</p>
+<p>Когда конкурентность больше параллелизма, лишняя работа ждёт. Ниже есть залипательные схемки, они сами всё покажут на наглядном примере.</p>
+<hr />
+<h2 id="cfs">Знакомьтесь, CFS<a class="headerlink" href="#cfs" title="Anchor link to this section">&para;</a></h2>
+<p>Но перед тем как начать, давайте узнаем получше, с кем предстоит иметь дело. Первый на очереди - планировщик Linux, он решает, какой поток, когда и на каком ядре будет работать. Он называется <a href="https://docs.kernel.org/scheduler/sched-design-CFS.html">CFS</a> (Completely Fair Scheduler). С Linux 6.6 алгоритм выбора называется <a href="https://docs.kernel.org/scheduler/sched-eevdf.html">EEVDF</a>, но лимиты работают по-старому, поэтому дальше я его просто буду называть CFS.</p>
+<p>OS-треды, которые хотят что-то делать на CPU (статус <code>R</code>, мы разбирали <a href="application-footprint.html#0-process-states-running-vs-blocked">состояния потоков</a> в прошлой статье), стоят в очереди, и имя ей runqueue. Runqueue своя у каждого ядра. И вот что с этими потоками делает CFS:</p>
+<ul>
+<li><strong>Роутинг.</strong> Поток проснулся и хочет CPU. CFS выбирает ему ядро и ставит в runqueue этого ядра.</li>
+<li><strong>Чередование.</strong> Если в runqueue одного ядра несколько потоков, CFS не ждёт, пока текущий закончит. Он даёт каждому поработать короткий интервал и старается выбрать того, кто пока получил меньше CPU, чем остальные. Отсюда Fair в названии.</li>
+</ul>
+<h3 id="cgroup">cgroup и лимит<a class="headerlink" href="#cgroup" title="Anchor link to this section">&para;</a></h3>
+<p>Linux умеет собирать процессы в группу и ограничивать ей ресурсы. Такая группа называется <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">cgroup</a>. Любой контейнер в кубе живёт в cgroup, но cgroup бывает и без контейнера: например, так systemd ограничивает свои сервисы.</p>
+<p>Для CPU у cgroup есть <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html#cpu-interface-files">лимит</a>: сколько CPU-времени её потоки могут потратить за период. Период по умолчанию 100 мс. Например, знакомые всем <code>limits: 2</code> в Kubernetes превращаются в <code>cpu.max 200000 100000</code>, что переводится как "дайте мне, пожалуйста, 200 мс CPU-времени в каждом периоде (100 мс)". И <code>limits: 2</code> это не какие-то конкретные физические два ядра, а время на любых ядрах.</p>
+<p>Лимита может и не быть. Без <code>limits</code> в <code>cpu.max</code> записано <code>max 100000</code>: у этой cgroup лимита нет. <code>requests</code> работает по-другому: он задаёт вес группы (<code>cpu.weight</code>), и этот вес играет роль, только когда за CPU дерутся соседи.</p>
+<p>Самый простой пример. Лимит в половину ядра, <code>cpu.max 50000 100000</code>, и один поток, который всё время хочет работать. Первые 50 мс CFS разрешает использовать CPU, а потом заставляет поток ждать до следующего периода, даже если ядро стоит пустое. Это ожидание и называется троттлинг. И наконец-то первая залипательная схемка!</p>
+<div class="cpu-sim" data-scene="half"><noscript>Схема: один поток при лимите 0.5 CPU, 50 мс работы и 50 мс троттлинга в каждом периоде. Для просмотра нужен JavaScript.</noscript></div>
+
+<h3 id="_2">Виды ожидания<a class="headerlink" href="#_2" title="Anchor link to this section">&para;</a></h3>
+<p>CPU можно ждать по двум причинам. Снаружи они похожи, но устроены по-разному.</p>
+<ul>
+<li><strong>Очередь к ядру (runqueue).</strong> Ядро занято другим потоком. Наш поток в состоянии <code>R</code>, стоит в runqueue и ждёт. При этом растёт <a href="application-footprint.html#1-psi-overview">PSI</a>.</li>
+<li><strong>Троттлинг.</strong> Лимит за период кончился. Поток тоже в <code>R</code>, но CFS заставляет ждать все потоки этой cgroup до следующего периода, даже если ядра свободны. PSI тоже растёт. Упёрлись ли мы именно в лимит, покажет метрика <code>container_cpu_cfs_throttled_periods_total</code>, о ней ниже.</li>
+</ul>
+<p>Что видит приложение в обоих случаях? Ничего. Ни ошибки, ни сигнала, ни syscall, который вернул бы "подожди". Код просто выполняется медленнее, чем должен.</p>
+<p>Теперь посмотрим на четыре потока, которые всё время хотят CPU. Схема по очереди покажет три режима:</p>
+<ul>
+<li><strong>без лимитов.</strong> Нода с 8 ядрами.</li>
+<li><strong>2 ядра.</strong> Ядер у нас просто всего два.</li>
+<li><strong>limits: 2.</strong> Те же 8 ядер, но потоки могут потратить не больше 200 мс CPU в сумме за каждый период, на любых ядрах.</li>
+</ul>
+<div class="cpu-sim" data-scene="modes"><noscript>Схема: четыре CPU-bound потока на 8 ядрах без лимитов, на ноде с 2 ядрами и с limits: 2. Для просмотра нужен JavaScript.</noscript></div>
+
+<p>Без лимитов все четыре потока бегут параллельно, очереди нет. Линии сплошные: у каждого потока своё ядро, и никто ничего не ждёт.</p>
+<p>Когда ядер физически всего два или процессу реально доступно только два, на каждом по два потока, и CFS чередует их короткими интервалами: каждый работает примерно половину времени, а ждут они в runqueue. И самое главное: троттлинг тут ноль.</p>
+<p>С <code>limits: 2</code> они получают те же 200 мс за период, но по-другому: все четыре бегут вместе первые 50 мс, а потом все троттлятся до конца периода. Поэтому на схеме <code>running</code> то 4, то 0, хотя <code>parallelism</code> 2: два ядра нам как бы доступны, но получаем мы их порционно.</p>
+<p>Во втором кейсе ядра могут быть недоступны по ряду причин: шумные соседи заняли их своей нагрузкой, у вас стоит <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html#cpuset">cpuset</a> или на ноде реально мало ядер. Для потока это всё одно и то же: ядро занято, ждём в runqueue.</p>
+<p>По CPU-времени просто два ядра или троттлинг дадут одно и то же. А вот по задержкам это разный уровень боли. Когда ядер не хватает, каждый поток ждёт часто, но понемногу: несколько миллисекунд за раз. С лимитом же каждые 100 мс все потоки разом ждут по 50 мс. Если операция попала на такую паузу, она получила плюс 50 мс просто так.</p>
+<h3 id="psi">Лимит, троттлинг и PSI<a class="headerlink" href="#psi" title="Anchor link to this section">&para;</a></h3>
+<p>Эти три слова ходят рядом, и их постоянно путают. Лимит живёт в <code>cpu.max</code>, и троттлинг бывает, только если он есть: на самой cgroup или на родительской. Троттлинг видно в трёх метриках контейнера:</p>
+<ul>
+<li><code>container_cpu_cfs_periods_total</code>. Сколько прошло периодов.</li>
+<li><code>container_cpu_cfs_throttled_periods_total</code>. В скольких из них кончился лимит.</li>
+<li><code>container_cpu_cfs_throttled_seconds_total</code>. Сколько времени набежало под троттлингом в сумме по всем ядрам. За секунду запросто может набежать больше секунды.</li>
+</ul>
+<p><a href="application-footprint.html#1-psi-overview">PSI</a> считает время, когда потоки хотели CPU и ждали. <code>some</code> значит ждал хотя бы один поток, <code>full</code> значит ждали все. И для этого совсем не обязательно загрузить CPU на 100%: хватит того, что в какой-то момент двум потокам понадобилось одно ядро.</p>
+<p>PSI растёт, когда потоки ждут CPU по любой причине, и троттлинг тоже среди этих причин. Упёрлись ли именно в лимит, покажет <code>container_cpu_cfs_throttled_periods_total</code>: он растёт. Перегруженная нода, где потокам не хватает ядер, троттлинга сама по себе не даёт. Возьмём контейнер, у которого потребление выше реквестов, но ниже лимитов. На перегруженной ноде он получит примерно свой реквест, и снаружи это похоже на троттлинг до реквестов. Но лимит он не исчерпал, поэтому <code>container_cpu_cfs_throttled_periods_total</code> стоит: его потоки просто ждут в runqueue, пока ядра заняты соседями. Это ожидание видно в PSI.</p>
+<p>Лимиты это способ ограничить приложение. Польза от них есть, но слабая. Например, часть рантаймов берёт свой параллелизм именно из лимитов, так делают Go с 1.25 и JVM. Без лимитов они видят ядра всей ноды. Это странно, ведь гарантированы нам только реквесты. Как выставить параллелизм рантайма под реквесты, разобрано в <a href="ideal-deployment.html">блоке 4</a>.</p>
+<p>Поэтому мой совет такой:</p>
+<ul>
+<li><strong>Приложение важное, и ему должно хватать ресурсов.</strong> Снимайте лимиты по CPU. Лимит троттлит даже при свободных ядрах, а от шумных соседей вас защитят реквесты: когда ядер не хватает, каждый получит долю по своему весу.</li>
+<li><strong>Приложение ведёт себя непредсказуемо и может мешать соседям.</strong> Лучше поставить лимиты, но временно, пока его не исправят.</li>
+</ul>
+<p>В любом случае важнее всего следить, чтобы реквестов хватало под вашу нагрузку.</p>
+<h2 id="_3">Конкурентность больше или меньше параллелизма<a class="headerlink" href="#_3" title="Anchor link to this section">&para;</a></h2>
+<p>Классика из Go. <code>GOMAXPROCS</code> это сколько OS-тредов Go может одновременно занять выполнением кода (мы настраивали его в <a href="ideal-deployment.html#go">Ideal application deployment</a>). До Go 1.25 по умолчанию он равнялся числу ядер, которые видит процесс. А лимиты ядра не прячут: процесс видит все ядра ноды. Поэтому на ноде с 4 ядрами и <code>limits: 2</code> получаем <code>GOMAXPROCS=4</code>.</p>
+<p>Нагрузка та же, что в задачке: 10 горутин, каждая без остановки делает операции по 100 мс CPU, <code>limits: 2</code>. Схема по очереди показывает три значения <code>GOMAXPROCS</code>, и при каждом работу ограничивает что-то своё:</p>
+<div class="cpu-sim" data-scene="gomaxprocs"><noscript>Схема: 10 горутин с операциями по 100 мс CPU, limits: 2, GOMAXPROCS 1, 2 и 4. Для просмотра нужен JavaScript.</noscript></div>
+
+<ul>
+<li><strong><code>GOMAXPROCS=1</code>: упираемся в рантайм.</strong> Go выполняет код только в одном OS-треде. Остальные 9 горутин ждут своей очереди в планировщике Go, и каждая операция идёт секунду вместо 100 мс. Половина доступных ядер простаивает.</li>
+<li><strong><code>GOMAXPROCS=2</code>: ограничители совпадают.</strong> Работают два потока, доступные ядра заняты полностью, операция идёт 500 мс.</li>
+<li><strong><code>GOMAXPROCS=4</code>: упираемся в лимиты.</strong> Быстрее не стало: в среднем те же 500 мс, только нагрузка рваная, и операции идут от 400 до 600 мс. Четыре потока сжигают свои 200 мс примерно за 50 мс, а остаток периода ждут под троттлингом.</li>
+</ul>
+<h2 id="_4">Где живёт очередь: рантаймы<a class="headerlink" href="#_4" title="Anchor link to this section">&para;</a></h2>
+<p>В <a href="runtime-models.html">Runtime models</a> мы разбирали модели исполнения. Для CPU важно одно: где рантайм держит очередь работы. Тут рантаймы делятся на две шведские семьи.</p>
+<ul>
+<li><strong>Отдают очередь в kernel (1:1).</strong> JVM с Jetty или Tomcat, PHP-FPM. Это <a href="runtime-models.html#2-thread-pool">пул потоков</a> и <a href="runtime-models.html#1-thread-per-request">поток на запрос</a>: каждая работа живёт в своём OS-треде, один к одному. Kernel видит все эти потоки, поэтому такие приложения проще разбирать по метрикам операционной системы: пока потоков хватает на всю работу, очередь к CPU сразу видна в PSI, а упор в лимит виден по троттлингу. Если работы больше, чем потоков в пуле, лишняя ждёт уже в очереди самого пула, и kernel её не видит.</li>
+<li><strong>Держат очередь у себя (M:N).</strong> Go и <a href="runtime-models.html#6-virtual-threads">виртуальные потоки</a> JVM. Задач много (M), а OS-тредов всего несколько (N): <code>GOMAXPROCS</code> у Go, пул тяжёлых потоков у JVM (в новых JVM их зовут carrier). Очередь копится в рантайме, и kernel её не видит: у Go растёт <code>go_sched_latencies_seconds</code>, у JVM <code>jvm_threads_virtual_live_threads{scheduling_status="queued"}</code> из Micrometer.</li>
+</ul>
+<p>Посмотрим, где ждёт работа, на одном всплеске: 40 задач разом, каждой нужно 10 мс CPU, <code>limits: 2</code>, нода с 8 ядрами. Суммарно задачам нужно 400 мс CPU, а <code>limits: 2</code> дают 200 мс CPU на каждые 100 мс, так что вся работа уложится в два периода. Меняем только одно: сколько OS-тредов делают работу.</p>
+<div class="cpu-sim" data-scene="where"><noscript>Схема: всплеск из 40 задач по 10 мс при limits: 2 и разное число потоков: 200, 8 и 2. С 200 потоками очередь в kernel: троттлинг и PSI. С 2 потоками очередь в приложении, kernel её не видит. С 8 потоками и то и другое. Для просмотра нужен JavaScript.</noscript></div>
+
+<ul>
+<li><strong>200 потоков.</strong> Так по умолчанию работает пул Jetty или Tomcat. Потоков больше, чем задач, и для 40 задач проснутся только 40 потоков. Они бегут на всех 8 ядрах и очень быстро сжигают лимит: за 25 мс. Дальше CFS троттлит их до конца периода. Вся очередь в kernel: её видно по троттлингу и в PSI.</li>
+<li><strong>8 потоков.</strong> Восемь задач бегут на восьми ядрах и тоже сжигают лимит за 25 мс, а остальные ждут в очереди пула. Видно и троттлинг, и очередь в приложении.</li>
+<li><strong>2 потока.</strong> Так по умолчанию работает Go 1.25 при <code>limits: 2</code>: <code>GOMAXPROCS=2</code>. Kernel всё время видит два потока, троттлинга нет, PSI не растёт. Остальные задачи ждут в очереди самого приложения, и kernel её не видит.</li>
+</ul>
+<p>CPU во всех случаях потрачено одинаково, 400 мс. Разное только место, где ждёт работа. Значит, разница не в языке, а в том, сколько OS-тредов делают работу одновременно.</p>
+<p>Какой вариант лучше, зависит от того, кто ждёт результат. Это видно на нижней полосе схемы, где растёт число готовых задач:</p>
+<ul>
+<li><strong>Ждём всю пачку.</strong> Отчёт, batch, пересчёт: важно, когда готово всё. Тут быстрее 200 потоков: всё готово примерно к 125 мс, а у двух потоков к 200 мс.</li>
+<li><strong>Ждёт каждый запрос по отдельности.</strong> Тут картина другая. У двух потоков ответы идут ровным потоком: первые через 10 мс, половина к 100 мс. У 200 потоков до 118 мс не готов никто, а потом почти все ответы приходят разом. Зато самый медленный ответ у двух потоков приходит только через 200 мс.</li>
+</ul>
+<p>Так что выбирать надо по тому, что меряем: время всей пачки или задержку отдельных запросов.</p>
+<details class="note">
+<summary>Исключения</summary>
+<ul>
+<li>Блокирующие syscalls в Go (чтение файлов, cgo) держат OS-тред. Пока он занят, рантайм может создать новый, и kernel увидит больше потоков, чем <code>GOMAXPROCS</code>.</li>
+<li>Виртуальный поток JVM может прилипнуть к carrier-потоку: в native-фреймах, а до JDK 24 ещё и внутри <code>synchronized</code>, это поправили в <a href="https://openjdk.org/jeps/491">JEP 491</a>. Если он при этом ждёт, carrier-поток ждёт вместе с ним, и остальным виртуальным потокам остаётся меньше carrier-потоков.</li>
+<li>Размер пула carrier-потоков по умолчанию равен <code>availableProcessors()</code>, то есть следует за <code>-XX:ActiveProcessorCount</code> и лимитом контейнера.</li>
+</ul>
+</details>
+<h2 id="_5">Микровсплески и шторм<a class="headerlink" href="#_5" title="Anchor link to this section">&para;</a></h2>
+<p>Важная заметка для победы в спорах с разработчиками! Представим, что время от времени у нашего сервиса случается спайк потребления CPU: процесс выжирает лимиты и троттлится. Часто это шторм: много потоков просыпается почти одновременно. Всплеск запросов, ретраи клиентов, таймеры, старт сборки мусора. Для рантаймов 1:1 это почти гарантированный троттлинг, как с 200 потоками на схеме выше.</p>
+<p>Если метрики скрейпятся раз в 15 секунд, на графике потребления CPU мы этого почти не увидим: короткий всплеск усредняется вместе со спокойными секундами вокруг. Поэтому полезно знать, как найти троттлинг и почему он бывает даже без видимой высокой утилизации. Счётчики троттлинга считают события, поэтому не теряют всплеск при любом интервале скрейпа.</p>
+<div class="admonition warning">
+<p class="admonition-title">Не смотрите loadavg в контейнере</p>
+<ul>
+<li>loadavg считает потоки в <code>R</code> и в <code>D</code> и усредняет их за 1, 5 и 15 минут, это подробно разобрано в <a href="https://www.brendangregg.com/blog/2017-08-08/linux-load-averages.html">статье Brendan Gregg</a>. Всплеск на 100 мс в нём просто растворяется.</li>
+<li><code>/proc/loadavg</code> внутри контейнера показывает весь хост: даже в пустом контейнере мы увидим нагрузку всех соседей.</li>
+<li>Затроттленные потоки он почти не видит. Занятная штука получается. Урежем приложению лимит CPU, и его потоки будут дольше ждать, а loadavg может даже упасть. Пока потоки под троттлингом, они вне очереди.</li>
+</ul>
+<p>Вместо loadavg смотрите троттлинг и PSI.</p>
+</div>
+<h2 id="_6">Что смотреть в метриках<a class="headerlink" href="#_6" title="Anchor link to this section">&para;</a></h2>
+<p>Метрики контейнера отдаёт cAdvisor (<a href="https://github.com/google/cadvisor/blob/master/docs/storage/prometheus.md">список метрик cAdvisor</a>, <a href="https://kubernetes.io/docs/reference/instrumentation/understand-psi-metrics/">PSI в Kubernetes</a>).</p>
+<div class="metrics-table">
+<table>
+<thead>
+<tr>
+<th>Вопрос</th>
+<th>Метрика</th>
+<th>Что видно</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Упирались в лимиты?</td>
+<td><code>rate(container_cpu_cfs_throttled_periods_total[5m]) / rate(container_cpu_cfs_periods_total[5m])</code></td>
+<td>Долю периодов с троттлингом. Она растёт на всплесках, даже если usage низкий</td>
+</tr>
+<tr>
+<td>Сколько ждали в троттлинге?</td>
+<td><code>rate(container_cpu_cfs_throttled_seconds_total[5m])</code></td>
+<td>Секунды троттлинга в секунду. Складываются по ядрам, поэтому бывают больше 1</td>
+</tr>
+<tr>
+<td>Была ли нехватка CPU?</td>
+<td><code>rate(container_pressure_cpu_waiting_seconds_total[5m])</code></td>
+<td>Долю времени, когда потоки контейнера ждали CPU. По любой причине, троттлинг тоже считается</td>
+</tr>
+<tr>
+<td>Ждёт ли CPU кто-то на ноде?</td>
+<td>PSI ноды (<code>rate(node_pressure_cpu_waiting_seconds_total[5m])</code>)</td>
+<td>Долю времени, когда хоть кто-то на ноде ждал CPU: перегрузка ноды, троттлинг любого контейнера или процесс, зажатый cpuset</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Так что если видите троттлинг, а приложение CPU почти не юзает, знайте: нехватка точно была :)</p>
+<p>Для контейнеров в Kubernetes не обязательно собирать это руками: в дашборде <a href="https://grafana.com/grafana/dashboards/15760">Kubernetes / Views / Pods</a> уже есть usage против реквестов и лимитов и троттлинг по каждому контейнеру. PSI в дашборде нет, его стоит добавить руками. Метрики ноды есть в дашборде <a href="dashboards.html">System Footprint</a> из прошлой статьи.</p>
+<h2 id="900">Итак, откуда взялись 900 мс<a class="headerlink" href="#900" title="Anchor link to this section">&para;</a></h2>
+<p>Вернёмся к задачке. Начнём с чего-нибудь умного: тут нам пригодится <a href="https://en.wikipedia.org/wiki/Little%27s_law">закон Литтла</a>, который по сути библия любого перф-инженера. Он связывает три числа: сколько работы сейчас в процессе (конкурентность), сколько её завершается в секунду (пропускная способность) и сколько длится каждая (время выполнения):</p>
+<p><strong>конкурентность = пропускная способность × время выполнения</strong></p>
+<p>Запишем по этой формуле то, что у нас есть. С одним потоком в работе одна операция, и она идёт 100 мс. С десятью потоками в работе 10 операций, и каждая идёт 1 с. Путём нелёгких вычислений получаем пропускную способность: 1 / 0.1 с и 10 / 1 с, оба раза 10 операций в секунду. Она и ограничивает наш перформанс: конкурентность выросла в 10 раз, а пропускная способность нет, поэтому выросло время выполнения. Параллелизм остался равен одному: в среднем на CPU одновременно выполняется только одна операция. Почему? Вариантов по сути два, оба уже разобрали.</p>
+<ol>
+<li><strong>Лимиты.</strong> У приложения <code>limits: 1</code>, то есть 100 мс CPU на период. Ядер полно, десять потоков бегут параллельно, сжигают свои 100 мс за 10 мс и следующие 90 мс ждут под троттлингом.</li>
+<li><strong>Ядро на самом деле одно.</strong> Лимитов нет, но реально приложению доступно одно ядро: маленькая нода, cpuset или шумные соседи. CFS режет время этого ядра на интервалы и по очереди раздаёт десяти потокам. Потоки ждут в runqueue, и растёт PSI. Троттлинга при этом нет.</li>
+</ol>
+<p>В обоих случаях каждая операция получает свои 100 мс CPU, но размазанные на целую секунду. Остальные 900 мс поток ждёт: в первом случае под троттлингом, во втором в runqueue. Схема показывает оба случая подряд: цифры одинаковые, а форма ожидания разная.</p>
+<div class="cpu-sim" data-scene="little"><noscript>Схема: от 1 до 10 потоков, каждый делает операции по 100 мс CPU. Доступно от 1 до 10 реальных ядер или столько же CPU в лимитах. Для просмотра нужен JavaScript.</noscript></div>
+
+<p>В конце схемы у приложения 10 CPU. Время выполнения снова 100 мс, и за секунду проходит 100 операций, как и ждали в задачке. С двумя CPU время выполнения падает вдвое, с четырьмя вчетверо, это можно проверить ползунком CPUs.</p>
+<p>Какой вариант у нас в проде, подскажут метрики:</p>
+<ul>
+<li><strong>Приложение троттлится.</strong> Это лимиты.</li>
+<li><strong>Троттлинга нет, а PSI растёт.</strong> Не хватает ядер.</li>
+<li><strong>Ни троттлинга, ни PSI.</strong> Смотрим метрики рантайма.</li>
+</ul>
+<p>Поэтому CPU в реквестах рекомендую считать от нагрузки: сколько операций в секунду ждём, умножить на время CPU одной операции. У нас это 100 операций/с × 0.1 с = 10 CPU. Это теоретический минимум без запаса: CPU занят на все 100%, и любой всплеск снова встанет в очередь.</p>
+<h2 id="_7">Дальше: память<a class="headerlink" href="#_7" title="Anchor link to this section">&para;</a></h2>
+<p>С CPU поток либо работает, либо ждёт ядро. С памятью всё иначе: её не делят по времени. Когда группа упирается в лимит памяти, kernel сначала пытается освободить память, а если не вышло, зовёт OOM killer. Как он выбирает, кого убить, разберём в блоке про память.</p>
+<hr />
+<blockquote>
+<p>В предыдущей серии - <strong><a href="application-footprint.html">как приложение оставляет следы в операционной системе</a></strong>.</p>
+<p>В следующей серии - <strong>Surviving the OOM killer: memory</strong>.</p>
+</blockquote>
+<p>Подписывайся на канал <a href="https://t.me/r9yo11yp9e">@r9yo11yp9e</a> - будем искать девятки вместе.</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+  
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  К началу
+</button>
+        
+      </main>
+      
+        
+
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+  
+  
+
+<footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Нижний колонтитул" >
+        
+          
+          <a href="application-footprint.html" class="md-footer__link md-footer__link--prev" aria-label="Назад: Application footprint in operating system">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Назад
+              </span>
+              <div class="md-ellipsis">
+                Application footprint in operating system
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate"], "search": "../assets/javascripts/workers/search.7a47a382.min.js", "tags": null, "translations": {"clipboard.copied": "\u0421\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u043e \u0432 \u0431\u0443\u0444\u0435\u0440", "clipboard.copy": "\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0432 \u0431\u0443\u0444\u0435\u0440", "search.result.more.one": "\u0415\u0449\u0451 1 \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435", "search.result.more.other": "\u0415\u0449\u0451 # \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435", "search.result.none": "\u0421\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e", "search.result.one": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e 1 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435", "search.result.other": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439: #", "search.result.placeholder": "\u041d\u0430\u0447\u043d\u0438\u0442\u0435 \u043f\u0435\u0447\u0430\u0442\u0430\u0442\u044c \u0434\u043b\u044f \u043f\u043e\u0438\u0441\u043a\u0430", "search.result.term.missing": "\u041e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442", "select.version": "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0432\u0435\u0440\u0441\u0438\u044e"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.e71a0d61.min.js"></script>
+      
+        <script src="../assets/scripts/hero-bg.js"></script>
+      
+        <script src="../assets/scripts/brand-anim.js"></script>
+      
+        <script src="../assets/scripts/lang-setup.js"></script>
+      
+        <script src="../assets/scripts/post-slider.js"></script>
+      
+        <script src="../assets/scripts/image-zoom.js"></script>
+      
+        <script src="../assets/scripts/excalidraw-scene.js"></script>
+      
+        <script src="../assets/scripts/runtime-sheet.js"></script>
+      
+        <script src="../assets/scripts/sketch.js"></script>
+      
+        <script src="../assets/scripts/series-floors.js"></script>
+      
+        <script src="../assets/scripts/section-articles.js"></script>
+      
+    
+  <script src="../assets/scripts/parallelism-and-concurrency_scenes.js"></script></body>
+</html>

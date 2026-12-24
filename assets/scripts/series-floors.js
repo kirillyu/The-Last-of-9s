@@ -24,7 +24,8 @@
  * A block that is not published yet is a grey plate with a dashed outline and a lock on top; its name stays on the
  * side when the topic is known. The partial lists the blocks that have a page on the site (data-live), so a plate
  * comes alive by itself when its article is published. A new block needs four things: its entry in the partial
- * (name, note, href, zone) for both languages and its icon in icon() below.
+ * (name, note, href, zone) for both languages and its icon in icon() below. The other articles of a section are
+ * dots on an orbit around its plate (orbit() below) and boxes next to the article (section-articles.js).
  *
  * Markup comes from overrides/partials/series-floors.html: <nav class="tl9-floors" data-current="7"> with the texts
  * in a JSON script inside. Drawing: rough.js, the same copy the site frames use. The look follows the scenes of
@@ -136,7 +137,7 @@
       if (i === 1) y += g.step + g.topgap; else if (i > 1) y += g.step + (prev !== b.zone ? g.zgap : 0);
       ys.push(f1(y)); prev = b.zone;
     });
-    var H = Math.ceil(ys[9] + 2 * S0 * S + T + 6), HF = Math.ceil(ys[0] + 9 * T + 2 * S0 * S + T + 6);
+    var H = Math.ceil(ys[blocks.length] + 2 * S0 * S + T + 6), HF = Math.ceil(ys[0] + blocks.length * T + 2 * S0 * S + T + 6);
     var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'false' }, null);
     stage.appendChild(svg);
     var pen = Pen(svg), xr = f1((2 * S0 - 5) * C), els = [];
@@ -145,14 +146,15 @@
     var axis = el('g', { 'class': 'axis' }, svg), left = g.axis === 'left', ax = f1(left ? CX - 2 * S0 * C - 10 : CX + 2 * S0 * C + 10), tick = left ? 5 : -5;
     ['app', 'deploy', 'bridge', 'os'].forEach(function (z) {
       var ns = blocks.filter(function (b) { return b.zone === z; }).map(function (b) { return b.n; });
+      if (!ns.length || g.overview) return;
       var y0 = ys[ns[0]] - 4, y1 = ys[ns[ns.length - 1]] + T + 4, zg = el('g', { 'class': 'z-' + z }, axis);
       pen.path(zg, 'M' + (ax + tick) + ' ' + y0 + 'H' + ax + 'V' + y1 + 'H' + (ax + tick), { s: 'c', sw: 1.3, rough: 0.6, single: true });
       text(zg, 0, 0, t.zones[z], 9.5, 't-cd b', 'middle').setAttribute('transform', 'translate(' + (left ? ax - 6 : ax + 12) + ' ' + f1((y0 + y1) / 2) + ') rotate(-90)');
     });
 
-    for (var i = 9; i >= 0; i--) {              // lower plates first: the upper ones overlap them
+    for (var i = blocks.length; i >= 0; i--) {              // lower plates first: the upper ones overlap them
       var b = floors[i], cy = ys[i];
-      var a = el('a', { href: b.live ? b.href : null, 'class': 'floor ' + (b.live ? 'z-' + b.zone : 'z-lock is-locked') + (b.n === cur && cur ? ' is-here' : ''),
+      var a = el(g.overview ? 'g' : 'a', { href: !g.overview && b.live ? b.href : null, 'class': 'floor ' + (b.live ? 'z-' + b.zone : 'z-lock is-locked') + (b.n === cur && cur ? ' is-here' : ''),
         'aria-label': (b.n ? b.n + ' ' : '') + (b.name || '') + (b.n ? ': ' + (b.live ? b.note : t.soon) : ''), 'aria-disabled': b.live ? null : 'true' }, null);
       if (b.n === cur && cur) a.setAttribute('aria-current', 'page');
       var fold = el('g', { 'class': 'fold' }, a), slide = el('g', { 'class': 'slide' }, fold), dip = el('g', { 'class': 'dip' }, slide);
@@ -170,7 +172,7 @@
       pen.path(dip, isoRR(CX, cy, S0 + 4, 13), { s: 'ink', sw: 1.6, rough: 0.9, cls: 'here' });
       // the icon lies on the front corner of the plate, the part the plate above never covers
       var p = iso(CX, cy, 28, 28), ig = el('g', { 'class': 'ic', transform: 'matrix(' + C + ' ' + (-S) + ' ' + C + ' ' + S + ' ' + p[0] + ' ' + p[1] + ')' }, dip);
-      icon(pen, el('g', { 'class': 'ic__in' }, ig), b.live ? b.n : 'lock', 1.3);
+      icon(pen, el('g', { 'class': 'ic__in' }, ig), b.live ? (b.icon || b.n) : 'lock', 1.3);
       // the top plate carries the name of the stack. It lies on the plate along the front right edge, in two lines:
       // the last word goes to the second line, so the letters stay large
       if (b.top) {
@@ -202,26 +204,61 @@
       [ring, dot, core].forEach(function (c) { c.setAttribute('cx', x); c.setAttribute('cy', y); });
       tail.forEach(function (c, q) { var h = hist[Math.min(hist.length - 1, (q + 1) * 3)]; c.setAttribute('cx', h[0]); c.setAttribute('cy', h[1]); });
     }
-    return { svg: svg, els: els, ys: ys, H: H, HF: HF, tok: tok, place: place, hist: hist };
+    return { svg: svg, els: els, ys: ys, CX: CX, H: H, HF: HF, tok: tok, place: place, hist: hist };
   }
 
+  // The data of the partial: the texts are in the first script, the blocks that have a page (number: title) in the
+  // second, the other articles of the sections in the third. Without the second one every block counts as published.
+  function read(root) {
+    function json(name) { try { return JSON.parse(root.querySelector('script' + name).textContent); } catch (e) { return null; } }
+    var data = json(':not([class])'), pages = json('.tl9-floors__pages'), more = json('.tl9-floors__articles') || {};
+    if (data) data.blocks.forEach(function (b) {
+      b.live = !pages || pages[b.n] != null; b.title = pages && pages[b.n];
+      if (more[b.n]) { b.posts = more[b.n].posts; b.more = more[b.n].more; }
+    });
+    return data;
+  }
+
+  // A section with other articles has an orbit around its plate, one dot per article. A filled dot is an article, the
+  // hollow one says that more will come. The dots keep to the front of the orbit, where no plate hides them, and sway a little.
+  function orbit(pic, i, b, soon) {
+    var RX = 90, RY = 46, X = pic.CX + 9, cy = pic.ys[i] + T / 2, turn = Math.PI / 180, a = pic.els[i].a;
+    var list = b.more ? b.posts.concat({}) : b.posts, n = list.length, reach = n === 1 ? 0 : n === 2 ? 100 : n === 3 ? 124 : 150;
+    var back = el('g', { 'class': 'orb z-' + b.zone }), front = el('g', { 'class': 'orb z-' + b.zone });
+    a.before(back); a.after(front);
+    [[back, 1], [front, 0]].forEach(function (h) { el('path', { 'class': 'orbit', d: 'M' + (X - RX) + ' ' + cy + 'A' + RX + ' ' + RY + ' 0 0 ' + h[1] + ' ' + (X + RX) + ' ' + cy }, h[0]); });
+    var dots = list.map(function (p, k) {
+      var g = el(p.slug ? 'a' : 'g', { 'class': p.slug ? 'is-out' : 'is-soon', href: p.slug ? p.slug + '.html' : null, tabindex: p.slug ? '-1' : null, role: p.slug ? null : 'img', 'aria-label': p.title || soon }, front);
+      el('circle', { r: 11, 'class': 'hit' }, g); el('circle', { r: p.slug ? 5.4 : 4.8, 'class': 'dot' }, g);
+      return { node: g, home: (n === 1 ? 138 : 90 + reach / 2 - k * reach / (n - 1)) * turn, phase: k * 2.3 };
+    });
+    function put(now) {
+      dots.forEach(function (d) {
+        var q = d.home + Math.sin(now / 1400 + d.phase) * 5 * turn;
+        d.node.setAttribute('transform', 'translate(' + (X + RX * Math.cos(q)).toFixed(2) + ' ' + (cy + RY * Math.sin(q)).toFixed(2) + ')');
+      });
+    }
+    put(0);
+    return { dots: dots, put: put, on: function (v) { back.classList.toggle('is-here', v); front.classList.toggle('is-here', v); } };
+  }
+
+  window.tl9Stack = {W: W, CX: CX, T: T, slope: K, picture: picture, read: read, orbit: orbit, Pen: Pen, icon: icon, el: el};
   function build(nav) {
-    var data;
-    try { data = JSON.parse(nav.querySelector('script[type="application/json"]:not(.tl9-floors__pages)').textContent); } catch (e) { return; }
+    var data = read(nav);
+    if (!data) return;
     var cur = +nav.getAttribute('data-current') || 0, t = data.t, blocks = data.blocks;
     var slot = nav.parentNode, pageHost = document.querySelector('.tl9-floors-page-slot');
     // floors[0] is the grey plate about the series
     var series = t.series || 'The First Nine';
     var floors = [{ n: 0, zone: 'meta', name: t.about, top: series, note: t.motto, href: data.home }].concat(blocks);
-    // the partial lists the blocks that have a page, with the page titles; without the list every block counts as published
-    var pages = null;
-    try { pages = JSON.parse(nav.querySelector('script.tl9-floors__pages').textContent); } catch (e) {}
-    floors.forEach(function (b) { b.live = !b.n || !pages || pages[b.n] != null; b.title = pages && pages[b.n]; });
+    floors[0].live = true;
+    // another article of the section: the plate of the section is lit, but the reader is not on the page of the block
+    var slug = nav.getAttribute('data-article'), post = slug && ((blocks[cur - 1] || {}).posts || []).filter(function (p) { return p.slug === slug; })[0];
 
     // ---------------------------------------------------------------- markup
     var toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'tl9-floors__toggle';
     toggle.setAttribute('aria-expanded', 'false');
-    var where = cur ? t.block + ' ' + cur + ' ' + t.of + ' 9 · ' + blocks[cur - 1].name : t.nine;
+    var where = post ? t.here + ': ' + post.title : cur ? t.block + ' ' + cur + ' ' + t.of + ' 9 · ' + blocks[cur - 1].name : t.nine;
     toggle.innerHTML = '<span class="tl9-floors__title"></span><span class="tl9-floors__where"></span><span class="tl9-floors__x" aria-hidden="true">×</span>';
     toggle.querySelector('.tl9-floors__title').textContent = series;
     toggle.querySelector('.tl9-floors__where').textContent = where;
@@ -234,6 +271,7 @@
 
     // ---------------------------------------------------------------- the picture
     var pic = picture(stage, floors, blocks, cur, t, { W: W, CX: CX, step: STEP, zgap: ZGAP, topgap: TOPGAP, axis: 'right' });
+    if (post) pic.els[cur].a.setAttribute('aria-current', 'true');
     var els = pic.els, H = pic.H, HF = pic.HF, tok = pic.tok, place = pic.place, hist = pic.hist;
 
     // ---------------------------------------------------------------- caption
@@ -243,7 +281,7 @@
       if (i === cur && !lit && hover < 0) cap.textContent = where;          // nothing happens: where the reader is
       else {
         cap.innerHTML = '<b></b> <span></span>';
-        cap.firstChild.textContent = i ? (i === cur ? t.here + ': ' : '') + b.n + ' ' + (b.name || '') : t.about;
+        cap.firstChild.textContent = i ? (i === cur && !post ? t.here + ': ' : '') + b.n + ' ' + (b.name || '') : t.about;
         cap.lastChild.textContent = !i ? t.aboutHint : b.live ? b.note : t.soon;
       }
       cap.classList.remove('is-swap'); void cap.offsetWidth; cap.classList.add('is-swap');
@@ -509,6 +547,7 @@
     links(false);
     nav.classList.add('is-ready');
     placeNav();
+    document.dispatchEvent(new Event('tl9:stack'));              // section-articles.js stands next to the drawn stack
     if (pageHost) buildPage(pageHost, floors, blocks, t);
   }
 
@@ -551,6 +590,7 @@
         if (!i) f.removeAttribute('href');                       // the grey plate is this very page
       });
       rows.classList.add('is-placed');
+      document.dispatchEvent(new CustomEvent('tl9:page', { detail: { host: host, pic: pic, rows: lis } }));
       // the request falls through the published floors once
       var id = run;
       function wait(ms) { return new Promise(function (res) { setTimeout(function () { res(id === run); }, ms); }); }

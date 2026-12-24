@@ -10,7 +10,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'overrides'))
-from release_hooks import HOUSES, LANGS, OS, articles, present
+from release_hooks import LANGS, OS, articles, landings, present
 
 SITE = ROOT / 'site'
 DOCS = ROOT / 'docs'
@@ -90,6 +90,7 @@ class Document(HTMLParser):
 def check():
     live = present(DOCS)
     others = articles(DOCS, live)
+    opened = landings(DOCS)
     expected = {str(i) for i in range(1, 6 + len(live))}
     docs = {p.resolve(): Document(p) for lang in (SITE, SITE/'ru') for p in lang.glob('*.html')}
     for lang in LANGS:
@@ -103,21 +104,20 @@ def check():
         require('city.html' in page('index').links, f'{lang}: no map in navigation')
         require('first-nine.html' in page('city').links, f'{lang}: no series on map')
         require('city.html' not in page('blog').cards, 'map became a post')
-        for house in HOUSES:
-            visible = (DOCS/lang/(house+'.md')).is_file()
+        for house in opened.values():
+            page(house)
             href = house + '.html'
             sky = page('city').labels.get(('sky', href))
             tab = page('index').labels.get(('md-tabs__link', href))
-            if visible:
-                require(sky and sky.strip() and tab and sky.split() == tab.split(),
-                        f'{lang}/{house}: map and navigation titles differ')
-                height = page('city').heights.get(href, '')
-                require(re.fullmatch('[1-9][0-9]*', height) and
-                        height == docs[SITE/'city.html'].heights.get(href),
-                        f'{lang}/{house}: invalid or inconsistent floor count')
-            for source in ('city', 'index'):
-                require((house+'.html' in page(source).links) == visible,
-                        f'{lang}/{source}: wrong visibility for {house}')
+            require(sky and sky.strip() and tab and sky.split() == tab.split(),
+                    f'{lang}/{house}: map and navigation titles differ')
+            height = page('city').heights.get(href, '')
+            require(re.fullmatch('[1-9][0-9]*', height) and
+                    height == docs[SITE/'city.html'].heights.get(href),
+                    f'{lang}/{house}: invalid or inconsistent floor count')
+        buildings = {href for kind, href in page('city').labels if kind == 'sky'}
+        require(buildings == {s+'.html' for s in ('index', 'first-nine', 'dashboards', 'about', *opened.values())},
+                f'{lang}: wrong open buildings on the map')
         listed = {p['slug']: p for s in page('city').others.values() for p in s['posts']}
         require(set(listed) == set(others), f'{lang}: wrong articles around the sections')
         for s in others:

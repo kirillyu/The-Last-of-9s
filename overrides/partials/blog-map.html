@@ -3,13 +3,14 @@
 <div class="city-view">
   <a class="sky" href="index.html" data-icon="home" data-zone="meta">{{ "Главная" if ru else "Home" }}</a>
   <a class="sky" href="first-nine.html" data-icon="nine">The First Nine</a>
-  {#- A building without a name is not announced yet. -#}
-  {% for slug, icon, height, teaser in [
-    ('second-nine', 'next', 9, 'The Second Nine'),
-    ('', 'radar', 9, ''),
-    ('', 'pulse', 9, '')
+  {#- A page with `building: <icon>` opens the building and names it. Before that it has a lock, and no name if the section is not announced. -#}
+  {% for icon, height, teaser in [
+    ('next', 9, 'The Second Nine'),
+    ('radar', 9, ''),
+    ('pulse', 9, '')
   ] %}
-    {% if slug in config.extra.released_houses %}
+    {% set slug = config.extra.opened_buildings[icon] %}
+    {% if slug %}
       {% set landing = nav.pages | selectattr('file.name', 'equalto', slug) | first %}
       <a class="sky" href="{{ slug }}.html" data-icon="{{ icon }}" data-height="{{ landing.meta.series_floors | default(height) | e }}">{{ landing.title | e }}</a>
     {% else %}

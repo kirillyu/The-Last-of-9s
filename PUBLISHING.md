@@ -37,6 +37,15 @@ grows_from: 2-off-cpu
 - Publish both languages together, and only after the block itself.
 - `more_articles` in `mkdocs.yml` lists the sections with more articles to come. They get one box with a lock. Remove the number when the section is complete.
 
+### Main page of a new section
+A building with a lock on the blog map opens when the main page of its section is published. Add to the frontmatter, in both languages:
+
+```yaml
+building: next
+```
+
+The value is the icon of the building in `overrides/partials/blog-map.html`: `next`, `radar` or `pulse`. The map and the menu take the name from `title`. `series_floors` is optional: the height of the building.
+
 ## 3. Build
 Run the build. It also regenerates the blog lists (`docs/en/blog.md`, `docs/ru/blog.md`) and the latest posts block from the article metadata. Commit those files together with your article.
 

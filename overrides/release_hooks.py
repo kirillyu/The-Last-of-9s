@@ -9,7 +9,7 @@ import yaml
 
 OS = ('parallelism-and-concurrency', 'memory', 'disk', 'network')
 LANGS = ('en', 'ru')
-HOUSES = ('second-nine',)
+BUILDINGS = ('next', 'radar', 'pulse')  # the ones with a lock on the blog map, overrides/partials/blog-map.html
 LINK = re.compile(r'<a\b[^>]*?\bhref="([^"]*)"[^>]*>(.*?)</a>', re.S)
 NEXT = re.compile(r'\[([^\[\]\n]+)\]\(((?:\./)?[\w-]+\.(?:md|html)(?:#[^\s)]*)?)\)')
 
@@ -34,18 +34,38 @@ def present(root):
     return live
 
 
-def articles(root, live):
-    """Other articles of the sections: front matter "section: N". They follow the blocks in the navigation."""
+def marked(root, key):
+    """Pages with this key in front matter: {slug: value}. Both languages, one value and one date."""
     found = {}
     for lang in LANGS:
         for p in (root / lang).glob('*.md'):
             head = p.read_text(encoding='utf-8').split('---', 2)
             meta = yaml.safe_load(head[1]) if len(head) == 3 and not head[0].strip() else None
-            if meta and meta.get('section'):
-                found.setdefault(p.stem, {})[lang] = (meta['section'], str(meta.get('publish_at', '')))
+            if meta and meta.get(key):
+                found.setdefault(p.stem, {})[lang] = (meta[key], str(meta.get('publish_at', '')))
     for slug, langs in found.items():
         if len(langs) != len(LANGS) or len(set(langs.values())) != 1:
-            raise PluginError(f'{slug}: missing translation or different section and date')
+            raise PluginError(f'{slug}: missing translation or different {key} and date')
+    return found
+
+
+def landings(root):
+    """The main page of a section opens its building on the map: front matter "building: <icon>"."""
+    opened = {}
+    for slug, langs in marked(root, 'building').items():
+        icon = langs['en'][0]
+        if icon not in BUILDINGS:
+            raise PluginError(f'{slug}: no building "{icon}" on the map')
+        if icon in opened:
+            raise PluginError(f'{slug} and {opened[icon]} open the same building')
+        opened[icon] = slug
+    return {icon: opened[icon] for icon in BUILDINGS if icon in opened}
+
+
+def articles(root, live):
+    """Other articles of the sections: front matter "section: N". They follow the blocks in the navigation."""
+    found = marked(root, 'section')
+    for slug, langs in found.items():
         if langs['en'][0] not in range(1, 6 + len(live)):
             raise PluginError(f'{slug}: section {langs["en"][0]} is not published')
     return sorted(found, key=lambda s: (*found[s]['en'], s))
@@ -61,17 +81,11 @@ def on_config(config):
     series[:] = [p for p in series if p not in entries]
     series.extend(s + '.md' for s in (*live, *others))
     config.extra['released_os'] = live
-    houses = []
-    for slug in HOUSES:
-        count = sum((root / lang / (slug + '.md')).is_file() for lang in LANGS)
-        if count == 1:
-            raise PluginError(f'{slug}: missing landing page translation')
-        if count:
-            houses.append(slug)
-            entry = slug + '.md'
-            if entry not in config.nav:
-                config.nav.insert(config.nav.index({'Dashboards': 'dashboards.md'}), entry)
-    config.extra['released_houses'] = houses
+    config.extra['opened_buildings'] = landings(root)
+    for slug in config.extra['opened_buildings'].values():
+        entry = slug + '.md'
+        if entry not in config.nav:
+            config.nav.insert(config.nav.index({'Dashboards': 'dashboards.md'}), entry)
     return config
 
 
@@ -83,8 +97,7 @@ def pending(target, config):
     if path.suffix not in ('.md', '.html'):
         return False
     if str(path.parent) in ('.', '..', 'ru', '../ru', '/The-Last-of-9s', '/The-Last-of-9s/ru'):
-        return ((path.stem in OS and path.stem not in config.extra['released_os']) or
-                (path.stem in HOUSES and path.stem not in config.extra['released_houses']))
+        return path.stem in OS and path.stem not in config.extra['released_os']
     return False
 
 

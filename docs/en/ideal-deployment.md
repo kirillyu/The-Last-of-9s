@@ -19,7 +19,7 @@ So, we finally built the ideal web application:
 
 Now it's time to ship to production. And of course, into a container. Let's see what can go wrong. We'll also rate runtimes by how well they avoid traps on this path.
 
-**How we will do it:** each runtime gets the same three container variants:
+**How we will do it:** each runtime gets up to three container variants:
 
 1) Naive - run as-is, no tuning. Typical problems show up.
 

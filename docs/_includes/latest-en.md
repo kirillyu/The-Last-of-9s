@@ -13,7 +13,7 @@
 
   <div class="post-grid post-grid--slider">
   <article class="post-card">
-    <img class="post-card__cover" src="assets/first-nine/en/application-footprint_01.png" alt="" loading="lazy" decoding="async" />
+    <img class="post-card__cover" src="assets/first-nine/heroes/v3/05-footprint.webp" alt="" loading="lazy" decoding="async" />
     <div class="post-meta">Block 5 · 20+ min read</div>
     <h3><a href="application-footprint.html">Application footprint in operating system</a></h3>
     <p class="post-desc">System Footprint: how to separate OS and app issues by metrics</p>

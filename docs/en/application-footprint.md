@@ -9,7 +9,7 @@ block: 5
 
 ***
 
-![Illustration](../assets/first-nine/en/application-footprint_01.png)
+![Illustration](../assets/first-nine/heroes/v3/05-footprint.webp)
 
 You come to an incident. They say the product became slow. You need to understand if the problem is in the system layer or in the software itself, who is responsible and who to call. For years I looked for the most universal way, and I think I found it. This way has many "buts", so it is universal only in theory for now.
 

@@ -13,6 +13,14 @@
 
   <div class="post-grid post-grid--slider">
   <article class="post-card">
+    <img class="post-card__cover" src="assets/first-nine/heroes/v3/parallelism-and-concurrency_cover.webp" alt="" loading="lazy" decoding="async" />
+    <div class="post-meta">Block 6 · 18 min read</div>
+    <h3><a href="parallelism-and-concurrency.html">Concurrency and parallelism: CPU</a></h3>
+    <p class="post-desc">The First Nine Guide, block 6: where concurrency turns into a CPU queue and throttling</p>
+    <div class="post-tags"><span class="tag">first-nine</span><span class="tag">series</span><span class="tag">cpu</span><span class="tag">scheduler</span><span class="tag">cfs</span><span class="tag">concurrency</span></div>
+    <a class="post-link" href="parallelism-and-concurrency.html">Read -></a>
+  </article>
+  <article class="post-card">
     <img class="post-card__cover" src="assets/first-nine/heroes/v3/05-footprint.webp" alt="" loading="lazy" decoding="async" />
     <div class="post-meta">Block 5 · 20+ min read</div>
     <h3><a href="application-footprint.html">Application footprint in operating system</a></h3>
@@ -43,14 +51,6 @@
     <p class="post-desc">The First Nine Guide, block 2: execution models and their tradeoffs</p>
     <div class="post-tags"><span class="tag">first-nine</span><span class="tag">series</span><span class="tag">runtime</span><span class="tag">concurrency</span></div>
     <a class="post-link" href="runtime-models.html">Read -></a>
-  </article>
-  <article class="post-card">
-    <img class="post-card__cover" src="assets/first-nine/heroes/v3/01-function.webp" alt="" loading="lazy" decoding="async" />
-    <div class="post-meta">Block 1 · 3 min read</div>
-    <h3><a href="function-atomic-unit.html">Function: the atomic unit of code</a></h3>
-    <p class="post-desc">The First Nine Guide, block 1: complexity, resources, and concurrency safety</p>
-    <div class="post-tags"><span class="tag">first-nine</span><span class="tag">series</span><span class="tag">performance</span><span class="tag">functions</span></div>
-    <a class="post-link" href="function-atomic-unit.html">Read -></a>
   </article>
   </div>
 </div>

@@ -1,0 +1,296 @@
+/* cpu-sim.css - styles for the interactive CPU scenes (block 6). */
+
+.md-typeset .cpu-sim {
+  margin: 1.6em 0;
+  padding: 14px 14px 10px;
+  border: 1px dashed var(--md-default-fg-color--lighter);
+  border-radius: 10px;
+  font-size: 0.78rem;
+}
+
+.md-typeset .cpu-sim noscript,
+.md-typeset .cpu-sim .cpu-sim__fallback {
+  display: block;
+  color: var(--md-default-fg-color--light);
+}
+
+/* all cells in one row on desktop (4 or 5 of them), two columns on phones */
+.cpu-sim__hud {
+  display: grid;
+  grid-auto-flow: column;
+  /* columns follow their content: "throttled" never breaks inside the word, "quota, limits: 2" stays on one line when there is room */
+  grid-auto-columns: auto;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.cpu-sim__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 7px;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 8px;
+}
+
+.cpu-sim__label {
+  font-size: 0.6rem;
+  color: var(--md-default-fg-color--light);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.cpu-sim__value {
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 0.95rem;
+  font-weight: 600;
+  /* a long value such as "quota, limits: 2" wraps on a phone instead of pushing the page sideways */
+  white-space: normal;
+  overflow-wrap: normal;
+}
+
+.cpu-sim__cell--where[data-where="throttle"] .cpu-sim__value { color: #e5484d; }
+.cpu-sim__cell--where[data-where="runqueue"] .cpu-sim__value { color: #e5484d; }
+.cpu-sim__cell--where[data-where="runtime"] .cpu-sim__value,
+.cpu-sim__cell--where[data-where="pool"] .cpu-sim__value,
+.cpu-sim__cell--where[data-where="app"] .cpu-sim__value { color: #e0973a; }
+/* light page: the same colors a shade darker, about 4.5:1 on the page, like the colored words in the scenes */
+[data-md-color-scheme="default"] .cpu-sim__cell--where[data-where="throttle"] .cpu-sim__value,
+[data-md-color-scheme="default"] .cpu-sim__cell--where[data-where="runqueue"] .cpu-sim__value { color: #bb3b3f; }
+[data-md-color-scheme="default"] .cpu-sim__cell--where[data-where="runtime"] .cpu-sim__value,
+[data-md-color-scheme="default"] .cpu-sim__cell--where[data-where="pool"] .cpu-sim__value,
+[data-md-color-scheme="default"] .cpu-sim__cell--where[data-where="app"] .cpu-sim__value { color: #8d5f24; }
+
+.cpu-sim__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cpu-sim__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 4px 0 0;
+  color: var(--md-default-fg-color--light);
+}
+
+.cpu-sim__legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+
+.cpu-sim__counters {
+  margin-top: 6px;
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  white-space: pre-wrap;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .cpu-sim__caption {
+  min-height: 2.6em;
+  margin: 8px 0 6px;
+  font-size: 0.8rem;
+}
+
+.cpu-sim__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  align-items: center;
+  margin: 6px 0;
+}
+
+.cpu-sim__ctl--radio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.cpu-sim__ctl label,
+.cpu-sim__ctl--radio label,
+.cpu-sim__ctl--toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.cpu-sim__ctl--slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cpu-sim__ctl--slider b {
+  min-width: 1.2em;
+  flex: none;
+  white-space: nowrap;
+  font-family: var(--md-code-font-family, monospace);
+}
+
+.cpu-sim input[type="range"] {
+  accent-color: var(--md-accent-fg-color);
+}
+
+.cpu-sim__player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.cpu-sim__time {
+  flex: 1 1 auto;
+  min-width: 80px;
+}
+
+.cpu-sim__clock {
+  flex: 0 0 auto;
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-default-fg-color--light);
+  white-space: pre;
+}
+
+.cpu-sim__btn {
+  padding: 3px 12px;
+  border: 1px solid var(--md-accent-fg-color);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--md-default-fg-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cpu-sim__btn:hover { background: var(--md-accent-fg-color--transparent, rgba(63, 191, 131, 0.12)); }
+.cpu-sim__btn--ghost { border-color: var(--md-default-fg-color--lighter); }
+
+.cpu-sim__pair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+.cpu-sim__side + .cpu-sim__side {
+  padding-top: 14px;
+  border-top: 1px dashed var(--md-default-fg-color--lightest);
+}
+
+.cpu-sim__side-title {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.md-typeset .cpu-sim__note {
+  margin: 4px 0 0;
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color--light);
+}
+
+@media screen and (max-width: 720px) {
+  .cpu-sim__hud { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .md-typeset .cpu-sim { padding: 10px 8px 8px; }
+  .cpu-sim__player { flex-wrap: wrap; }
+  .cpu-sim__time { order: 3; flex-basis: 100%; }
+}
+
+/* phones: the cells are a dense strip, three in a row (two for four cells), the value right under its label.
+   The third column is a bit wider: "limited by" sits there, and GOMAXPROCS=1 stays on one line at 360 px. */
+@media screen and (max-width: 480px) {
+  .cpu-sim .cpu-sim__hud { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: 4px; margin-bottom: 8px; }
+  .cpu-sim .cpu-sim__hud:has(> .cpu-sim__cell:first-child:nth-last-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cpu-sim .cpu-sim__cell { gap: 0; padding: 3px 6px 4px; border-radius: 6px; }
+  .cpu-sim .cpu-sim__label { font-size: 0.5rem; line-height: 1.2; letter-spacing: 0; white-space: normal; overflow-wrap: anywhere; }
+  .cpu-sim .cpu-sim__value { font-size: 0.7rem; line-height: 1.25; }
+}
+
+/* the time slider is a control, not data: keep it quiet */
+.cpu-sim input.cpu-sim__time { accent-color: var(--md-default-fg-color--light); }
+
+/* annotated code: hand-drawn notes next to a code block */
+
+.md-typeset .cpu-annot {
+  position: relative;
+  margin: 1.6em 0;
+}
+
+.cpu-annot__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 44px;
+  margin-bottom: 1.4em;
+}
+
+.md-typeset .cpu-annot__row > pre {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin: 0;
+}
+
+.cpu-annot__notes {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.md-typeset .cpu-annot__note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  color: #3d7fd6;
+  font-family: "TL9 Hand", "Bradley Hand", "Segoe Print", cursive;
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.md-typeset .cpu-annot__note--red { color: #e5484d; }
+
+.md-typeset .cpu-annot__note code {
+  font-size: 0.6rem;
+}
+
+.cpu-annot__svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* narrow screens: code full width, numbered notes under it */
+.cpu-annot--narrow .cpu-annot__row { display: block; }
+.md-typeset .cpu-annot--narrow pre > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cpu-annot--narrow .cpu-annot__notes { margin-top: 10px; }
+.md-typeset .cpu-annot--narrow .cpu-annot__note {
+  position: static;
+  margin: 4px 0;
+}
+.md-typeset .cpu-annot--narrow .cpu-annot__note::before {
+  content: attr(data-n);
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.8em;
+  line-height: 1.05em;
+  text-align: center;
+}
+
+/* keys of the thread view (Little's law scene) */
+.cpu-sim__legend i.cpu-sim__key--run { background: #3fbf83; }
+.cpu-sim__legend i.cpu-sim__key--thr { background: repeating-linear-gradient(135deg, #e5484d 0 1.5px, transparent 1.5px 4px); box-shadow: inset 0 0 0 1px #e5484d; }
+.cpu-sim__legend i.cpu-sim__key--rq { background: repeating-linear-gradient(135deg, var(--md-default-fg-color--light) 0 1.5px, transparent 1.5px 4px); box-shadow: inset 0 0 0 1px var(--md-default-fg-color--light); }
+.cpu-sim__legend i.cpu-sim__key--done { border-radius: 50%; background: var(--md-default-fg-color); box-shadow: inset 0 0 0 1.5px #3fbf83; }

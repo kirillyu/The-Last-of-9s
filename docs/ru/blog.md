@@ -53,6 +53,14 @@ hide:
     <div class="post-tags"><span class="tag">performance</span><span class="tag">linux</span><span class="tag">observability</span></div>
     <a class="post-link" href="application-footprint.html">Читать -></a>
   </article>
+  <article class="post-card">
+    <img class="post-card__cover" src="../assets/first-nine/heroes/v3/parallelism-and-concurrency_cover.webp" alt="" loading="lazy" decoding="async" />
+    <div class="post-meta">Блок 6 · 14 мин чтения</div>
+    <h3><a href="parallelism-and-concurrency.html">Concurrency and parallelism: CPU</a></h3>
+    <p class="post-desc">The First Nine Guide, блок 6: где конкурентность превращается в очередь к CPU и троттлинг</p>
+    <div class="post-tags"><span class="tag">first-nine</span><span class="tag">series</span><span class="tag">cpu</span><span class="tag">scheduler</span><span class="tag">cfs</span><span class="tag">concurrency</span></div>
+    <a class="post-link" href="parallelism-and-concurrency.html">Читать -></a>
+  </article>
 </div>
 
 ## Performance Engineering

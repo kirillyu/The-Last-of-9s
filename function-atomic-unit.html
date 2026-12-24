@@ -188,43 +188,18 @@
     })();
   </script>
   <script>
-    // Theme button: every press shows the other theme. When the chosen theme is the one the system asks for,
-    // the button goes back to "auto", so the site follows the system again. Material's own order is
-    // auto, light, dark: from "auto" on a light system the first press changed nothing.
+    // The site opens in the dark theme. Earlier the theme button had three options: auto, light, dark.
+    // A saved light theme stays light, other old values are dropped, so those readers get the default.
     (() => {
-      // inputs: 0 auto, 1 light, 2 dark (mkdocs.yml, theme.palette)
-      const flip = (e) => {
-        const inputs = Array.from(document.querySelectorAll('input[name="__palette"]'));
-        if (inputs.length !== 3) return;
-        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
-        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const next = dark === !systemDark ? 0 : dark ? 1 : 2;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        inputs[next].checked = true;
-        inputs[next].dispatchEvent(new Event("change", { bubbles: true }));
-        return inputs[next];
-      };
-      document.addEventListener("click", (e) => {
-        if (e.target instanceof Element && e.target.closest('label[for^="__palette_"]')) flip(e);
-      }, true);
-      // Material switches on Enter itself (keydown on the palette form clicks the next input): the same rule here
-      document.addEventListener("keydown", (e) => {
-        if (e.key !== "Enter" || !(e.target instanceof Element) || !e.target.closest('[data-md-component="palette"]')) return;
-        const input = flip(e);
-        if (input) input.focus();
-      }, true);
-      // the hint names what the press does: the other theme
-      const titles = () => {
-        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
-        const name = dark ? "Switch to light theme" : "Switch to dark theme";
-        document.querySelectorAll('label[for^="__palette_"]').forEach((l) => { l.title = name; });
-        document.querySelectorAll('input[name="__palette"]').forEach((i) => { i.setAttribute("aria-label", name); });
-      };
-      document.addEventListener("DOMContentLoaded", () => {
-        titles();
-        new MutationObserver(titles).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
-      });
+      try {
+        const saved = __md_get("__palette");
+        if (!saved || !saved.color || !saved.color.media) return;
+        if (saved.color.media === "(prefers-color-scheme: light)") {
+          __md_set("__palette", { index: 1, color: { media: "", scheme: "default", primary: "blue-grey", accent: "green" } });
+        } else {
+          localStorage.removeItem(__md_scope.pathname + ".__palette");
+        }
+      } catch (e) {}
     })();
   </script>
   
@@ -264,7 +239,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="green">
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="green">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -321,30 +296,20 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="green"  aria-label="Switch to light theme"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="green"  aria-label="Switch to light theme"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Switch to light theme" for="__palette_1" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
-      </label>
-    
-  
-    
-    
-    
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="green"  aria-label="Switch to dark theme"  type="radio" name="__palette" id="__palette_1">
-    
-      <label class="md-header__button md-icon" title="Switch to dark theme" for="__palette_2" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
-      </label>
-    
-  
-    
-    
-    
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="green"  aria-label="Switch to auto theme"  type="radio" name="__palette" id="__palette_2">
-    
-      <label class="md-header__button md-icon" title="Switch to auto theme" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="green"  aria-label="Switch to dark theme"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark theme" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
       </label>
     
   
@@ -886,7 +851,7 @@
   <a href="#common-traps-take-them-with-you" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Common traps (take them with you)
+        Common traps (to go)
       
     </span>
   </a>
@@ -1149,7 +1114,7 @@
   <a href="#common-traps-take-them-with-you" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Common traps (take them with you)
+        Common traps (to go)
       
     </span>
   </a>
@@ -1227,15 +1192,15 @@
 <li>understand that O(n log n) is the boundary; beyond it there is only pain</li>
 <li>notice when an algorithm suddenly becomes O(n!)</li>
 </ul>
-<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_02"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_02"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_02-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_02-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 <p>Above the yellow line performance starts degrading as data volume grows.</p>
 <p>Here are examples and thresholds for n:</p>
-<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_03"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_03"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_03-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_03-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 <hr />
 <h2 id="resource-profiles">Resource profiles<a class="headerlink" href="#resource-profiles" title="Anchor link to this section">&para;</a></h2>
@@ -1246,12 +1211,12 @@
 <li>IO-bound - waits on network, disk, or DB</li>
 <li>CPU-bound - parses and computes</li>
 <li>Memory-bound - limited by RAM speed. CPU metrics show 100% busy, but most of that time the CPU waits for data from memory</li>
-<li>GPU-bound - obviously, uses GPU</li>
+<li>GPU-bound - obviously, uses the GPU</li>
 </ul>
 <p>This tells you where the bottleneck hides: CPU, memory, socket, or the algorithm itself.</p>
-<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_04"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_04"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_04-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_04-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 <hr />
 <h2 id="concurrency-safety">Concurrency safety<a class="headerlink" href="#concurrency-safety" title="Anchor link to this section">&para;</a></h2>
@@ -1289,9 +1254,9 @@
 <h2 id="call-overhead">Call overhead<a class="headerlink" href="#call-overhead" title="Anchor link to this section">&para;</a></h2>
 <p>Every function call, if the compiler did not inline the function, allocates its own memory region called a stack frame.</p>
 <p>Each call creates a new frame at the top of the stack; when the function completes, the frame is removed. Frame size depends on local variables: from zero bytes to kilobytes.</p>
-<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_stack-desk"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="function-atomic-unit_stack-desk"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_stack-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="function-atomic-unit_stack-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 <p><strong>Why should you care?</strong></p>
 <p>Simple:</p>
@@ -1301,7 +1266,7 @@
 <p>The longer the call chain, the more overhead adds up and the more stack it takes (hello, stack overflow). Lambdas that capture variables cost even more: they add a closure object and an indirect call.</p>
 <p>Dirty hack: inline functions. They remove the frame cost.</p>
 <hr />
-<h2 id="common-traps-take-them-with-you">Common traps (take them with you)<a class="headerlink" href="#common-traps-take-them-with-you" title="Anchor link to this section">&para;</a></h2>
+<h2 id="common-traps-take-them-with-you">Common traps (to go)<a class="headerlink" href="#common-traps-take-them-with-you" title="Anchor link to this section">&para;</a></h2>
 <p><strong>Loops:</strong></p>
 <ul>
 <li>String concatenation in a loop (str += char often becomes O(n^2)).</li>

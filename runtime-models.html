@@ -188,43 +188,18 @@
     })();
   </script>
   <script>
-    // Theme button: every press shows the other theme. When the chosen theme is the one the system asks for,
-    // the button goes back to "auto", so the site follows the system again. Material's own order is
-    // auto, light, dark: from "auto" on a light system the first press changed nothing.
+    // The site opens in the dark theme. Earlier the theme button had three options: auto, light, dark.
+    // A saved light theme stays light, other old values are dropped, so those readers get the default.
     (() => {
-      // inputs: 0 auto, 1 light, 2 dark (mkdocs.yml, theme.palette)
-      const flip = (e) => {
-        const inputs = Array.from(document.querySelectorAll('input[name="__palette"]'));
-        if (inputs.length !== 3) return;
-        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
-        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const next = dark === !systemDark ? 0 : dark ? 1 : 2;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        inputs[next].checked = true;
-        inputs[next].dispatchEvent(new Event("change", { bubbles: true }));
-        return inputs[next];
-      };
-      document.addEventListener("click", (e) => {
-        if (e.target instanceof Element && e.target.closest('label[for^="__palette_"]')) flip(e);
-      }, true);
-      // Material switches on Enter itself (keydown on the palette form clicks the next input): the same rule here
-      document.addEventListener("keydown", (e) => {
-        if (e.key !== "Enter" || !(e.target instanceof Element) || !e.target.closest('[data-md-component="palette"]')) return;
-        const input = flip(e);
-        if (input) input.focus();
-      }, true);
-      // the hint names what the press does: the other theme
-      const titles = () => {
-        const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
-        const name = dark ? "Switch to light theme" : "Switch to dark theme";
-        document.querySelectorAll('label[for^="__palette_"]').forEach((l) => { l.title = name; });
-        document.querySelectorAll('input[name="__palette"]').forEach((i) => { i.setAttribute("aria-label", name); });
-      };
-      document.addEventListener("DOMContentLoaded", () => {
-        titles();
-        new MutationObserver(titles).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
-      });
+      try {
+        const saved = __md_get("__palette");
+        if (!saved || !saved.color || !saved.color.media) return;
+        if (saved.color.media === "(prefers-color-scheme: light)") {
+          __md_set("__palette", { index: 1, color: { media: "", scheme: "default", primary: "blue-grey", accent: "green" } });
+        } else {
+          localStorage.removeItem(__md_scope.pathname + ".__palette");
+        }
+      } catch (e) {}
     })();
   </script>
   
@@ -264,7 +239,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="green">
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="green">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -321,30 +296,20 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="green"  aria-label="Switch to light theme"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="green"  aria-label="Switch to light theme"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Switch to light theme" for="__palette_1" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
-      </label>
-    
-  
-    
-    
-    
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="green"  aria-label="Switch to dark theme"  type="radio" name="__palette" id="__palette_1">
-    
-      <label class="md-header__button md-icon" title="Switch to dark theme" for="__palette_2" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
-      </label>
-    
-  
-    
-    
-    
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="green"  aria-label="Switch to auto theme"  type="radio" name="__palette" id="__palette_2">
-    
-      <label class="md-header__button md-icon" title="Switch to auto theme" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="green"  aria-label="Switch to dark theme"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark theme" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
       </label>
     
   
@@ -1302,7 +1267,7 @@
 <p><strong>Disclaimer:</strong> real systems blend multiple models. Pure versions are rare.</p>
 <hr />
 <p>In the previous part we discussed the atom of code - the function. We saw how complexity and characteristics affect performance.</p>
-<p>But real systems execute not one, but thousands and tens of thousands of functions at the same time. Who manages that chaos? The answer is the <strong>runtime model</strong>. The choice of model is a foundation of software architecture.</p>
+<p>But real systems run not one function but thousands, even tens of thousands, at the same time. Who manages that chaos? The answer is the <strong>runtime model</strong>. The choice of model is the foundation of software architecture.</p>
 <p>Each model answers two questions:</p>
 <ol>
 <li>Who owns the threads? (runtime or application code)</li>
@@ -1315,22 +1280,22 @@
 <blockquote>
 <p>one request - one thread - request completes - thread dies.</p>
 </blockquote>
-<p><strong>Who owns it:</strong> application code creates heavy threads and forgets them</p>
+<p><strong>Who owns it:</strong> application code creates heavy threads and forgets about them</p>
 <p><strong>Weight:</strong> 1-8 MB of address space per stack, but usually only a few KB or tens of KB in RAM; creation ~100 microseconds</p>
 <p><strong>If it blocks:</strong> the thread sleeps and holds its memory, other threads keep working</p>
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_02"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_02"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_02-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_02-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<p><strong>Use it if:</strong> legacy monolith at 3 RPS - otherwise no.</p>
+<p><strong>Use it if:</strong> legacy monolith at 3 RPS - otherwise don't.</p>
 <hr />
 <h2 id="2-thread-pool">2. Thread pool<a class="headerlink" href="#2-thread-pool" title="Anchor link to this section">&para;</a></h2>
 <p>A logical evolution. We remove creation/destruction overhead, keep a fixed pool of heavy threads and a task queue. This is still common in the wild.</p>
 <p><strong>Who owns it:</strong> the pool assigns tasks to ready threads</p>
 <p><strong>If it blocks:</strong> the thread hangs, the queue grows</p>
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_03"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_03"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_03-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_03-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 <p><strong>Use it if:</strong> mixed load (CPU + I/O), you want transparency, and you hate "modern" trends.</p>
 <hr />
@@ -1345,19 +1310,19 @@
 </blockquote>
 <p><strong>Who owns it:</strong> the loop itself; only one heavy thread</p>
 <p><strong>If it blocks:</strong> the whole application freezes</p>
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_eventloop-desk"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_eventloop-desk"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_eventloop-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_eventloop-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 <p><strong>Use it if:</strong> mostly I/O with minimal CPU.</p>
 <hr />
 <h2 id="4-fibers">4. Fibers<a class="headerlink" href="#4-fibers" title="Anchor link to this section">&para;</a></h2>
-<p>Not a separate model but an approach that upgrades the event loop (and beyond), partially solving callback hell. Logic is written inside lightweight fibers. The loop still orchestrates everything, but instead of callbacks it resumes the right fiber. When a fiber hits I/O it yields, keeping the code linear. Fibers can call each other following business logic rather than runtime logic.</p>
+<p>Not a separate model but an approach that upgrades the event loop (among other things), partially solving callback hell. Logic is written inside lightweight fibers. The loop still orchestrates everything, but instead of callbacks it resumes the right fiber. When a fiber hits I/O it yields, keeping the code linear. Fibers can call each other following business logic rather than runtime logic.</p>
 <p><strong>Who owns it:</strong> more control for the developer, but the runtime still drives</p>
 <p><strong>If it blocks:</strong> it blocks the loop as well</p>
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_05"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_05"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_05-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_05-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 <p><strong>Use it if:</strong> you want clean async in an I/O service.</p>
 <hr />
@@ -1365,20 +1330,20 @@
 <p>An older model and the ancestor of many new ones. Many lightweight threads live inside one heavy thread. The runtime decides when to switch them: on I/O, on an explicit yield, or on a timer.</p>
 <p><strong>Who owns it:</strong> the runtime; everyone lives on one heavy thread</p>
 <p><strong>If it blocks:</strong> any blocking syscall in a lightweight thread blocks the heavy thread. Everything stops.</p>
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_06"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_06"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_06-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_06-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 <p><strong>Use it if:</strong> a prototype, small script, lab project.</p>
 <hr />
 <h2 id="6-virtual-threads">6. Virtual threads<a class="headerlink" href="#6-virtual-threads" title="Anchor link to this section">&para;</a></h2>
-<p>A game changer. The evolution of green threads. Millions of lightweight threads managed by the runtime scheduler and executed on a small pool of heavy threads. The key win is blocking behavior.</p>
-<p><strong>Who owns it:</strong> the runtime creates lightweight threads and schedules them onto a heavy pool</p>
+<p>A game changer. The evolution of green threads. Millions of lightweight threads managed by the runtime scheduler and executed on a small pool of heavy threads. The key win is how it handles blocking.</p>
+<p><strong>Who owns it:</strong> the runtime creates lightweight threads and schedules them onto a pool of heavy threads</p>
 <p><strong>If it blocks:</strong> when a lightweight thread initiates I/O, the scheduler parks it and runs another. Heavy threads do not idle.</p>
 <p>Not every blocking call releases the heavy thread: native code and reading a file hold it.</p>
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_07"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_07"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_07-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_07-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 <p><strong>Use it if:</strong> modern high-load systems with many network calls. But still use mutexes, timeouts, and fail-fast to avoid millions of parked threads.</p>
 <hr />
@@ -1393,16 +1358,16 @@
 </ul>
 <p><strong>Who owns it:</strong> the actor runtime; an actor handles one message at a time</p>
 <p><strong>If it blocks:</strong> it blocks itself and the worker thread under it. If there are more such actors than threads in the pool, the whole pool stops</p>
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_08"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_08"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_08-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_08-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 <p><strong>Use it if:</strong> you need high resilience and a ready-made framework. Works for microservices and internal service architecture.</p>
 <hr />
 <h2 id="summary-table">Summary table<a class="headerlink" href="#summary-table" title="Anchor link to this section">&para;</a></h2>
-<div class="exc-scene exc-scene--desk" data-scene="runtime-models_09"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--desk" data-scene="runtime-models_09"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
-<div class="exc-scene exc-scene--phone" data-scene="runtime-models_09-phone"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
+<div class="exc-scene exc-scene--phone" data-scene="runtime-models_09-phone"><noscript>Diagram. JavaScript is needed to view it.</noscript></div>
 
 <hr />
 <h2 id="hybrid-models-and-where-they-live">Hybrid models and where they live<a class="headerlink" href="#hybrid-models-and-where-they-live" title="Anchor link to this section">&para;</a></h2>

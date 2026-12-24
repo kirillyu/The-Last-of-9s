@@ -3,7 +3,7 @@
 const city=document.querySelector('.city-view');
 if(!city||!window.rough||!window.tl9Map||!window.tl9Stack)return;
 const {el,Pen,proj,mainPlate,ZONE,TH,C,CAM_ISO}=window.tl9Map;
-const {picture,read,orbit,W,CX,T,slope}=window.tl9Stack;
+const {picture,read,orbit,W,CX,T,slope}=window.tl9Stack, S0=46;
 const book=read(document.querySelector('#series-list').content);
 const series={[book.home]:book};
 const homes=[...city.children].map(node=>{
@@ -42,9 +42,27 @@ function stack(parent,h,x,y,k){
     dash:'M-12 9 V-10 H12 V9 Z M-9 4 L-4 -1 L0 2 L7 -5 M-4 12 H4 M0 9 V12',
     about:'M-5 -6 A5 5 0 1 1 5 -6 A5 5 0 1 1 -5 -6 M-10 10 Q-10 2 0 2 Q10 2 10 10 Z'
    };
-   el('path',{d:marks[h.key],stroke:'var(--cd)','stroke-width':2.4,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'},icon);
+   el('path',{d:marks[h.key],stroke:'var(--cd)','stroke-width':1.7,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'},icon);
  }
  host.style.setProperty('--count',h.blocks.length);
+}
+// One light for the whole map. It comes from the left: the right faces are darker, a shadow lies on the platform
+// to the right of the building and starts at its base. A higher building throws a longer one.
+const SUN=[.8,-1.2];
+function pad(P,u0,v0,u1,v1,r,d=0){
+ const pts=[];
+ for(const [u,v,from] of [[u1-r,v0+r,-90],[u1-r,v1-r,0],[u0+r,v1-r,90],[u0+r,v0+r,180]])
+  for(let i=0;i<=6;i++){
+   const t=(from+i*15)*Math.PI/180,away=SUN[0]*Math.cos(t)+SUN[1]*Math.sin(t)>1e-6?d:0;
+   pts.push(P(u+r*Math.cos(t)+SUN[0]*away,v+r*Math.sin(t)+SUN[1]*away,0));
+  }
+ return pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+}
+function shadow(parent,P,[u,v],unit,floors){
+ const side=2*S0*unit, r=6*unit, g=el('g',{class:'cast','clip-path':'url(#city-ground)'},parent);
+ el('polygon',{points:pad(P,u-side,v-side,u,v,r,floors*T*unit*.22+.7),fill:'url(#city-cast)'},g);
+ el('polygon',{points:pad(P,u-side,v-side,u+.3,v+.3,r),class:'contact'},g);
+ return g;
 }
 let current;
 function layout(){
@@ -62,7 +80,7 @@ function layout(){
  const svg=el('svg',{viewBox:'0 '+(phone?-29:-12)+' '+width+' '+Math.ceil(P(100,100,-TH)[1]+(phone?46:20)),role:'group','aria-label':en?'Blog map':'Карта блога'},null);
  const pen=Pen(svg);
  mainPlate(svg,pen,P,{u0:0,v0:0,u1:100,v1:100,h0:-TH,h1:0},ZONE.infra,{
-   cls:'city-platform',side:'var(--city-platform-side)',top:'var(--city-platform-top)',
+   cls:'city-platform',side:'url(#city-side-platform)',top:'var(--city-platform-top)',
    hatch:'var(--city-platform-hatch)',stroke:'var(--city-platform-edge)'
  });
  // The same side colour as the navigation. Shade just the face away from the light.
@@ -71,7 +89,7 @@ function layout(){
  for(const z of zones){
    const grad=el('linearGradient',{id:'city-side-'+z,class:'z-'+z},defs);
    el('stop',{offset:'49%','stop-color':'var(--side)'},grad);
-   el('stop',{offset:'51%','stop-color':'color-mix(in srgb,var(--side) 88%,#152232)'},grad);
+   el('stop',{offset:'51%','stop-color':'color-mix(in srgb,var(--side) 80%,#152232)'},grad);
  }
  const rear=16, side=phone?75:77;
  // A dot on the facade, a bend and the outer end of the label rule.
@@ -84,6 +102,13 @@ function layout(){
    home:[500,285,449,325,351],dash:[315,427,217,525,60],about:[745,427,843,525,1000],
    pulse:[566,504,652,589,732]
  };
+ const ground=el('linearGradient',{id:'city-side-platform',class:'city-platform'},defs);
+ el('stop',{offset:'50%','stop-color':'var(--city-platform-side)'},ground);
+ el('stop',{offset:'50%','stop-color':'var(--city-platform-shade)'},ground);
+ const cast=el('linearGradient',{id:'city-cast'},defs);
+ el('stop',{offset:'45%',class:'cast-near'},cast);
+ el('stop',{offset:'100%',class:'cast-far'},cast);
+ el('polygon',{points:pad(P,0,0,100,100,6)},el('clipPath',{id:'city-ground'},defs));
  // Grid positions on the same board. All routes follow its two axes.
  const front=88, hub=38, low=phone?86:88;
  const coords={next:[rear,rear],nine:[rear,side],radar:[side,rear],pulse:[front,front],
@@ -103,6 +128,7 @@ function layout(){
  route('nine','home','#337695');route('home','radar','#227964');
  route('nine','dash','#1a6097');route('dash','pulse','#675297');
  route('pulse','about','#af651d');route('about','radar','#217552');
+ const shade=el('g',{},svg);
  for(const h of homes.slice().sort((a,b)=>P(...coords[a.key])[1]-P(...coords[b.key])[1])){
    const [px,py]=P(...coords[h.key]);
    const link=el(h.href?'a':'g',{href:h.href,class:'sky'+(h.zone?' small':''),'data-icon':h.key,'aria-label':h.title?h.title+(h.href?'':en?', closed':', пока закрыто'):en?'Closed for now':'Пока закрыто','aria-disabled':h.href?null:'true',role:h.href?null:'img'},svg);
@@ -112,6 +138,7 @@ function layout(){
      const reach=phone?54:108;
      el('rect',{x:px-reach/2,y:py-reach*.7,width:reach,height:reach,fill:'transparent'},link);
    }
+   link.cast=shadow(shade,P,coords[h.key],size/k,h.blocks.length+1);
    stack(link,h,px,py,size);
    if(series[h.href])connect(link,h);
    if(!h.title)continue;
@@ -133,7 +160,7 @@ function removeStack(state){
  const {link,panel}=state;
  if(folding.get(link)!==state)return;
  folding.delete(link);
- link.classList.remove('unfolded');
+ link.classList.remove('unfolded');link.cast.classList.remove('off');
  for(const m of state.motions)m.cancel();
  panel.remove();
 }
@@ -298,7 +325,7 @@ function expand(link,h,touch){
    if(index!==undefined){e.preventDefault();links[index].focus({preventScroll:true})}
  });
  link.setAttribute('aria-expanded','true');
- link.classList.add('unfolded');city.classList.add('reading');
+ link.classList.add('unfolded');link.cast.classList.add('off');city.classList.add('reading');
  const origin=pic.svg.getBoundingClientRect();
  const k=Math.min(bounds.width/159,avail/pic.HF);
  const fromTop=Math.max(safe,Math.min(bounds.top,safe+avail-k*pic.HF));
@@ -316,7 +343,7 @@ function expand(link,h,touch){
    move(side,reveal);
    for(const node of pic.svg.querySelectorAll('.txt,.floor:not(.z-meta) .ic'))move(node,reveal);
    move(panel,[{opacity:0},{opacity:1,offset:.16},{opacity:1}]);
-   move(link,[{opacity:1},{opacity:0,offset:.16},{opacity:0}]);
+   for(const node of [link,link.cast])move(node,[{opacity:1},{opacity:0,offset:.16},{opacity:0}]);
  }
 
 }

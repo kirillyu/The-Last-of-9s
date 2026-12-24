@@ -22,14 +22,22 @@
 [data-md-color-scheme=slate] .city-view .sky[aria-disabled=true] .callout{color:#a7afb8}
 .city-view .city-platform{
  --city-platform-side:color-mix(in srgb,#7b858f 56%,var(--tl9-backdrop,#efe8dc));
+ --city-platform-shade:color-mix(in srgb,var(--city-platform-side) 76%,#152232);
  --city-platform-top:color-mix(in srgb,#7b858f 22%,var(--tl9-backdrop,#efe8dc));
  --city-platform-hatch:color-mix(in srgb,#7b858f 62%,var(--tl9-backdrop,#efe8dc));
  --city-platform-edge:color-mix(in srgb,#7b858f 62%,var(--md-default-fg-color,#1d242c))
 }
 .city-view .city-platform .plate-grain{opacity:.22}
 .city-view .sky .f-side{fill:var(--facet,var(--side))}
-.city-view .sky .tl9-floors{filter:drop-shadow(1px 5px 4px rgb(34 35 40 / .17))}
-[data-md-color-scheme=slate] .city-view .sky .tl9-floors{filter:drop-shadow(1px 5px 5px rgb(0 0 0 / .32))}
+/* The shadow lies on the platform (skyline.js), so a building stands on it. */
+.city-view .cast{pointer-events:none}
+.city-view .cast.off{opacity:0}
+.city-view .cast-near{stop-color:#1f2730;stop-opacity:.42}
+.city-view .cast-far{stop-color:#1f2730;stop-opacity:.2}
+.city-view .contact{fill:#1f2730;opacity:.3}
+[data-md-color-scheme=slate] .city-view .cast-near{stop-color:#000;stop-opacity:.48}
+[data-md-color-scheme=slate] .city-view .cast-far{stop-color:#000;stop-opacity:.24}
+[data-md-color-scheme=slate] .city-view .contact{fill:#000;opacity:.55}
 .city-view .sky .roof .ic{opacity:1}
 .city-view .sky .roof .ic__in{transform:translate(28px,-28px) scale(2.4)}
 .city-view .sky .floor .txt,.city-view .sky .floor:not(.roof) .ic{display:none}
@@ -43,7 +51,7 @@
 @media(prefers-reduced-motion:reduce){.city-view .packet{animation:none}.city-view .fold{transition:none}}
 .city-view .tl9-floors .floor:not(.is-locked) .fill{opacity:.2!important}
 .city-view .tl9-floors .floor:is(.is-here,.is-lit,:hover,:focus-visible):not(.is-locked) .fill{opacity:.5!important}
-.city-view .small .tl9-floors .floor.roof .ic__in{transform:translate(28px,-28px) scale(2.85) rotate(45deg)}
+.city-view .small .tl9-floors .floor.roof .ic__in{transform:translate(28px,-28px) scale(2.2) rotate(45deg)}
 .city-view a.small:is(:hover,:focus-visible) .fold{transform:translateY(calc((var(--i) - 1)*7px))}
 .city-view>svg{transition:opacity .22s}
 .city-view.reading>svg{opacity:.39}
@@ -107,3 +115,17 @@
 .sky-index>a:has(.row-dots){gap:9px}
 .sky-index .row-dots{display:flex;gap:5px}
 @media(min-width:900px){.sky-nav.has-dots:not(.reverse) .sky-caption{margin-right:-18px}}
+
+/* A building is one body: the colour of a section stays, a contour is a darker tone of the same colour. */
+.city-view .sky [class*="z-"],.city-view defs [class*="z-"]{--side:color-mix(in srgb,var(--c) 38%,color-mix(in srgb,#7b858f 24%,var(--paper)));--edge:color-mix(in srgb,var(--c) 45%,#46525e)}
+[data-md-color-scheme=slate] .city-view .sky [class*="z-"]{--edge:color-mix(in srgb,var(--c) 72%,#46525e)}
+.city-view .sky .s-c{stroke:var(--edge)}
+
+/* The marks on the roofs are turned to the reader, like the nine. The same for a building that has opened. */
+.city-view .sky:not(.small,[data-icon=nine]) .roof .ic__in{transform:translate(28px,-28px) scale(1.8) rotate(45deg)}
+.city-view .sky .roof .ic .f-side{fill:var(--side)}
+@media(max-width:750px){
+ .city-view .sky:not(.small,[data-icon=nine]) .roof .ic__in{transform:translate(28px,-28px) scale(2.2) rotate(45deg)}
+ .city-view .small .tl9-floors .floor.roof .ic__in{transform:translate(28px,-28px) scale(2.6) rotate(45deg)}
+}
+.city-view .sky .roof.z-lock .ic .f-side{fill:none}

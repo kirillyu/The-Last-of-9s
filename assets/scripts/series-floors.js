@@ -159,15 +159,18 @@
       if (b.n === cur && cur) a.setAttribute('aria-current', 'page');
       var fold = el('g', { 'class': 'fold' }, a), slide = el('g', { 'class': 'slide' }, fold), dip = el('g', { 'class': 'dip' }, slide);
       fold.style.setProperty('--dy', f1(ys[0] + i * T - cy) + 'px'); fold.style.setProperty('--i', i);
-      var top = isoRR(CX, cy, S0, 10), bot = isoRR(CX, cy + T, S0, 10);
-      pen.path(dip, bot, { f: 'side', fs: 'solid', s: 'c', sw: 1.2, rough: 0.6, cls: 'side' });
-      el('path', { d: 'M' + (CX - xr) + ' ' + cy + 'H' + (CX + xr) + 'V' + (cy + T) + 'H' + (CX - xr) + 'Z', 'class': 'f-side' }, dip);
-      pen.path(dip, top, { f: 'paper', fs: 'solid', rough: 0.3 });
-      pen.path(dip, top, { f: 't', fs: 'solid', rough: 0.3, cls: 'tint' });
+      // on the map a building is one body: the faces of the plates meet exactly, a seam is one thin line
+      var one = g.overview, rad = one ? 6 : 10, top = isoRR(CX, cy, S0, rad), bot = isoRR(CX, cy + T, S0, rad);
+      var wide = one ? f1((2 * S0 - 0.5 * rad) * C) : xr;
+      if (one) pen.path(dip, bot, { f: 'side', fs: 'solid', rough: 0 });
+      pen.path(dip, bot, one ? { s: 'c', sw: 0.9, rough: 0.25, single: true, cls: 'side' } : { f: 'side', fs: 'solid', s: 'c', sw: 1.2, rough: 0.6, cls: 'side' });
+      el('path', { d: 'M' + (CX - wide) + ' ' + cy + 'H' + (CX + wide) + 'V' + (cy + T) + 'H' + (CX - wide) + 'Z', 'class': 'f-side' }, dip);
+      pen.path(dip, top, { f: 'paper', fs: 'solid', rough: one ? 0 : 0.3 });
+      pen.path(dip, top, { f: 't', fs: 'solid', rough: one ? 0 : 0.3, cls: 'tint' });
       pen.path(dip, top, { f: 'c', gap: b.n ? 5.5 : 9, rough: 0.6, cls: 'fill' });   // the top plate is seen small, its hachure is wider
-      pen.path(dip, top, { s: 'c', sw: b.live ? 1.5 : 1.3, dash: b.live ? null : [4, 3], cls: 'edge' });
-      pen.line(dip, CX - xr, cy + 0.5, CX - xr, cy + T, { s: 'c', sw: 1.2, rough: 0.3, single: true });
-      pen.line(dip, CX + xr, cy + 0.5, CX + xr, cy + T, { s: 'c', sw: 1.2, rough: 0.3, single: true });
+      pen.path(dip, top, { s: 'c', sw: one ? 1.1 : b.live ? 1.5 : 1.3, rough: one ? 0.25 : 0.7, single: one, dash: b.live || one && i ? null : [4, 3], cls: 'edge' });
+      pen.line(dip, CX - wide, cy + 0.5, CX - wide, cy + T, { s: 'c', sw: one ? 1 : 1.2, rough: one ? 0.1 : 0.3, single: true });
+      pen.line(dip, CX + wide, cy + 0.5, CX + wide, cy + T, { s: 'c', sw: one ? 1 : 1.2, rough: one ? 0.1 : 0.3, single: true });
       pen.line(dip, CX, cy + 2 * S0 * S - 1.5, CX, cy + 2 * S0 * S + T - 1, { s: 'c', sw: 1, rough: 0.3, single: true, cls: 'rib' });
       pen.path(dip, isoRR(CX, cy, S0 + 4, 13), { s: 'ink', sw: 1.6, rough: 0.9, cls: 'here' });
       // the icon lies on the front corner of the plate, the part the plate above never covers

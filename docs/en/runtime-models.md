@@ -108,7 +108,7 @@ An older model and the ancestor of many new ones. Many lightweight threads live 
 
 **Who owns it:** the runtime; everyone lives on one heavy thread
 
-**If it blocks:** any blocking sys-call in a lightweight thread blocks the heavy thread. Everything stops.
+**If it blocks:** any blocking syscall in a lightweight thread blocks the heavy thread. Everything stops.
 
 <div class="exc-scene exc-scene--desk" data-scene="runtime-models_06"><noscript>Scheme. JavaScript is needed to view it.</noscript></div>
 

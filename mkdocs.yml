@@ -13,29 +13,20 @@ theme:
   language: en
   font: false
   palette:
-    # Автоматическая тема по системе (по умолчанию)
-    - media: "(prefers-color-scheme)"
+    # Тёмная тема, по умолчанию
+    - scheme: slate
       primary: blue grey
       accent: green
       toggle:
-        icon: material/brightness-auto
+        icon: material/brightness-4
         name: Switch to light theme
     # Светлая тема (ручной выбор)
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
+    - scheme: default
       primary: blue grey
       accent: green
       toggle:
         icon: material/brightness-7
         name: Switch to dark theme
-    # Тёмная тема (ручной выбор)
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: blue grey
-      accent: green
-      toggle:
-        icon: material/brightness-4
-        name: Switch to auto theme
   logo: assets/brand/logo-header.svg
   favicon: assets/brand/favicon.svg
   features:

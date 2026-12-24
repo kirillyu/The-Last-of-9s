@@ -96,10 +96,10 @@
               { t: 'DirectMemory: до Xmx', dim: true }],
             spec: [{ t: 'cpu:', head: true }, { t: 'requests: 1' }, { t: 'memory:', head: true }, { t: 'requests: 1Gi' }, { t: 'limits: 1Gi', id: 'b-mem-limit' }] },
           { name: 'container C', mode: 'идеальный', app: 'Application C (JVM)',
-            values: [{ t: 'availableProcessors() = 1', to: 'c-apc' }, { t: 'Xmx = 718 MiB (70%)', to: 'c-mrp' },
+            values: [{ t: 'availableProcessors() = 1', to: 'c-apc' }, { t: 'Xmx = 512 MiB (50%)', to: 'c-mrp' },
               { t: 'Metaspace: до 128 MiB', to: 'c-meta' }, { t: 'DirectMemory: до 128 MiB', to: 'c-direct' }],
             spec: [{ t: 'cpu:', head: true }, { t: 'requests: 1' }, { t: 'memory:', head: true }, { t: 'requests: 1Gi' }, { t: 'limits: 1Gi' },
-              { t: 'args:', head: true }, { t: '-XX:ActiveProcessorCount=1', id: 'c-apc', flag: true }, { t: '-XX:MaxRAMPercentage=70', id: 'c-mrp', flag: true },
+              { t: 'args:', head: true }, { t: '-XX:ActiveProcessorCount=1', id: 'c-apc', flag: true }, { t: '-XX:MaxRAMPercentage=50', id: 'c-mrp', flag: true },
               { t: '-XX:MaxMetaspaceSize=128m', id: 'c-meta', flag: true }, { t: '-XX:MaxDirectMemorySize=128m', id: 'c-direct', flag: true }] }
         ];
       },
@@ -141,9 +141,9 @@
             spec: [{ t: 'cpu:', head: true }, { t: 'requests: 1' }, { t: 'memory:', head: true }, { t: 'requests: 1Gi' }, { t: 'limits: 1Gi', id: 'b-mem-limit' }] },
           { name: 'container C', mode: 'идеальный', app: 'Application C (JVM)',
             values: [{ t: 'availableProcessors() = 1', to: 'c-apc' }, { t: 'VT parallelism = 1', to: 'c-apc' },
-              { t: 'Xmx = 718 MiB (70%)', to: 'c-mrp' }, { t: 'Metaspace: до 128 MiB', to: 'c-meta' }, { t: 'DirectMemory: до 128 MiB', to: 'c-direct' }],
+              { t: 'Xmx = 512 MiB (50%)', to: 'c-mrp' }, { t: 'Metaspace: до 128 MiB', to: 'c-meta' }, { t: 'DirectMemory: до 128 MiB', to: 'c-direct' }],
             spec: [{ t: 'cpu:', head: true }, { t: 'requests: 1' }, { t: 'memory:', head: true }, { t: 'requests: 1Gi' }, { t: 'limits: 1Gi' },
-              { t: 'args:', head: true }, { t: '-XX:ActiveProcessorCount=1', id: 'c-apc', flag: true }, { t: '-XX:MaxRAMPercentage=70', id: 'c-mrp', flag: true },
+              { t: 'args:', head: true }, { t: '-XX:ActiveProcessorCount=1', id: 'c-apc', flag: true }, { t: '-XX:MaxRAMPercentage=50', id: 'c-mrp', flag: true },
               { t: '-XX:MaxMetaspaceSize=128m', id: 'c-meta', flag: true }, { t: '-XX:MaxDirectMemorySize=128m', id: 'c-direct', flag: true }] }
         ];
       },

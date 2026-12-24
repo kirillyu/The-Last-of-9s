@@ -1284,7 +1284,7 @@
 <li>We understood the internal architecture, which made the system resilient (block 3).</li>
 </ol>
 <p>Now it's time to ship to production. And of course, into a container. Let's see what can go wrong. We'll also rate runtimes by how well they avoid traps on this path.</p>
-<p><strong>How we will do it:</strong> each runtime gets the same three container variants:</p>
+<p><strong>How we will do it:</strong> each runtime gets up to three container variants:</p>
 <p>1) Naive - run as-is, no tuning. Typical problems show up.</p>
 <p>2) Tuned - remove CPU limits (no quota: cpu.max = max) and keep base resources: no CFS throttling, less jitter.</p>
 <p>3) Ideal - aligned requests/parallelism with memory limits.</p>
